@@ -25,7 +25,7 @@ def text(description, max_length=200):
 CUSTOMER = text("Customer id from search_customers.")
 MACHINE = text("Machine id from get_customer.")
 TECHNICIAN = text("Technician id from list_technicians.")
-WORDS = text("The customer's own words, in French.", 1000)
+WORDS = text("The customer's own words, French or English.", 1000)
 PRIORITY = {"type": "string", "enum": ["P1", "P2", "P3"], "description": "P1 is the most urgent."}
 JOB = text("Job id, such as JOB-0001.")
 # The roster and the live schedule only cover these five days.
@@ -42,7 +42,7 @@ def schema(properties, required=()):
 
 EVENT = schema({
     "customerId": CUSTOMER,
-    "machineId": {**MACHINE, "description": "Machine id. Leave out to find it from the text."},
+    "machineId": {**MACHINE, "description": "Machine id. Leave it out and the server finds it from the words, or asks which one."},
     "text": WORDS,
     "priority": PRIORITY,
     "date": {**DATE, "description": DATE["description"] + " Default: 2026-12-01."},
