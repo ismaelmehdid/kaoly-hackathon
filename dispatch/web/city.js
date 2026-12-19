@@ -635,7 +635,7 @@ const STYLE = `
 .city-tag.other { background: #3f4552; }
 `;
 
-export function createCity(container, { onSelect, onHover } = {}) {
+export function createCity(container, { onSelect, onHover, onArrive } = {}) {
   seed = 7;
   if (getComputedStyle(container).position === "static") container.style.position = "relative";
   const root = document.createElement("div");
@@ -883,6 +883,7 @@ export function createCity(container, { onSelect, onHover } = {}) {
     const customer = job.plan.customer.id;
     const crews = [...new Set(jobs.filter((j) => j.plan.customer.id === customer).sort(jobOrder).map((j) => j.appointment?.technicianId))];
     traffic.send(v, stopAt(storeOf.get(customer), crews.indexOf(v.id) % 2 === 1), !settled);
+    if (!settled) v.arrived = v.goal.key; // placed there, it did not drive
   }
 
   // One van per technician at work that day, and per technician whose open job falls on another day.
@@ -1111,6 +1112,7 @@ export function createCity(container, { onSelect, onHover } = {}) {
     if (!width || !height) return;
     time += dt;
     traffic.update(dt);
+    for (const v of traffic.vans.values()) if (v.parked && v.arrived !== v.goal.key) { v.arrived = v.goal.key; onArrive?.(v.id); }
     moveCamera(dt);
     camera.updateMatrixWorld();
     drawVans();
@@ -1142,6 +1144,7 @@ export function createCity(container, { onSelect, onHover } = {}) {
       selected = id ?? null;
       if (selected !== followed) unfollow();
     },
+    follow(id) { if (traffic.vans.has(id)) follow(id); else unfollow(); },
     dispose() {
       cancelAnimationFrame(frame);
       watcher.disconnect();

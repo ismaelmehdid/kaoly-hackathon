@@ -5,13 +5,14 @@ export type City = {
   setTrucks(trucks: Truck[]): void;
   setJobs(jobs: Job[]): void;
   select(technicianId: string | null): void;
+  follow?(technicianId: string | null): void;
   think?(thought: Thought | null): void;
   partImage?(ref: string): string | null;
   dispose(): void;
 };
 // A request being decided: the city shows its part above the store, then links every technician compared.
 export type Thought = { customerId: string; ref?: string; technicians?: { id: string; name: string; score: number }[] };
-type Handlers = { onSelect(id: string): void; onHover(id: string | null): void };
+type Handlers = { onSelect(id: string): void; onHover(id: string | null): void; onArrive(id: string): void };
 
 const MODULE = "/web/city.js"; // its own module, with three.js from the import map: not bundled
 
@@ -33,6 +34,7 @@ export function CityView({ city, trucks, jobs, thought, selected, ...handlers }:
         created = createCity(box.current, {
           onSelect: (id: string) => latest.current.onSelect(id),
           onHover: (id: string | null) => latest.current.onHover(id),
+          onArrive: (id: string) => latest.current.onArrive(id),
         });
         latest.current.onReady(created!);
       })

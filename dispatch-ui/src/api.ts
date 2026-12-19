@@ -1,9 +1,16 @@
 export type Agency = "idf" | "lyon";
 type Position = { lat: number; lon: number };
-type Customer = { id: string; name: string; agency: Agency };
-export type Part = { ref: string; name: string; probability: number; source: Source };
-export type Technician = { id: string; name: string; score: number; reasons: string[] };
-type Appointment = { technicianId: string; technicianName: string; date: string; slot: string };
+type Customer = { id: string; name: string; agency: Agency; city: string; postcode: string };
+export type Part = { ref: string; name: string; probability: number; price: number; inVan: number; inWarehouse: number; source: Source };
+export type Technician = {
+  id: string; name: string; level: string; score: number; reasons: string[];
+  partsInVan: string[]; typeExperience: number; distanceKm: number | null; jobsThatDay: number;
+};
+export type Quote = {
+  plan: string; basis: string[]; totalExclVat: number; vat: number; totalInclVat: number;
+  lines: { kind: "travel" | "labour" | "part"; label: string; quantity: number; unitPrice: number; total: number; included: boolean }[];
+};
+type Appointment = { technicianId: string; technicianName: string; date: string; slot: string; estimatedMinutes: number; waitsForOrder: boolean };
 export type Stock = { ref: string; name: string; quantity: number; kitTarget: number };
 export type Truck = {
   technicianId: string; name: string; agency: Agency; level: string; working: boolean;
@@ -12,30 +19,28 @@ export type Truck = {
 export type Source = "van" | "warehouse" | "order";
 export type Job = {
   id: string; source: "manual" | "api" | "cron"; text: string; status: "scheduled" | "quoted" | "approved" | "signed";
-  request: { priority: string; symptom: string };
+  request: { priority: "P1" | "P2" | "P3"; symptom: string; date: string };
   position: Position | null;
   plan: {
     customer: Customer;
-    machine: { type: string; brand: string; model: string };
+    machine: { id: string; type: string; brand: string; model: string; location: string; contractId: string | null; plan: string };
     parts: Part[];
     partRefs: string[];
     technicianId: string;
     technicians: Technician[];
+    quote: Quote;
   };
   orders: { id: string; ref: string; name: string; quantity: number; expectedDate: string }[];
   appointment: Appointment | null;
-  quote: { lines: { label: string; quantity: number; total: number; included: boolean }[]; vat: number; totalInclVat: number } | null;
+  quote: Quote | null;
+  approvedBy: string | null;
   signedBy: string | null;
   timeline: { at: string; step: string; detail: string }[];
 };
 export type State = { date: string; trucks: Truck[]; jobs: Job[]; feed: { total: number; ingested: number } };
 // POST /api/poll/live: one line per step, sent as soon as the server has finished it
 export type LiveStep = { ms: number } & (
-  | { step: "received"; customer: Customer; text: string }
-  | { step: "parts"; parts: Part[]; partRefs: string[] }
-  | { step: "technicians"; date: string; technicians: Technician[] }
-  | { step: "stock"; stock: { ref: string; source: Source; expectedDate?: string }[] }
-  | { step: "appointment"; appointment: Appointment }
+  | { step: "received" | "parts" | "technicians" | "stock" | "appointment" }
   | { step: "done"; job: Job | null });
 export type CustomerHit = { id: string; name: string; city: string };
 export type Machine = { id: string; type: string; brand: string; model: string; location: string };

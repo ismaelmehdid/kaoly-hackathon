@@ -86,3 +86,11 @@
     @apply font-sans;
   }
 }
+
+/* Printing the case dialog gives the customer's document alone */
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; overflow: visible !important; }
+  #root, [data-slot="dialog-overlay"], [data-slot="dialog-close"] { display: none !important; }
+  #paper { padding: 0; box-shadow: none; }
+}

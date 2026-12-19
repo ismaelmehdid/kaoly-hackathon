@@ -8,7 +8,7 @@ import { Row } from "@/components/row";
 import { Tip } from "@/components/tip";
 import { day, eur, type Job, technicianOf } from "@/api";
 
-const NEXT = { scheduled: "Visit done", quoted: "Approve quote", approved: "Customer signs" } as const;
+const NEXT = { scheduled: "Complete the visit", quoted: "Check the quote", approved: "Sign the quote", signed: "See the invoice" };
 
 function Quote({ quote }: { quote: NonNullable<Job["quote"]> }) {
   return (
@@ -29,9 +29,9 @@ function Quote({ quote }: { quote: NonNullable<Job["quote"]> }) {
   );
 }
 
-type Props = { job: Job; busy: boolean; onClose(): void; onTruck(): void; onNext(): void };
+type Props = { job: Job; busy: boolean; onClose(): void; onTruck(): void; onOpen(): void };
 
-export function JobDetail({ job, busy, onClose, onTruck, onNext }: Props) {
+export function JobDetail({ job, busy, onClose, onTruck, onOpen }: Props) {
   const { plan, appointment: visit, quote } = job;
   return (
     <Card className="max-h-full">
@@ -79,9 +79,7 @@ export function JobDetail({ job, busy, onClose, onTruck, onNext }: Props) {
           </TabsContent>
         </Tabs>
       </CardContent>
-      {job.status !== "signed" && (
-        <CardFooter><Button className="w-full" disabled={busy} onClick={onNext}>{NEXT[job.status]}</Button></CardFooter>
-      )}
+      <CardFooter><Button className="w-full" disabled={busy} onClick={onOpen}>{NEXT[job.status]}</Button></CardFooter>
     </Card>
   );
 }

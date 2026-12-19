@@ -15,9 +15,9 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 
 ## Test it in 60 seconds
 
-1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request**. A real breakdown from Brévane's 1–5 December schedule arrives. The job card shows the customer's words, the three predicted parts with where each comes from (van, warehouse or supplier order), the chosen technician with the reason for the score, and the appointment.
-2. Click the technician's van in the city: the van's stock is listed, and the reserved part has gone down by one.
-3. Press **Visit done**: the quote is drafted from the 2026 rate card and the machine's contract. **Approve quote**, then **Customer signs**. The loop is closed.
+1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request**. A real breakdown from Brévane's 1–5 December schedule arrives and opens as a case you go through at your own pace: the customer's words, the three predicted parts, the technicians compared, where the part comes from (van, warehouse or supplier order) and the appointment. Each step says how Brévane does it today, with the source.
+2. Press **Send the van**: the camera follows it to the customer, then the case opens again. Tick the parts that were fitted and press **Create the quote**: it is drafted from the 2026 rate card and the machine's contract.
+3. **Approve the quote**, **Sign the quote**, then **See the invoice**: a French invoice to print or save as PDF. The loop is closed. Click any van in the city to see its stock.
 4. From your own agent: open [https://andrsyv--brevane-dispatch-web.us-east.modal.run/install](https://andrsyv--brevane-dispatch-web.us-east.modal.run/install) and paste the text into Claude, or run `claude mcp add --transport http brevane-dispatch https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp`. Then say: *"The extraction hood at Grand Hôtel Lumière Gare 21 no longer heats. Send someone."* The job appears on the live page.
 5. From any system, as an HTTP event:
 
@@ -40,13 +40,14 @@ A company keeps its own agent. This server gives that agent Brévane's dispatch 
 
 Other tools: `search_customers`, `get_customer`, `list_open_requests`, `get_job`, `list_jobs`.
 
-Three ways in, one workflow: a prompt in the agent (MCP), an HTTP event (`POST /api/events`), and a poll of a request feed every 5 minutes (`POST /api/poll`, run by a scheduled function on Modal). The page's "Next request" button uses `POST /api/poll/live`, which sends each step (part, technician, stock, appointment) as soon as it is computed, so the page shows the decision as it is made. The feed is the real breakdowns on the 1–5 December schedule, in order.
+Three ways in, one workflow: a prompt in the agent (MCP), an HTTP event (`POST /api/events`), and a poll of a request feed every 5 minutes (`POST /api/poll`, run by a scheduled function on Modal). The page's "Next request" button uses `POST /api/poll/live`, which sends each step (part, technician, stock, appointment) as soon as it is computed, and the case shows how long each one took. The feed is the real breakdowns on the 1–5 December schedule, in order.
 
 One Python container on Modal serves the MCP endpoint, the HTTP API and the simulation page. Code: [dispatch/](dispatch/), deployment: [modal_app.py](modal_app.py).
 
 What is real and what is not:
 - Customers, machines, contracts, technicians, roster, van and warehouse stock, catalogue prices and the rate card are Brévane's data.
 - The supplier order is simulated: there is no supplier system in the dataset. It is labelled "simulated" wherever it shows, with an assumed delivery two days later.
+- The invoice is drawn by the page from the signed quote and numbered with the job id. Brévane's SIRET, VAT number and payment term are not in the dataset, and the invoice says so.
 - Jobs, reservations and appointments live in the memory of one container. A restart resets them.
 - Part prediction: `intfloat/multilingual-e5-small`, an open-source model, fine-tuned with a LoRA adapter on Brévane's job history; it runs on CPU in the same container. Measured on 2,119 Paris jobs it never saw: the exact catalogue reference is in the top three for 75.8% (naive Bayes: 70.0%), first for 44.5% (41.8%), in the top five for 83.5%, in the top fifteen for 95.3%; the right kind of part is among the three shown for 94.3%. What it misses is the size of the part: no table in the data room fixes it before the visit, and the same machine's earlier parts match no better than chance. If the model cannot load, the naive Bayes answers; `GET /api/state` names the model in use and its measured figures.
 
