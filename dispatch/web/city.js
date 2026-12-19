@@ -687,9 +687,21 @@ export function createCity(container, { onSelect } = {}) {
     scene.add(mesh);
     return mesh;
   };
+  // While the camera circles a van, everything above the pavement and nearer than `cut` is dissolved: no house hides the van.
+  const cut = { value: 0 };
+  const cutAway = (material) => {
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.cut = cut;
+      shader.vertexShader = shader.vertexShader.replace("void main() {", "varying vec2 vCut;\nvoid main() {")
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvCut = vec2(position.y, -mvPosition.z);");
+      shader.fragmentShader = shader.fragmentShader.replace("void main() {", `uniform float cut; varying vec2 vCut;
+        void main() { if (vCut.x > 0.3 && (cut - vCut.y) / 1.2 > fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.0058))))) discard;`);
+    };
+    return material;
+  };
   const town = pile(), glow = pile(), fronts = buildTown(town, glow);
-  solid(town.merge());
-  scene.add(new THREE.Mesh(glow.merge(), new THREE.MeshBasicMaterial({ vertexColors: true }))); // lit windows and lamps
+  solid(town.merge()).material = cutAway(painted.clone());
+  scene.add(new THREE.Mesh(glow.merge(), cutAway(new THREE.MeshBasicMaterial({ vertexColors: true })))); // lit windows and lamps
   scene.add(ground(), lampPools());
   const landmarks = { idf: solid(eiffel()), lyon: solid(fourviere()) };
   for (const mesh of Object.values(landmarks)) { mesh.position.set(30, 0, -(NZ - 1) / 2 * PITCH - 24); mesh.visible = false; }
@@ -766,8 +778,8 @@ export function createCity(container, { onSelect } = {}) {
       let shift = 0;
       if (store) { shift = perStore.get(store) || 0; perStore.set(store, shift + 1); }
       if (store) spot.set(store.group.position.x, store.top + 5.4, store.group.position.z);
-      else spot.set(v.x, v.id === selected ? 7 : 4, v.z);
-      const unit = pixel * spot.distanceTo(camera.position), size = Math.max(17 * unit, 1.1);
+      else spot.set(v.x, v.id === selected && !followed ? 7 : 4.4, v.z);
+      const unit = pixel * spot.distanceTo(camera.position), size = clamp(1.1, 17 * unit, 30 * unit);
       const lift = size * 1.46 + (store || v.id === selected ? 24 : 6) * unit; // clear of the name tag
       b.group.position.copy(spot).addScaledVector(up, lift).addScaledVector(side, shift * size * 3);
       b.group.scale.setScalar(size);
@@ -784,14 +796,72 @@ export function createCity(container, { onSelect } = {}) {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.12;
-  controls.minDistance = 25;
+  controls.minDistance = 12;
   controls.maxDistance = 330;
   controls.maxPolarAngle = 1.35;
   controls.zoomToCursor = true;
   controls.screenSpacePanning = false; // pan along the ground
   controls.target.set(0, 0, 2);
   let width = 0, height = 0, touched = false;
-  controls.addEventListener("start", () => { touched = true; });
+  controls.addEventListener("start", () => { touched = true; if (!followed) flight = saved = null; }); // the user takes over on the way back
+
+  // Click on a van: fly to it and circle it while it drives. Afterwards the camera returns to the view it left.
+  const FLIGHT = 1.6, CIRCLE = { radius: 31, phi: 0.78 }; // seconds; distance and angle from the vertical
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let followed = null, flight = null, saved = null;
+  const spin = new THREE.Spherical(), reach = new THREE.Vector3();
+  const settle = () => { controls.enableDamping = false; controls.update(0); controls.enableDamping = true; }; // drop what is left of a drag
+  const viewNow = () => ({ target: controls.target.clone(), from: new THREE.Spherical().setFromVector3(reach.subVectors(camera.position, controls.target)) });
+  function follow(id) {
+    settle();
+    saved ||= viewNow();
+    followed = id;
+    flight = { t: 0, ...viewNow() };
+    controls.enabled = controls.zoomToCursor = controls.enablePan = false;
+    controls.autoRotate = !calm;
+    controls.autoRotateSpeed = 2.4; // one turn in 25 seconds
+    hide();
+  }
+  function unfollow() {
+    if (!followed) return;
+    controls.autoRotate = false;
+    settle();
+    followed = null;
+    flight = { t: 0, ...viewNow() };
+    controls.enabled = controls.zoomToCursor = controls.enablePan = true;
+  }
+  function moveCamera(dt) {
+    const v = traffic.vans.get(followed);
+    if (followed && !v) unfollow();
+    if (v) spot.set(v.x, 1.5, v.z);
+    if (flight) {
+      flight.t = Math.min(1, flight.t + dt / FLIGHT);
+      const e = smooth(flight.t), { target, from } = flight;
+      const radius = v ? CIRCLE.radius * Math.max(1, 1.1 / camera.aspect) : saved.from.radius, phi = v ? CIRCLE.phi : saved.from.phi;
+      let turn = 0;
+      if (v) from.theta -= calm ? 0 : dt * 2 * Math.PI / 25 * e; // already turning on arrival
+      else turn = Math.atan2(Math.sin(saved.from.theta - from.theta), Math.cos(saved.from.theta - from.theta));
+      spin.set(from.radius * (radius / from.radius) ** e, from.phi + (phi - from.phi) * e, from.theta + turn * e);
+      controls.target.lerpVectors(target, v ? spot : saved.target, e);
+      camera.position.setFromSpherical(spin).add(controls.target);
+      camera.lookAt(controls.target);
+      cut.value = spin.radius * (v ? e : 1 - e) - 2.6;
+      if (flight.t === 1) { flight = null; if (v) controls.enabled = true; else saved = null; }
+      return;
+    }
+    if (v) { // carried along with the van; drag and wheel still turn and zoom
+      camera.position.add(reach.subVectors(spot, controls.target));
+      controls.target.copy(spot);
+      controls.update(dt);
+      cut.value = camera.position.distanceTo(controls.target) - 2.6;
+      return;
+    }
+    cut.value = 0;
+    controls.update(dt);
+    reach.set(clamp(controls.target.x, -90, 90), 0, clamp(controls.target.z, -66, 66)).sub(controls.target); // stay over the city
+    controls.target.add(reach);
+    camera.position.add(reach);
+  }
   function resize() {
     if (container.clientWidth === width && container.clientHeight === height) return;
     width = container.clientWidth; height = container.clientHeight;
@@ -800,11 +870,11 @@ export function createCity(container, { onSelect } = {}) {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    if (!touched) { // show the whole city until the user moves the camera
+    if (!touched && !saved) { // show the whole city until the user moves the camera
       const distance = clamp(((NX - 1) * PITCH / 2 + 4) / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect) + 20, 150, 330);
       camera.position.set(distance * 0.22, distance * 0.66, distance * 0.72).add(controls.target);
     }
-    controls.update();
+    if (!saved) controls.update();
   }
   const watcher = new ResizeObserver(resize);
   watcher.observe(container);
@@ -943,7 +1013,7 @@ export function createCity(container, { onSelect } = {}) {
     if (e.pointerType === "touch" || e.buttons) return;
     const [x, y] = local(e), id = vanAt(x, y, 5);
     canvas.style.cursor = id ? "pointer" : "grab";
-    if (id) show(id, x, y);
+    if (id && id !== followed) show(id, x, y);
     else if (hovered && !leaving) leaving = setTimeout(hide, 350); // time to reach the card and scroll it
   });
   canvas.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch" && hovered && !leaving) leaving = setTimeout(hide, 350); });
@@ -953,9 +1023,13 @@ export function createCity(container, { onSelect } = {}) {
   canvas.addEventListener("pointerup", (e) => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
     const touch = e.pointerType === "touch", [x, y] = local(e), id = vanAt(x, y, touch ? 16 : 5);
-    if (touch) { hide(); if (id) show(id, x, y); }
-    if (id) onSelect?.(id);
+    if (touch) hide();
+    if (!id) return unfollow();
+    onSelect?.(id);
+    if (id !== followed) follow(id);
   });
+  const onKey = (e) => { if (e.key === "Escape") unfollow(); };
+  addEventListener("keydown", onKey);
 
   const selectTag = document.createElement("div");
   selectTag.className = "city-tag van";
@@ -968,7 +1042,7 @@ export function createCity(container, { onSelect } = {}) {
   };
 
   // ---------- loop ----------
-  const o = new THREE.Object3D(), axle = new THREE.Object3D(), placed = new THREE.Matrix4(), back = new THREE.Vector3(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  const o = new THREE.Object3D(), axle = new THREE.Object3D(), placed = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
   let frame = 0, last = performance.now(), time = 0, wasParked = "";
   function drawVans() {
     let i = 0;
@@ -1010,16 +1084,14 @@ export function createCity(container, { onSelect } = {}) {
     if (!width || !height) return;
     time += dt;
     traffic.update(dt);
-    controls.update();
-    back.set(clamp(controls.target.x, -90, 90), 0, clamp(controls.target.z, -66, 66)).sub(controls.target); // stay over the city
-    controls.target.add(back);
-    camera.position.add(back);
+    moveCamera(dt);
     camera.updateMatrixWorld();
     drawVans();
     mark(hoverHalo, hovered === selected ? null : hovered);
     const chosen = mark(selectHalo, selected);
+    selectHalo.visible &&= !followed; // circling it is mark enough
     selectTag.hidden = !chosen;
-    if (chosen) { selectTag.textContent = trucks.get(selected).name; moveTag(selectTag, chosen.x, 7, chosen.z); }
+    if (chosen) { selectTag.textContent = trucks.get(selected).name; moveTag(selectTag, chosen.x, followed ? 4.4 : 7, chosen.z); }
     for (const store of stores.values()) {
       store.marker.position.y = store.top + 2.4 + 0.3 * Math.sin(time * 4);
       store.marker.rotation.y = time * 2;
@@ -1040,11 +1112,15 @@ export function createCity(container, { onSelect } = {}) {
 
   return {
     setTrucks, setJobs, resize, partImage,
-    select(id) { selected = id ?? null; },
+    select(id) {
+      selected = id ?? null;
+      if (selected !== followed) unfollow();
+    },
     dispose() {
       cancelAnimationFrame(frame);
       hide();
       watcher.disconnect();
+      removeEventListener("keydown", onKey);
       controls.dispose();
       for (const { board } of stores.values()) board.material.map.dispose();
       for (const part of [scene, overlay]) part.traverse((x) => {
