@@ -207,10 +207,12 @@ export function createUI(root, engine, overlays, clock, onSolutions = () => {}) 
   // Everything that depends on the ticks only, not on the clock.
   function showSolutions() {
     const change = difference(engine.totals(0), engine.totals(1));
-    const figures = RESULTS.filter(({ field, only }) => claimFor(field) && (!only || engine.active.has(only))).map(({ field, label, format }) => {
+    const figures = RESULTS.filter(({ field, only }) => claimFor(field) && (!only || engine.active.has(only))).map(({ field, only, label, format }) => {
       const figure = element("div", "sim-result");
-      const claim = claimFor(field);
-      figure.append(element("span", "sim-result-value", format(change[field])), element("span", "sim-result-label", label), element("span", `claim ${claim}`, claim));
+      // A figure that belongs to one solution keeps that solution's own total and claim.
+      const claim = only ? overlays[only].claim : claimFor(field);
+      const value = only ? solo[only][field] : change[field];
+      figure.append(element("span", "sim-result-value", format(value)), element("span", "sim-result-label", label), element("span", `claim ${claim}`, claim));
       return figure;
     });
     at("result").replaceChildren(...(figures.length ? figures : [element("div", "sim-result-empty", "Nothing ticked")]));
