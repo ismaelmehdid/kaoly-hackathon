@@ -79,3 +79,8 @@
 .sim-bar-before { left: 0; background: var(--before); }
 .sim-bar-after { right: 0; background: var(--after); transition: height .4s; }
 .sim-note { display: block; font-size: 12px; }
+
+/* Switch between the one-job game and the two-year replay */
+.sim-modes { position: absolute; z-index: 4; top: 12px; right: 12px; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--ink); }
+.sim-modes a { padding: 4px 12px; border-radius: 999px; color: #cfd4dc; font-size: 13px; text-decoration: none; }
+.sim-modes a[aria-current] { background: #fff; color: var(--ink); font-weight: 600; }

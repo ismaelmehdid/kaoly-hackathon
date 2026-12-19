@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One visit: everything done, everything billed</title>
+<meta name="description" content="Follow one truck on one real job, before and after.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/shared.css">
+<link rel="stylesheet" href="/sim/sim.css">
+<link rel="stylesheet" href="/sim/game/game.css">
+<script type="importmap">{"imports": {"three": "/sim/vendor/three.module.min.js"}}</script>
+<script type="module" src="/nav.js"></script>
+<script type="module" src="/sim/game/main.js"></script>
+</head>
+<body class="game-page">
+<main class="game" data-mode="menu">
+  <h1 class="sim-sr">Follow one job, before and after</h1>
+  <canvas id="town" aria-label="Low-poly town. A truck drives from the depot to the customer. Left: what happened. Right: with your solution."></canvas>
+  <nav class="sim-modes" aria-label="View"><a href="/" aria-current="page">One job</a><a href="/sim/">Two years</a></nav>
+  <p id="loading" class="sim-loading">Loading…</p>
+
+  <form id="menu" class="game-menu" hidden>
+    <fieldset><legend>1. Pick a problem</legend><div id="problems" class="game-cards"></div></fieldset>
+    <fieldset><legend>2. Pick a solution</legend><div id="fixes" class="game-chips"></div></fieldset>
+    <button id="start" type="submit">Start</button>
+  </form>
+
+  <div id="hud" hidden>
+    <p id="call" class="game-call"></p>
+    <section class="game-half" data-side="0" aria-label="Before"></section>
+    <section class="game-half" data-side="1" aria-label="After"></section>
+    <div class="game-controls">
+      <button id="play" type="button">Pause</button>
+      <button id="restart" type="button">Restart</button>
+      <button id="fast" type="button" aria-pressed="false">2x speed</button>
+      <button id="change" type="button">Change problem</button>
+    </div>
+    <section id="verdict" class="game-verdict" aria-live="polite" hidden></section>
+  </div>
+</main>
+</body>
+</html>
