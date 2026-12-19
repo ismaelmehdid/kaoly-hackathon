@@ -1,7 +1,7 @@
 // Live counters over each half: how often each problem has happened so far.
 import { KEYS } from "./engine.js";
 
-const PROBLEM = { parts: "Came back for a part", combine: "Separate trip nearby", billing: "Part not billed", winter: "Planned work in summer" };
+const PROBLEM = { parts: "Came back for a part", combine: "Separate trip nearby", billing: "Part not billed", winter: "Planned in summer" };
 const whole = new Intl.NumberFormat("en-GB");
 
 export function createProblems(hosts, base, overlays, engine) {

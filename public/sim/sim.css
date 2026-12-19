@@ -16,7 +16,7 @@
 .sim-side .is-solved b { color: var(--after); }
 .sim-legend { position: absolute; left: 14px; bottom: 10px; margin: 0; padding: 0; list-style: none; display: flex; gap: 14px; font-size: 13px; color: var(--muted); pointer-events: none; }
 .sim-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
-.k-waste { background: var(--before); } .k-solved { background: var(--after); } .k-normal { background: #9aa3af; }
+.k-waste { background: var(--before); } .k-solved { background: var(--after); } .k-billed { background: #e3b01f; } .k-moved { background: var(--accent); } .k-normal { background: #9aa3af; }
 .sim-tip { position: absolute; z-index: 2; max-width: 280px; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 13px; white-space: pre-line; pointer-events: none; }
 .sim-loading { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; color: var(--muted); }
 
@@ -39,6 +39,8 @@
   .sim-side-after { left: 12px; top: calc(50% + 12px); }
   .sim-side ul { font-size: 11px; }
   .sim-side b { font-size: 18px; }
+  .sim-legend { gap: 10px; font-size: 11px; white-space: nowrap; }
+  .sim-legend i { margin-right: 4px; }
   .sim-panel { border-left: 0; border-top: 1px solid var(--line); }
   .sim-transport { position: sticky; bottom: 0; flex-wrap: wrap; z-index: 3; }
   .sim-track { order: 5; flex-basis: 100%; }
