@@ -50,7 +50,7 @@ label { display: block; font-weight: 500; }
 h1 { font-size: 16px; line-height: 20px; }
 #model { font-size: 12px; color: var(--muted); }
 .card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); }
-#truck { z-index: 1; align-self: start; margin: 16px; width: 300px; max-height: calc(100% - 64px); display: flex; flex-direction: column; box-shadow: 0 10px 30px hsl(0 0% 0% / .5); }
+#truck { z-index: 1; align-self: start; margin: 16px; width: 300px; max-height: min(440px, calc(100% - 64px)); display: flex; flex-direction: column; box-shadow: 0 10px 30px hsl(0 0% 0% / .5); }
 #caption { z-index: 1; place-self: end start; margin: 12px 16px; padding: 2px 8px; font-size: 11px; color: var(--muted); background: hsl(240 10% 3.9% / .8); border-radius: 4px; pointer-events: none; }
 #truck > div { padding: 12px 16px; border-bottom: 1px solid var(--border); }
 #truck ul { overflow: auto; padding: 8px 16px; font-size: 13px; }
@@ -125,7 +125,8 @@ dialog #error { position: static; margin-top: 16px; max-width: none; }
 @media (max-width: 1100px) { #stage > header { flex-wrap: wrap; } .brand { flex-basis: 100%; } }
 @media (max-width: 700px) {
   body { grid-template: minmax(0, 1fr) 46dvh / minmax(0, 1fr); }
-  body.tall { grid-template-rows: minmax(0, 1fr) 84dvh; }
+  body.tall { grid-template-rows: minmax(0, 1fr) 78dvh; }
+  body.tall #caption { display: none; }
   #stage > header { padding: 12px; }
   #truck { margin: 12px; width: auto; max-height: calc(100% - 36px); }
   #column { border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; margin-top: -12px; z-index: 1; }
