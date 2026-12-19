@@ -205,15 +205,14 @@ class State(Base):
         self.assertEqual(job["orders"], [])
 
     def test_no_technician_is_double_booked(self):
-        full = set()  # kept on a full last roster day, and flagged for a person in the timeline
-        for _ in range(60):
-            job = state.create_job(self.event())
-            if "already full" in job["timeline"][-1]["detail"]:
-                full.add(job["id"])
-        self.assertLess(len(full), 30)
+        # 28 is what the roster holds for this one machine: then every van is out of the part and the only candidate is full
+        for _ in range(28):
+            self.assertNotIn("already full", state.create_job(self.event())["timeline"][-1]["detail"])
+        overflow = state.create_job(self.event())
+        self.assertIn("already full", overflow["timeline"][-1]["detail"])
         for t in core._technicians:
             for day in core.working_days(t):
-                mine = [b["slot"] for b in core.booked if b["technicianId"] == t and b["date"] == day and b["jobId"] not in full]
+                mine = [b["slot"] for b in core.booked if b["technicianId"] == t and b["date"] == day and b["jobId"] != overflow["id"]]
                 planned = [j[1] for j in core._technicians[t]["jobs"] if j[0] == day and j[3] != state._feed[0][0]["machineId"]]
                 self.assertEqual(len(mine), len(set(mine)))
                 for slot in mine:
