@@ -1,26 +1,60 @@
-# One visit: everything done, everything billed
+# Brévane dispatch: an MCP server that sends the right technician with the right parts
 
 Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 
 | | |
 |---|---|
 | **Builders (2)** | Andrii Syvash · Ismael Mehdid |
-| **Live app** | **https://kaoly-hackathon-ruddy.vercel.app** (no login) |
-| **Demo link** | **https://kaoly-hackathon-ruddy.vercel.app** — the home page is the product: pick an open request and get the technician, the parts and the quote |
-| **MCP server** | `https://kaoly-hackathon-ruddy.vercel.app/api/mcp` (streamable HTTP, no auth) |
-| **Contract pitch** | https://kaoly-hackathon-ruddy.vercel.app/pitch/ |
+| **Live app** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** (no login): the live simulation, trucks, van stock and jobs |
+| **Demo link** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** — press **Next request from the feed** |
+| **MCP server** | `https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp` (streamable HTTP, no auth, 13 tools) |
+| **Connect your agent** | https://andrsyv--brevane-dispatch-web.us-east.modal.run/install — one text to paste into Claude: it adds the MCP server, a skill and a scheduled poll |
+| **Earlier web app** | https://kaoly-hackathon-ruddy.vercel.app (dispatcher screen and the morning's evidence pages, still live) |
 | **AI orchestration chart** | [Below](#how-we-built-it-with-ai-agents), and as an image: [docs/orchestration-chart.png](docs/orchestration-chart.png) |
 | **Product plan and evidence** | [Ideas/one-visit-all-done.md](Ideas/one-visit-all-done.md) |
 
 ## Test it in 60 seconds
 
-1. Open the [live app](https://kaoly-hackathon-ruddy.vercel.app). Under **Open requests**, pick *Grand Hôtel Lumière Gare 21* (a real breakdown on the 1 December schedule), then press **Use last recorded symptom**.
-2. **Technician**: the list is ranked, with the reason for each score. Pick another one and watch the parts and quote follow.
-3. **Parts**: three suggested parts, each marked *in the van*, *from the warehouse* or *order from the supplier*. Tick or untick them.
-4. **Quote**: the French quote is ready, priced from the 2026 rate card and the machine's contract. Print it or save the job.
-5. Same path from an AI client: `claude mcp add --transport http brevane https://kaoly-hackathon-ruddy.vercel.app/api/mcp`, then ask it to plan a job for a customer.
+1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request from the feed**. A real breakdown from Brévane's 1–5 December schedule arrives. The job card shows the customer's words, the three predicted parts with where each comes from (van, warehouse or supplier order), the chosen technician with the reason for the score, and the appointment.
+2. Click the technician's truck on the map: the van's stock is listed, and the reserved part has gone down by one.
+3. Press **Visit done**: the quote is drafted from the 2026 rate card and the machine's contract. **Approve quote**, then **Customer signs**. The loop is closed.
+4. From your own agent: open [https://andrsyv--brevane-dispatch-web.us-east.modal.run/install](https://andrsyv--brevane-dispatch-web.us-east.modal.run/install) and paste the text into Claude, or run `claude mcp add --transport http brevane-dispatch https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp`. Then say: *"The extraction hood at Grand Hôtel Lumière Gare 21 no longer heats. Send someone."* The job appears on the live page.
+5. From any system, as an HTTP event:
 
-## What it does
+```bash
+curl -X POST https://andrsyv--brevane-dispatch-web.us-east.modal.run/api/events -H 'content-type: application/json' -d '{"customerId":"CLI-15949","text":"la hotte ne chauffe plus","priority":"P1"}'
+```
+
+## What the dispatch server does
+
+A company keeps its own agent. This server gives that agent Brévane's dispatch as tools. For every request it runs the same six steps on the real dataset:
+
+| Step | What happens | MCP tool |
+|---|---|---|
+| 1. Fleet | Technicians on the roster that day, with the stock of each van | `list_technicians` |
+| 2. Parts | The customer's words and the machine give the three most likely parts | `predict_parts` |
+| 3. Technician | Ranked on parts already in the van, visits on this machine type, distance and load. Each score shows its reasons | `rank_technicians` |
+| 4. Missing parts | Taken from the van, else from the agency warehouse, else ordered from the supplier | `order_parts` |
+| 5. Appointment | First free slot of the chosen technician; later if a part is on order | `dispatch_request` does steps 1 to 5 in one call |
+| 6. Quote | Drafted after the visit from the parts used; a human approves, the customer signs | `complete_visit`, `approve_quote`, `sign_quote` |
+
+Other tools: `search_customers`, `get_customer`, `list_open_requests`, `get_job`, `list_jobs`.
+
+Three ways in, one workflow: a prompt in the agent (MCP), an HTTP event (`POST /api/events`), and a poll of a request feed every 5 minutes (`POST /api/poll`, run by a scheduled function on Modal). The feed is the real breakdowns on the 1–5 December schedule, in order.
+
+One Python container on Modal serves the MCP endpoint, the HTTP API and the simulation page. Code: [dispatch/](dispatch/), deployment: [modal_app.py](modal_app.py).
+
+What is real and what is not:
+- Customers, machines, contracts, technicians, roster, van and warehouse stock, catalogue prices and the rate card are Brévane's data.
+- The supplier order is simulated: there is no supplier system in the dataset. It is labelled "simulated" wherever it shows, with an assumed delivery two days later.
+- Jobs, reservations and appointments live in the memory of one container. A restart resets them; the page says so.
+- Part prediction: a naive Bayes model over machine type, brand and the words of the symptom. Measured on 2,164 Paris jobs it never saw: right part in the top three for 70.0%, first for 41.5%. A fine-tuned open-source model replaces it only if it measures better on the same jobs; the page header names the model in use and its measured figures.
+
+## Earlier today: the dispatcher web app
+
+The same ranking, parts and quote rules first shipped as a one-screen web app on Vercel, with its own MCP endpoint at `https://kaoly-hackathon-ruddy.vercel.app/api/mcp`. It is still live: open the [web app](https://kaoly-hackathon-ruddy.vercel.app), pick *Grand Hôtel Lumière Gare 21* under **Open requests**, press **Use last recorded symptom**, change the technician or untick a part and watch the French quote follow.
+
+### What the web app does
 
 One path, on the real dataset: **request → technician → parts → quote.**
 
@@ -120,15 +154,42 @@ flowchart TD
     S1 -. classifier reused .-> CORE
     S5 -. bot reused .-> API
     UI --> SHIP["Build, 29 self-checks, live API and MCP called,<br/>screen walked through in a browser"]
+
+    subgraph P7["7 · Pivot at 14:55: MCP dispatch tool, one session per task, one hour"]
+        BOSS["Boss session, Claude Fable 5.2<br/>CONTEXT.md v3: Python contracts, routes, MCP tools"]
+        DC["Core: Python port, job state<br/>Opus 5.5"]
+        DS["Server: MCP, HTTP API, Modal<br/>Opus 5.5"]
+        DU["Simulation page over MCP<br/>Sonnet 5.5"]
+        DM["Parts predictor, measured on unseen jobs<br/>Opus 5.5"]
+        BOSS --> DC & DS & DU & DM
+        DC --> DS --> DU
+        DM -. used when it measures better .-> DC
+    end
+    SHIP --> BOSS
+    CORE -. rules ported .-> DC
+    DU --> MODAL["Modal: one container<br/>125 route and tool checks, live page clicked through"]
 ```
 
 - **One contract, many builders.** The orchestrator wrote `CONTEXT.md` first: who owns which files, the JSON format every problem session must publish for the simulation, and which claims are allowed. Nine sessions then worked in parallel without touching each other's files.
 - **We threw away the demo and kept the engine.** At 14:00 we judged that a simulation is not a product. The orchestrator wrote one type contract (`lib/core/types.ts`), and three sessions built the core, the API with the MCP server, and the screen in parallel against it. The classifier and the bot from the morning were reused as they were.
+- **A supervisor that became the orchestrator.** A "boss" session first only watched the others every five minutes and answered their questions from the repo rules. At 14:55 we pivoted to an MCP dispatch tool with one hour left: the boss wrote the contracts, started one session per task, checked their pushes and deployed.
 - **Model per task.** Sonnet for the pages built on an existing audit; Opus for the analyses that had to be rebuilt from definitions; the largest model only for orchestration.
 - **No tuning to fit.** Each session had to recompute the plan's figures from raw data and report its own numbers when they differed. Three did (64% instead of 69%, 527 instead of 530, 542 visits instead of 541); the app shows the measured ones.
 - **The LLM never invents a part.** The bot may ask Claude to choose among catalogue candidates; any reference outside `data/stock/catalogue_pieces.csv` is rejected.
 
 ## Run it
+
+Dispatch server (Python 3.12):
+
+```bash
+uv venv --python 3.12 .venv && uv pip install -r dispatch/requirements.txt httpx
+.venv/bin/python -m unittest dispatch.test_core      # core rules and job workflow
+.venv/bin/python scripts/dispatch_check.py           # every route and MCP tool
+.venv/bin/uvicorn dispatch.app:app                   # the app, with the simulation page at /
+modal deploy modal_app.py                            # deploy
+```
+
+Earlier web app:
 
 ```bash
 npm ci
