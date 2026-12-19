@@ -21,6 +21,7 @@
       <h1>Brévane Dispatch</h1>
       <p id="model"></p>
     </div>
+    <button id="parts-open" class="btn ghost" popovertarget="parts" hidden>Parts</button>
     <div id="views" class="tabs" role="group" aria-label="View" hidden>
       <button id="v-city" aria-pressed="false">City</button>
       <button id="v-map" aria-pressed="true">Map</button>
@@ -30,6 +31,7 @@
       <button id="v-lyon" aria-pressed="false">Lyon</button>
     </div>
   </header>
+  <ul id="parts" class="card" popover aria-label="Parts"></ul>
   <section id="truck" class="card" aria-label="Van" hidden></section>
 </main>
 
@@ -55,7 +57,7 @@
     <label>Customer <input id="q" type="search" autocomplete="off" placeholder="Name, city or id"></label>
     <ul id="hits"></ul>
     <label>Machine <select id="machine" required disabled></select></label>
-    <label>Customer's words <textarea id="text" rows="3" required></textarea></label>
+    <label>Problem <textarea id="text" rows="3" required></textarea></label>
     <label>Priority <select id="priority"><option>P1</option><option selected>P2</option><option>P3</option></select></label>
     <div class="actions">
       <button id="send" class="btn primary" disabled>Dispatch</button>

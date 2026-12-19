@@ -69,6 +69,10 @@ h1 { font-size: 16px; line-height: 20px; }
 .leaflet-tooltip { color: var(--foreground); background: var(--background); border-color: var(--border); box-shadow: none; }
 .leaflet-tooltip::before { display: none; }
 
+#parts { position: fixed; inset: 66px 376px auto auto; width: 300px; max-height: calc(100dvh - 90px); overflow: auto; margin: 0; padding: 8px 16px; color: inherit; font-size: 13px; }
+#parts li { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.part { flex: none; width: 40px; height: 40px; object-fit: contain; border-radius: 6px; background: var(--secondary); }
+
 /* column */
 #column { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border); background: var(--background); }
 #grip { display: none; }
@@ -84,6 +88,8 @@ h1 { font-size: 16px; line-height: 20px; }
 .muted { color: var(--muted); }
 .facts { margin: 12px 0; font-size: 13px; }
 .facts > div, .lines li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 2px 0; }
+.facts .name-part { display: flex; align-items: center; gap: 10px; }
+.facts > div:has(.part) { align-items: center; padding: 6px 0 2px; }
 .facts > div > :last-child, .lines li > :last-child { flex: none; color: var(--muted); }
 .facts button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .facts .total > * { color: var(--foreground) !important; font-weight: 600; }
@@ -128,6 +134,8 @@ dialog #error { position: static; margin-top: 16px; max-width: none; }
   body.tall { grid-template-rows: minmax(0, 1fr) 78dvh; }
   body.tall #caption { display: none; }
   #stage > header { padding: 12px; }
+  #parts-open { order: 1; }
+  #parts { inset: 12px 12px auto; width: auto; max-height: calc(54dvh - 12px); }
   #truck { margin: 12px; width: auto; max-height: calc(100% - 36px); }
   #column { border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; margin-top: -12px; z-index: 1; }
   #grip { display: block; flex: none; height: 24px; }

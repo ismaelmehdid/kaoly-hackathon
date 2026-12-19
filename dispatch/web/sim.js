@@ -150,12 +150,36 @@ for (const v of ["city", "map"]) $(`v-${v}`).onclick = () => showView(v);
     city = createCity($("city"), { onSelect: openTruck });
     $("views").hidden = false;
     showView("city");
-    if (state) drawCity();
+    if (state) render();
   } catch (e) { // no module or no WebGL: the page stays on the map
     $("city").hidden = true;
     console.warn(`City view unavailable: ${e.message}`);
   }
 })();
+
+/* part pictures, drawn by the city from its 3D models */
+const KINDS = ["REGUL", "ELECV", "COMP", "POMPE", "VEVAP", "JOINT", "CONTA", "SONDE", "VCOND", "FLUID"];
+const partImage = (ref) => (typeof city?.partImage === "function" && city.partImage(ref)) || null;
+const picture = (ref) => { const src = partImage(ref); return src ? `<img class="part" src="${esc(src)}" alt="">` : ""; };
+
+// "Pompe de vidange Frigonord 100" and "Pompe de vidange Kalda 107" are both a "Pompe de vidange"
+function kindName(names) {
+  const [first, ...rest] = names.map((n) => n.split(" "));
+  let i = 0;
+  while (i < first.length && rest.every((w) => w[i] === first[i])) i++;
+  return first.slice(0, i).join(" ") || names[0];
+}
+
+function drawParts() {
+  const stock = state.trucks.flatMap((t) => t.stock);
+  const html = KINDS.map((kind) => {
+    const items = stock.filter((s) => s.ref.split("-")[0] === kind);
+    const image = items.length && picture(items[0].ref);
+    return image ? `<li>${image}${esc(kindName([...new Set(items.map((s) => s.name))]))}</li>` : "";
+  }).join("");
+  $("parts-open").hidden = !html;
+  $("parts").innerHTML = html;
+}
 
 /* truck card */
 function openTruck(technicianId) {
@@ -207,17 +231,17 @@ function jobCard(job) {
     <p class="muted">${esc(job.text || job.request.symptom)}</p>
     <div class="facts">
       <div><button data-truck="${esc(jobTech(job))}">${esc(a?.technicianName || tech?.name)}</button>${a ? `<span>${day(a.date)}, ${esc(a.slot)}</span>` : ""}</div>
-      ${kept.map((p) => `<div><span>${esc(p.name)}</span>${source(p.source, p.source === "order" ? "simulated order" : p.source)}</div>`).join("")}
+      ${kept.map((p) => `<div><span class="name-part">${picture(p.ref)}${esc(p.name)}</span>${source(p.source, p.source === "order" ? "simulated order" : p.source)}</div>`).join("")}
       ${q ? `<div class="total"><span>Quote, incl. VAT</span><span>${eur(q.totalInclVat)}</span></div>` : ""}
     </div>
     ${next ? `<button class="btn" data-do="${next[0]}">${next[1]}</button>` : `<p class="muted">Signed by ${esc(job.signedBy)}</p>`}
     <details${openDetails.has(job.id) ? " open" : ""}>
       <summary>Details</summary>
-      <p class="muted">${esc(job.id)} · ${esc(job.request.priority)} · ${esc(job.source)} · ${esc(plan.machine.type)} ${esc(plan.machine.brand)} ${esc(plan.machine.model)}</p>
-      <h3>Predicted parts</h3>
+      <p class="muted">${esc(job.id)} · ${esc(job.request.priority)} · ${job.source === "cron" ? "feed" : esc(job.source)} · ${esc(plan.machine.type)} ${esc(plan.machine.brand)} ${esc(plan.machine.model)}</p>
+      <h3>Likely parts</h3>
       <ul class="lines">${plan.parts.map((p) => `<li><span>${esc(p.name)}<span class="ref">${esc(p.ref)} · ${source(p.source)}</span></span><span>${Math.round(p.probability * 100)}%</span></li>`).join("")}</ul>
-      ${job.orders.map((o) => `<h3>Order, simulated</h3><ul class="lines"><li><span>${esc(o.quantity)} × ${esc(o.name)}<span class="ref">${esc(o.supplier)}</span></span><span>${day(o.expectedDate)}</span></li></ul>`).join("")}
-      <h3>Why ${esc(tech?.name)}</h3>
+      ${job.orders.map((o) => `<h3>Simulated order</h3><ul class="lines"><li><span>${esc(o.quantity)} × ${esc(o.name)}<span class="ref">${esc(o.supplier)}</span></span><span>${day(o.expectedDate)}</span></li></ul>`).join("")}
+      <h3>Why this technician</h3>
       <ul>${(tech?.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
       ${q ? `<h3>Quote</h3><ul class="lines">${q.lines.map((l) => `<li><span>${esc(l.quantity)} × ${esc(l.label)}</span><span>${l.included ? "included" : eur(l.total)}</span></li>`).join("")}
         <li><span>VAT</span><span>${eur(q.vat)}</span></li><li><span>Total incl. VAT</span><span>${eur(q.totalInclVat)}</span></li></ul>` : ""}
@@ -273,14 +297,14 @@ function select(job) {
 function modelLine({ name, baseModel, measured = {}, unavailable }) {
   const exact = measured.model?.exactReference ?? measured;
   const figures = [
-    ["exact part in top 3", exact.top3],
+    ["right part in top 3", exact.top3],
     ["first", exact.top1],
-    ["kind of part in top 3", measured.model?.partFamily?.top3],
+    ["right type in top 3", measured.model?.partFamily?.top3],
   ].filter(([, v]) => typeof v === "number").map(([label, v]) => `${label} ${(v * 100).toFixed(1)}%`);
   const short = baseModel ? baseModel.split("/").pop() + (/lora/i.test(name) ? " + LoRA" : "") : name;
   const on = measured.on || [measured.testJobs?.toLocaleString("en-US"), measured.measuredOn].filter(Boolean).join(" ");
   return {
-    line: [short, ...figures, unavailable && "fine-tuned model failed to load"].filter(Boolean).join(" · "),
+    line: [short, ...figures, unavailable && "backup model"].filter(Boolean).join(" · "),
     title: on && `Measured on ${on}`,
   };
 }
@@ -293,6 +317,7 @@ function render() {
   $("poll").disabled = state.feed.ingested >= state.feed.total;
   drawMap();
   drawCity();
+  drawParts();
   drawTruck();
   const jobs = [...state.jobs].sort((a, b) => b.id.localeCompare(a.id));
   const focused = document.activeElement?.closest(".job")?.dataset.id;
@@ -311,7 +336,7 @@ async function refresh() {
 
 async function tick() {
   try { await refresh(); if ($("error").dataset.poll) { delete $("error").dataset.poll; fail(); } }
-  catch (e) { $("error").dataset.poll = "1"; fail(`Cannot read state: ${e.message}`); }
+  catch (e) { $("error").dataset.poll = "1"; fail(`Server error: ${e.message}`); }
   setTimeout(tick, 2000);
 }
 
