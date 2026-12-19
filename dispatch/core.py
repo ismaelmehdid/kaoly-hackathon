@@ -104,7 +104,7 @@ def working_days(technician_id: str) -> list[str]:
 
 def _lookup(rows: dict, key: str, what: str):
     if key not in rows:
-        raise ValueError(f"Unknown {what}: {key}")
+        raise ValueError(f"Unknown {what}: {key}, send an existing {what} {'reference' if what == 'part' else 'id'}")
     return rows[key]
 
 
@@ -114,7 +114,7 @@ def _check_date(date: str) -> str:
             raise ValueError
         Date.fromisoformat(date)
     except (TypeError, ValueError):
-        raise ValueError(f"Invalid date: {date}, expected YYYY-MM-DD") from None
+        raise ValueError(f"Invalid date: {date}, send a real date as YYYY-MM-DD") from None
     return date
 
 
@@ -184,7 +184,7 @@ def match_machine(customer_id: str, text: str) -> str:
     customer = _lookup(_customers, customer_id, "customer")
     machines = _machines_of.get(customer["id"])
     if not machines:
-        raise ValueError(f"Customer {customer_id} has no machine on record")
+        raise ValueError(f"Customer {customer_id} has no machine on record, send another customer")
 
     said = set(nb.words(text))
     named = next((kind for pattern, kind in _SAID if pattern.search(nb.unaccent(text))), None)
@@ -200,7 +200,7 @@ def match_machine(customer_id: str, text: str) -> str:
 def list_fleet(date: str, agency: str | None = None) -> list[dict]:
     _check_date(date)
     if agency not in (None, "idf", "lyon"):
-        raise ValueError(f"Unknown agency: {agency}, expected idf or lyon")
+        raise ValueError(f"Unknown agency: {agency}, send idf or lyon")
     trucks = []
     for t in _technicians.values():
         if agency and t["agency"] != agency:
@@ -283,6 +283,12 @@ def _plural(n: int, word: str) -> str:
     return f"{n} {word}{'' if n == 1 else 's'}"
 
 
+def _parts_text(carried: int, needed: int) -> str:
+    if carried == needed:
+        return "Has the part" if needed == 1 else "Has all the parts"
+    return "Does not have the part" if needed == 1 else f"Has {carried} of {needed} parts"
+
+
 def _far(km: float | None) -> float:
     return math.inf if km is None else km
 
@@ -290,11 +296,11 @@ def _far(km: float | None) -> float:
 def rank_technicians(request: dict, part_refs: list[str]) -> list[dict]:
     date = _check_date(request["date"])
     if not FIRST_DAY <= date <= LAST_DAY:
-        raise ValueError(f"No roster for {date}: it covers {FIRST_DAY} to {LAST_DAY}")
+        raise ValueError(f"No roster for {date}, send a date from {FIRST_DAY} to {LAST_DAY}")
     customer = _lookup(_customers, request["customerId"], "customer")
     machine = _lookup(_machines, request["machineId"], "machine")
     if machine["customerId"] != customer["id"]:
-        raise ValueError(f"Machine {machine['id']} does not belong to customer {customer['id']}")
+        raise ValueError(f"Machine {machine['id']} does not belong to customer {customer['id']}, send one of their machines")
     refs = list(dict.fromkeys(part_refs))
     for ref in refs:
         _lookup(_catalogue, ref, "part")
@@ -305,17 +311,17 @@ def rank_technicians(request: dict, part_refs: list[str]) -> list[dict]:
             continue
         # The job being planned may already be on the schedule: it must not count for the person it was given to.
         jobs = jobs_on(t["id"], date, planning=machine["id"])
-        stops = [(_distance_km(j[2], customer["postcode"]), f"their {j[1][:5]} job") for j in jobs]
-        km, start = min(stops or [(_distance_km(_facts["depots"][t["agency"]], customer["postcode"]), "the depot")], key=lambda s: _far(s[0]))
+        stops = [_distance_km(j[2], customer["postcode"]) for j in jobs]
+        km = min(stops or [_distance_km(_facts["depots"][t["agency"]], customer["postcode"])], key=_far)
         visits = t["byType"].get(machine["type"], 0) if t["agency"] == "idf" else t["lyonVisits"]
-        rows.append((t, len(jobs), km, start, visits, [ref for ref in refs if van_quantity(t["id"], ref)]))
+        rows.append((t, len(jobs), km, visits, [ref for ref in refs if van_quantity(t["id"], ref)]))
 
-    parts = _rank_normalise([len(r[5]) for r in rows])
-    experience = _rank_normalise([r[4] for r in rows])
+    parts = _rank_normalise([len(r[4]) for r in rows])
+    experience = _rank_normalise([r[3] for r in rows])
     distance = _rank_normalise([r[2] for r in rows], lower_is_better=True)
     load = _rank_normalise([r[1] for r in rows], lower_is_better=True)
     ranked = []
-    for i, (t, jobs, km, start, visits, carried) in enumerate(rows):
+    for i, (t, jobs, km, visits, carried) in enumerate(rows):
         ranked.append({
             "id": t["id"], "name": t["name"], "level": t["level"], "jobsThatDay": jobs,
             "typeExperience": visits or 0, "brandExperience": t["byBrand"].get(machine["brand"], 0),
@@ -324,11 +330,11 @@ def rank_technicians(request: dict, part_refs: list[str]) -> list[dict]:
             # Nobody carrying a part is a tie at the bottom, not at the top.
             "score": _round(30 * (parts[i] if carried else 0) + 30 * experience[i] + 25 * distance[i] + 15 * load[i]),
             "reasons": [
-                f"Carries {len(carried)} of {len(refs)} parts" if refs else "No part selected",
-                "Visit count unknown: shares initials with a colleague in the Lyon history" if visits is None
-                else f"{_plural(visits, 'visit')} on this machine type" if t["agency"] == "idf"
-                else f"{_plural(visits, 'breakdown visit')} (Lyon does not record machine type)",
-                "Distance unknown" if km is None else f"{_round(km)} km from {start}",
+                "No part chosen" if not refs else _parts_text(len(carried), len(refs)),
+                "Past jobs unknown" if visits is None
+                else _plural(visits, 'similar job') if t["agency"] == "idf"
+                else f"{_plural(visits, 'repair')} on all machine types",
+                "Distance unknown" if km is None else f"{_round(km)} km away",
                 f"{_plural(jobs, 'other job') if jobs else 'No other job'} that day",
             ],
         })
@@ -371,22 +377,21 @@ def build_quote(machine_id: str, date: str, part_refs: list[str]) -> dict:
     vat = _cents(total * VAT)
     contract = row["contractId"]
     basis = [
-        f"Contract {contract}, {plan}, active on {date}: includes {COVERED_TEXT[plan]} (2026 contract terms)" if plan != "none"
-        else f"Contract {contract} is not active on {date}: everything is billed" if contract
-        else "No contract on this machine: everything is billed",
-        f"Travel: €{travel} flat fee, {label} (2026 rate card)",
-        f"Labour: €{hour}/h, per half-hour started, one-hour minimum (2026 rate card)",
+        f"{plan} contract: covers {COVERED_TEXT[plan]}" if plan != "none"
+        else f"Contract not active on {date}: everything is billed" if contract
+        else "No contract: everything is billed",
+        f"Travel: €{travel} flat fee in {label}",
+        f"Labour: €{hour}/h, billed per half-hour started, one hour minimum",
     ]
     if saturday:
-        basis.append(f"Saturday: +50% on labour, €{saturday_rate:g}/h (2026 rate card)")
+        basis.append(f"Saturday: +50% on labour, €{saturday_rate:g}/h")
     basis.append(
-        f"Time: {minutes} min, median on-site time of completed "
-        + ("Paris breakdowns on this machine type" if agency == "idf" else "Lyon breakdowns, all machine types")
+        f"Time: {minutes} min, usual for "
+        + ("this machine type in Paris" if agency == "idf" else "repairs in Lyon")
     )
-    if refs:
-        basis.append("Parts: catalogue selling price")
+    basis.append("Prices: 2026 rate card" + (" and parts catalogue" if refs else ""))
     if fluid:
-        basis.append(f"Refrigerant: {_facts['fluidKg']} kg, median quantity used per job in the history")
+        basis.append(f"Refrigerant: {_facts['fluidKg']} kg, the usual amount per job")
     return {
         "plan": plan, "estimatedMinutes": minutes, "lines": lines, "totalExclVat": total, "vat": vat,
         "totalInclVat": _cents(total + vat), "basis": [*basis, "VAT: 20%"],
@@ -403,10 +408,10 @@ def plan_job(request: dict, technician_id: str | None = None, part_refs: list[st
     refs = list(dict.fromkeys(part_refs))
     ranked = rank_technicians(request, refs)
     if not ranked:
-        raise ValueError(f"No technician of this agency works on {date}")
+        raise ValueError(f"No technician works on {date}, send another date")
     technician_id = technician_id or ranked[0]["id"]
     if all(t["id"] != technician_id for t in ranked):
-        raise ValueError(f"Technician {technician_id} does not work for this customer's agency on {date}")
+        raise ValueError(f"Technician {technician_id} is not available for this customer on {date}, send another technician")
     return {
         "request": request,
         "customer": _to_hit(_customers[request["customerId"]], date),

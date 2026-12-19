@@ -22,14 +22,14 @@ def text(description, max_length=200):
     return {"type": "string", "minLength": 1, "maxLength": max_length, "description": description}
 
 
-CUSTOMER = text("Customer id from search_customers: CLI-xxxxx (Paris) or 411LYxxxx (Lyon).")
-MACHINE = text("Machine id EQ-xxxxxx from get_customer.")
-TECHNICIAN = text("Technician matricule from list_technicians or rank_technicians.")
-WORDS = text("The breakdown in the customer's own words, in French.", 1000)
+CUSTOMER = text("Customer id from search_customers.")
+MACHINE = text("Machine id from get_customer.")
+TECHNICIAN = text("Technician id from list_technicians.")
+WORDS = text("The customer's own words, in French.", 1000)
 PRIORITY = {"type": "string", "enum": ["P1", "P2", "P3"], "description": "P1 is the most urgent."}
-JOB = text("Job id, JOB-0001, from dispatch_request or list_jobs.")
+JOB = text("Job id, such as JOB-0001.")
 # The roster and the live schedule only cover these five days.
-DATE = {"type": "string", "pattern": "^2026-12-0[1-5]$", "description": "Job date, 2026-12-01 to 2026-12-05."}
+DATE = {"type": "string", "pattern": "^2026-12-0[1-5]$", "description": "Job date, from 2026-12-01 to 2026-12-05."}
 
 
 def refs(description):
@@ -42,15 +42,15 @@ def schema(properties, required=()):
 
 EVENT = schema({
     "customerId": CUSTOMER,
-    "machineId": {**MACHINE, "description": "Machine id EQ-xxxxxx. Omit it to match the machine from the text."},
+    "machineId": {**MACHINE, "description": "Machine id. Leave out to find it from the text."},
     "text": WORDS,
     "priority": PRIORITY,
-    "date": {**DATE, "description": DATE["description"] + " Defaults to 2026-12-01."},
-    "source": {"type": "string", "enum": ["manual", "api", "cron"], "description": "What triggered the request."},
+    "date": {**DATE, "description": DATE["description"] + " Default: 2026-12-01."},
+    "source": {"type": "string", "enum": ["manual", "api", "cron"], "description": "Where the request came from."},
 }, ["customerId", "text"])
 POLL = schema({"limit": {"type": "integer", "minimum": 1, "maximum": 34}})
-VISIT = schema({"usedPartRefs": refs("Catalogue references fitted on site. Omit if the planned parts were used.")})
-APPROVE = schema({"by": text("Name of the person who approved the quote.")}, ["by"])
+VISIT = schema({"usedPartRefs": refs("References of the parts used. Leave out if as planned.")})
+APPROVE = schema({"by": text("Name of the person who approved.")}, ["by"])
 SIGN = schema({"signer": text("Name of the customer who signed.")}, ["signer"])
 
 
@@ -61,30 +61,30 @@ def with_job(base):
 def validate(spec, value):
     """Check value against the JSON Schema subset used in this file. Returns it without null or empty fields."""
     if not isinstance(value, dict):
-        raise ValueError("expected a JSON object")
+        raise ValueError("Wrong format, send a JSON object")
     value = {k: v for k, v in value.items() if v not in (None, "")}
     for key in spec["required"]:
         if key not in value:
-            raise ValueError(f'"{key}" is required')
+            raise ValueError(f'"{key}" is missing, send it')
     for key, v in value.items():
         rule = spec["properties"].get(key)
         if rule is None:
-            raise ValueError(f'"{key}" is not a known field')
+            raise ValueError(f'"{key}" is not a known field, send only: {", ".join(spec["properties"]) or "no fields"}')
         kind = rule["type"]
         if kind == "string":
             if not isinstance(v, str) or not v.strip():
-                raise ValueError(f'"{key}" must be a non-empty string')
+                raise ValueError(f'"{key}" must be text and not empty')
             if len(v) > rule.get("maxLength", 200):
                 raise ValueError(f'"{key}" must be at most {rule.get("maxLength", 200)} characters')
             if "enum" in rule and v not in rule["enum"]:
                 raise ValueError(f'"{key}" must be one of {", ".join(rule["enum"])}')
             if "pattern" in rule and not re.fullmatch(rule["pattern"], v):
-                raise ValueError(f'"{key}" is not valid: {rule["description"]}')
+                raise ValueError(f'"{key}" is not valid, send: {rule["description"]}')
         elif kind == "integer":
             if type(v) is not int or not rule["minimum"] <= v <= rule["maximum"]:
-                raise ValueError(f'"{key}" must be an integer from {rule["minimum"]} to {rule["maximum"]}')
+                raise ValueError(f'"{key}" must be a whole number from {rule["minimum"]} to {rule["maximum"]}')
         elif not isinstance(v, list) or len(v) > rule["maxItems"] or not all(isinstance(r, str) and r for r in v):
-            raise ValueError(f'"{key}" must be an array of at most {rule["maxItems"]} part references')
+            raise ValueError(f'"{key}" must be a list of up to {rule["maxItems"]} part references')
     return value
 
 
@@ -119,7 +119,7 @@ def _list_jobs(_):
 def _get_customer(a):
     customer = core.get_customer(a["customerId"], a.get("date"))
     if not customer:
-        raise ValueError(f"unknown customer {a['customerId']}")
+        raise ValueError(f"Unknown customer: {a['customerId']}, send an id from search_customers")
     return customer
 
 
@@ -133,52 +133,52 @@ def _rank(a):
 # name: (description, input schema, function)
 TOOLS = {
     "list_technicians": (
-        "List technicians with their position, jobs that day and van stock: pass partRefs to see who carries those parts, or technicianId for one full van; without them only the number of parts is given.",
-        schema({"date": DATE, "agency": {"type": "string", "enum": ["idf", "lyon"], "description": "idf is Paris."}, "technicianId": TECHNICIAN,
-                "partRefs": refs("Show the stock of these catalogue references only.")}),
+        "Call this to see where technicians are and, with partRefs or technicianId, what is in their vans.",
+        schema({"date": DATE, "agency": {"type": "string", "enum": ["idf", "lyon"], "description": "idf is Paris, lyon is Lyon."}, "technicianId": TECHNICIAN,
+                "partRefs": refs("Part references to look for.")}),
         _list_technicians),
     "search_customers": (
-        "Find customers by name, city or id; call this first to get a customerId.",
-        schema({"query": text("Part of the customer name, city or id."), "limit": {"type": "integer", "minimum": 1, "maximum": 10}}, ["query"]),
+        "Call this first to find a customer by name, city or id.",
+        schema({"query": text("Name, city or id, in full or in part."), "limit": {"type": "integer", "minimum": 1, "maximum": 10}}, ["query"]),
         lambda a: {"customers": core.search_customers(a["query"], a.get("limit", 10))}),
     "get_customer": (
-        "Get one customer with their machines and the contract plan active for each machine on a date.",
-        schema({"customerId": CUSTOMER, "date": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$", "description": "Date the contract is evaluated on, YYYY-MM-DD."}}, ["customerId"]),
+        "Call this to see a customer's machines and contracts.",
+        schema({"customerId": CUSTOMER, "date": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$", "description": "Date to check the contracts on, YYYY-MM-DD."}}, ["customerId"]),
         _get_customer),
     "list_open_requests": (
-        "List the real open breakdowns of 1-5 December 2026 that wait in the request feed.",
+        "Call this to see the open breakdowns of 1 to 5 December 2026.",
         schema({}), lambda a: {"requests": core.list_open_requests()}),
     "predict_parts": (
-        "Predict the three parts a breakdown most likely needs from the machine and the customer's words, with price and stock.",
+        "Call this to get the three most likely parts for a breakdown, with price and stock.",
         schema({"machineId": MACHINE, "symptom": WORDS, "technicianId": TECHNICIAN}, ["machineId", "symptom"]),
         lambda a: {"parts": core.suggest_parts(a["machineId"], a["symptom"], a.get("technicianId"))}),
     "rank_technicians": (
-        "Rank the technicians working that day in the customer's agency for a breakdown, best first, with reasons.",
+        "Call this to compare the technicians available for a job, best first, with reasons.",
         schema({"customerId": CUSTOMER, "machineId": MACHINE, "symptom": WORDS, "priority": PRIORITY, "date": DATE,
-                "partRefs": refs("Part references the job needs. Defaults to the most likely predicted part.")},
+                "partRefs": refs("Part references needed. Default: the most likely part.")},
                ["customerId", "machineId", "symptom", "priority", "date"]),
         _rank),
     "dispatch_request": (
-        "Dispatch one customer problem end to end: predict parts, pick the technician, reserve or order parts (supplier order is simulated) and schedule the appointment; creates a job.",
+        "Call this to create a job: it picks the technician, reserves parts or places a simulated order, and books the visit.",
         EVENT, lambda a: state.create_job({"source": "manual", **a})),
     "order_parts": (
-        "Order extra catalogue parts for a job from the supplier; the order is simulated, nothing is sent.",
-        schema({"jobId": JOB, "refs": refs("Catalogue part references to order.")}, ["jobId", "refs"]),
+        "Call this to order extra parts for a job; the order is simulated, nothing is sent.",
+        schema({"jobId": JOB, "refs": refs("Part references to order.")}, ["jobId", "refs"]),
         lambda a: {"orders": state.order_parts(a["jobId"], a["refs"])}),
     "get_job": (
-        "Get one job with its plan, orders, appointment, quote, status and timeline.",
+        "Call this to see everything about one job.",
         schema({"jobId": JOB}, ["jobId"]), lambda a: state.get_job(a["jobId"])),
     "list_jobs": (
-        "List a summary of every job created since the server started, use get_job for the detail; jobs are kept in memory and a restart clears them.",
+        "Call this to see all jobs in short; a server restart clears them.",
         schema({}), _list_jobs),
     "complete_visit": (
-        "Record that the visit is done and draft the French quote from the parts used.",
+        "Call this when the visit is done, to draft the quote from the parts used.",
         with_job(VISIT), lambda a: state.complete_visit(a["jobId"], a.get("usedPartRefs"))),
     "approve_quote": (
-        "Record a human's approval of the drafted quote; call it only after a named person has read the quote and said yes.",
+        "Call this only after a named person has read the quote and said yes.",
         with_job(APPROVE), lambda a: state.approve_quote(a["jobId"], a["by"])),
     "sign_quote": (
-        "Record the customer's signature on an approved quote; call it only after the customer has signed.",
+        "Call this only after the customer has signed the approved quote.",
         with_job(SIGN), lambda a: state.sign_quote(a["jobId"], a["signer"])),
 }
 
@@ -202,7 +202,7 @@ def call_tool(params):
         message = str(e)
     except Exception:
         log.exception("tool %s failed", name)
-        message = "internal error"
+        message = "The server failed, try the same call again"
     return {"content": [{"type": "text", "text": message}], "isError": True}
 
 

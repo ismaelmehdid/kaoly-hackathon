@@ -31,14 +31,14 @@ def _log(job: dict, step: str, detail: str) -> None:
 
 def _job(job_id: str) -> dict:
     if job_id not in _jobs:
-        raise ValueError(f"Unknown job: {job_id}")
+        raise ValueError(f"Unknown job: {job_id}, send an id from the job list")
     return _jobs[job_id]
 
 
 def _in_status(job_id: str, status: str, action: str) -> dict:
     job = _job(job_id)
     if job["status"] != status:
-        raise ValueError(f"Cannot {action} {job_id}: its status is {job['status']}, it must be {status}")
+        raise ValueError(f"Cannot {action} {job_id}: the job is {job['status']}, it must be {status}")
     return job
 
 
@@ -53,7 +53,7 @@ def _order(job: dict, ref: str) -> dict:
     }
     _orders.append(order)
     job["orders"].append(order)
-    _log(job, "order", f"Simulated order {order['id']}: 1 x {order['name']} ({ref}), simulated delivery on {expected}")
+    _log(job, "order", f"Simulated order {order['id']}: {order['name']} ({ref}), simulated delivery {expected}")
     return order
 
 
@@ -80,26 +80,26 @@ def _schedule(job: dict) -> None:
     core.booked.append(booking)
     days = core.working_days(technician_id)
     day, slot = next(((d, s) for d in days if d >= earliest and (s := _free_slot(technician_id, d))), (None, None))
-    note = " after the simulated delivery" if waits else ""
+    note = ", after the simulated delivery" if waits else ""
     if not day:
         day = days[-1]
         slot = _free_slot(technician_id, day)
-        note = f". No free day on or after {earliest} in the roster: kept on their last roster day, to be confirmed by a person"
+        note = f". No free day from {earliest}, please confirm the date"
         if not slot:
             slot = SLOTS[-1]
-            note += "; that day is already full"
+            note += ". This day is already full"
     booking.update(technicianId=technician_id, date=day, slot=slot)
     minutes = plan["quote"]["estimatedMinutes"]
     job["appointment"] = {
         "technicianId": technician_id, "technicianName": name, "date": day, "slot": slot,
         "estimatedMinutes": minutes, "waitsForOrder": waits,
     }
-    _log(job, "appointment", f"{name}, {day} {slot}, about {minutes} min on site{note}")
+    _log(job, "appointment", f"{name}, {day} {slot}, about {minutes} min{note}")
 
 
 def _text(value, what: str) -> str:
     if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"Missing {what}")
+        raise ValueError(f"Missing {what}, send it as text")
     return value.strip()
 
 
@@ -107,9 +107,9 @@ def create_job(event: dict) -> dict:
     customer_id, text = _text(event.get("customerId"), "customerId"), _text(event.get("text"), "text")
     source, priority = event.get("source") or "manual", event.get("priority") or "P2"
     if source not in ("manual", "api", "cron"):
-        raise ValueError(f"Unknown source: {source}, expected manual, api or cron")
+        raise ValueError(f"Unknown source: {source}, send manual, api or cron")
     if priority not in ("P1", "P2", "P3"):
-        raise ValueError(f"Unknown priority: {priority}, expected P1, P2 or P3")
+        raise ValueError(f"Unknown priority: {priority}, send P1, P2 or P3")
     with _lock:
         request = {
             "customerId": customer_id, "machineId": event.get("machineId") or core.match_machine(customer_id, text),
@@ -122,9 +122,9 @@ def create_job(event: dict) -> dict:
             "request": request, "position": core.postcode_position(customer["postcode"]), "plan": plan, "orders": [], "appointment": None, "status": "scheduled", "quote": None,
             "approvedBy": None, "signedBy": None, "timeline": [],
         }
-        _log(job, "received", f"{customer['name']}, {machine['type']} {machine['brand']} {machine['model']}: {text}")
-        _log(job, "parts", "Suggested: " + (", ".join(f"{p['name']} ({p['ref']}) {p['probability']:.0%}" for p in plan["parts"]) or "none"))
-        _log(job, "technician", f"{best['name']}, score {best['score']}/100: " + "; ".join(best["reasons"]))
+        _log(job, "received", f"{customer['name']}, {machine['type']}: {text}")
+        _log(job, "parts", "Likely part: " + (", ".join(f"{p['name']}, {p['probability']:.0%}" for p in plan["parts"][:1]) or "none found"))
+        _log(job, "technician", f"{best['name']}: " + ", ".join(r[0].lower() + r[1:] for r in best["reasons"][:3]))
         for ref in plan["partRefs"]:
             for place, quantity, label in (
                 (best["id"], core.van_quantity(best["id"], ref), f"{best['name']}'s van"),
@@ -132,7 +132,7 @@ def create_job(event: dict) -> dict:
             ):
                 if quantity:
                     core.taken[place, ref] += 1
-                    _log(job, "parts", f"Reserved 1 x {core.part_name(ref)} ({ref}) from {label}, {quantity - 1} left")
+                    _log(job, "parts", f"Reserved from {label}: {core.part_name(ref)} ({ref})")
                     break
             else:
                 _order(job, ref)
@@ -156,7 +156,7 @@ def order_parts(job_id: str, refs: list[str]) -> list[dict]:
     with _lock:
         job = _in_status(job_id, "scheduled", "order parts for")
         if not refs:
-            raise ValueError("No part to order")
+            raise ValueError("No part to order, send at least one part reference")
         for ref in refs:
             core.part_name(ref)  # raises on an unknown ref before anything is ordered
         before = len(job["orders"])
@@ -174,7 +174,7 @@ def complete_visit(job_id: str, used_part_refs: list[str] | None = None) -> dict
         quote = core.build_quote(job["request"]["machineId"], job["appointment"]["date"], refs)
         job.update(quote=quote, status="quoted")
         _log(job, "visit", "Parts used: " + (", ".join(core.part_name(r) for r in dict.fromkeys(refs)) or "none"))
-        _log(job, "quote", f"Draft quote: €{quote['totalInclVat']:.2f} incl. VAT, waiting for approval")
+        _log(job, "quote", f"Draft quote: €{quote['totalInclVat']:.2f} with VAT, waiting for approval")
         return deepcopy(job)
 
 
@@ -200,7 +200,7 @@ def poll_feed(limit: int = 1) -> list[dict]:
     """Turn the next real open requests into jobs. The customer's words are the machine's last recorded symptom."""
     global _ingested
     if type(limit) is not int or limit < 1:
-        raise ValueError("limit must be a whole number, 1 or more")
+        raise ValueError("Wrong limit, send a whole number, 1 or more")
     jobs = []
     with _lock:
         for request, symptom in _feed[_ingested:_ingested + limit]:
