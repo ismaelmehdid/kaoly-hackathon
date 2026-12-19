@@ -542,6 +542,8 @@ export function createCity(container, { onSelect } = {}) {
   controls.minDistance = 25;
   controls.maxDistance = 330;
   controls.maxPolarAngle = 1.35;
+  controls.zoomToCursor = true;
+  controls.screenSpacePanning = false; // pan along the ground
   controls.target.set(0, 0, 2);
   let width = 0, height = 0, touched = false;
   controls.addEventListener("start", () => { touched = true; });
@@ -712,7 +714,7 @@ export function createCity(container, { onSelect } = {}) {
   };
 
   // ---------- loop ----------
-  const o = new THREE.Object3D(), axle = new THREE.Object3D(), placed = new THREE.Matrix4();
+  const o = new THREE.Object3D(), axle = new THREE.Object3D(), placed = new THREE.Matrix4(), back = new THREE.Vector3();
   let frame = 0, last = performance.now(), time = 0, wasParked = "";
   function drawVans() {
     let i = 0;
@@ -753,8 +755,10 @@ export function createCity(container, { onSelect } = {}) {
     if (!width || !height) return;
     time += dt;
     traffic.update(dt);
-    controls.target.set(clamp(controls.target.x, -90, 90), 0, clamp(controls.target.z, -66, 66));
     controls.update();
+    back.set(clamp(controls.target.x, -90, 90), 0, clamp(controls.target.z, -66, 66)).sub(controls.target); // stay over the city
+    controls.target.add(back);
+    camera.position.add(back);
     camera.updateMatrixWorld();
     drawVans();
     mark(hoverHalo, hovered === selected ? null : hovered);
