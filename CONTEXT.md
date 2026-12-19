@@ -35,7 +35,7 @@ A simulation page shows it live: trucks on a map, each van's inventory, requests
 |---|---|
 | `core` | `dispatch/core.py`, `dispatch/nb.py`, `dispatch/state.py`, `dispatch/data/**`, `dispatch/test_core.py` |
 | `api` | `dispatch/app.py`, `dispatch/mcp.py`, `dispatch/onboarding.py`, `dispatch/requirements.txt`, `modal_app.py`, `scripts/dispatch_check.py` |
-| `ui` | `dispatch/web/**` except the `city` files |
+| `design` (took over the page from `ui` at 15:27) | `dispatch/web/index.html`, `dispatch/web/sim.js`, `dispatch/web/sim.css` |
 | `city` | `dispatch/web/city.js`, `dispatch/web/vendor/**` |
 | `model` | `dispatch/predictor/**`, `dispatch/requirements-model.txt`, `pipeline/train_predictor.py` |
 | boss | `CONTEXT.md`, `README.md`, `dispatch/__init__.py` (empty), deployment |
