@@ -76,6 +76,3 @@
 .leaflet-tile-pane { filter: grayscale(1) invert(1) brightness(0.7); }
 .leaflet-container .leaflet-control-attribution { background: none; color: var(--muted-foreground); font-size: 10px; }
 .leaflet-container .leaflet-control-attribution a { color: inherit; }
-
-/* city.js still draws its own hover card; the page shows the van with shadcn */
-.city-card { display: none !important; }
