@@ -18,7 +18,7 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request**. A real breakdown from Brévane's 1–5 December schedule opens as a live report. **Overview** shows the technician's van driving to the customer in 3D, the list of what is done and what is waiting, and the quote as soon as it exists. The other tabs hold the records behind each decision: the customer's file, the machine's plate and past visits, past repairs with the same fault and the part that fixed them, every technician's score by criterion, the stock, and the technician's day.
 2. **Diagnosis** shows the three most likely parts with a 3D model of each. **Technician** shows everyone at work that day compared by the same written rule. **Visit** shows the technician's day and where the part comes from: the van, the agency warehouse or a supplier order.
 3. When the van arrives, the technician is asked on Telegram which part was fitted. To play the technician, open [@kaoly_hack_bot](https://t.me/kaoly_hack_bot) and press Start, then tap the part.
-4. The quote is written from that answer, sent to the technician's phone, and appears in the report. It is in French, priced from the 2026 rate card and the machine's contract. In the **Quote** tab, type a name to approve it, a name to sign it, then print the invoice. The quote cannot be created from the page.
+4. The quote is written from that answer, sent to the technician's phone as a PDF, and appears in the report. It is in French, priced from the 2026 rate card and the machine's contract. In the **Quote** tab, type a name to approve it, a name to sign it, then print the invoice. The quote cannot be created from the page.
 5. From your own agent: use **Connect** at the bottom left of the page (Claude, ChatGPT, Gemini, Mistral, Perplexity), or open [https://andrsyv--brevane-dispatch-web.us-east.modal.run/install](https://andrsyv--brevane-dispatch-web.us-east.modal.run/install) and paste the text into Claude, or run `claude mcp add --transport http brevane-dispatch https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp`. Then say: *"The extraction hood at Grand Hôtel Lumière Gare 21 no longer heats. Send someone."* The job appears on the live page.
 6. From any system, as an HTTP event:
 
@@ -37,7 +37,7 @@ A company keeps its own agent. This server gives that agent Brévane's dispatch 
 | 3. Technician | Ranked on parts already in the van, visits on this machine type, distance and load. Each score shows its reasons | `rank_technicians` |
 | 4. Missing parts | Taken from the van, else from the agency warehouse, else ordered from the supplier | `order_parts` |
 | 5. Appointment | First free slot of the chosen technician; later if a part is on order | `dispatch_request` does steps 1 to 5 in one call |
-| 6. Part used | When the job is finished the technician gets a Telegram message with one button per likely part. His tap puts the part on the quote, and the bot sends the quote back in the chat | `ask_technician` |
+| 6. Part used | When the job is finished the technician gets a Telegram message with one button per likely part. His tap puts the part on the quote, and the bot sends the quote back in the chat as a PDF | `ask_technician` |
 | 7. Quote | Drafted from the parts used; a human approves, the customer signs | `complete_visit`, `approve_quote`, `sign_quote` |
 
 Other tools: `search_customers`, `get_customer`, `list_open_requests`, `get_job`, `list_jobs`.

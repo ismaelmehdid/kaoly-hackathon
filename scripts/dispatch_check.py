@@ -1,7 +1,8 @@
 """Check every route and every MCP tool of the dispatch server in-process, on real ids.
 
-Run from the repo root: uv run --with fastapi --with httpx python scripts/dispatch_check.py
+Run from the repo root: uv run --with-requirements dispatch/requirements.txt --with httpx python scripts/dispatch_check.py
 """
+import email
 import os
 import sys
 from pathlib import Path
@@ -10,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from dispatch import telegram  # noqa: E402
+from dispatch import quote_pdf, telegram  # noqa: E402
 from dispatch.app import app  # noqa: E402
 from dispatch.mcp import TOOLS  # noqa: E402
 
@@ -143,8 +144,8 @@ http("POST", "/api/telegram", {}, 401)
 sent = []
 
 
-def fake_call(method, params):
-    sent.append((method, params))
+def fake_call(method, params, document=None):
+    sent.append((method, {**params, "document": document} if document else params))
     if method == "getWebhookInfo":
         return {"ok": True, "result": {"url": "https://a.example/api/telegram", "pending_update_count": 2, "ip_address": "1.2.3.4"}}
     return {"ok": True, "result": {"username": "check_bot"} if method == "getMe" else {"message_id": len(sent)}}
@@ -185,21 +186,24 @@ def press(data, message_id):
 
 check("a button we never sent does nothing", len(press(buttons[1]["callback_data"], 999)) == 1)
 answers = press(buttons[1]["callback_data"], 1)
-check("choice: callback, edit, quote", [m for m, _ in answers] == ["answerCallbackQuery", "editMessageText", "sendMessage"], answers)
-quote = answers[-1][1]["text"]
-check("quote has the fitted part and the total", buttons[1]["text"] in quote and "Total TTC" in quote, quote)
+check("choice: callback, edit, quote", [m for m, _ in answers] == ["answerCallbackQuery", "editMessageText", "sendDocument"], answers)
+quote = answers[-1][1]
 job = http("GET", f"/api/jobs/{job['id']}").json()
+check("the quote is a PDF file", quote["document"][0] == f"Devis-{job['id']}.pdf" and quote["document"][1].startswith(b"%PDF-"), quote["document"][0])
+check("its caption has the total", quote_pdf.euro(job["quote"]["totalInclVat"]) in quote["caption"], quote["caption"])
+body, kind = telegram._form({"chat_id": 7, "caption": "é €"}, ("a.pdf", b"%PDF\r\n\x00"))
+parts = email.message_from_bytes(f"Content-Type: {kind}\r\n\r\n".encode() + body).get_payload()
+check("the upload form holds the text and the exact file", [p.get_payload(decode=True) for p in parts] == [b"7", "é €".encode(), b"%PDF\r\n\x00"])
 check("visit completed with that part", job["status"] == "quoted" and any(x["label"] == buttons[1]["text"] for x in job["quote"]["lines"]))
 check("the question and the sent quote are on the timeline", [t["step"] for t in job["timeline"]][-4:] == ["asked", "visit", "quote", "sent"], job["timeline"])
 check("second press gets a notice", "clôturée" in press(buttons[0]["callback_data"], 1)[0][1]["text"])
 http("POST", f"/api/jobs/{job['id']}/ask", status=400)
-check("amount format", telegram._euro(1158.52) == "1 158,52 €")
+check("amount format", quote_pdf.euro(1158.52) == "1 158,52 €")
 job = http("POST", "/api/events", event, 201).json()
 sent.clear()
 check("ask_technician", tool("ask_technician", {"jobId": job["id"]})["sent"] == 1)
 answers = press(f"p|{job['id']}|none", 1)
-check("no part used", "Aucune pièce posée" in answers[-1][1]["text"], answers)
-print(quote)
+check("no part used", answers[-1][0] == "sendDocument" and all(x["kind"] != "part" for x in http("GET", f"/api/jobs/{job['id']}").json()["quote"]["lines"]), answers)
 
 check("every tool called", called == set(TOOLS), set(TOOLS) - called)
 http("POST", "/api/reset")

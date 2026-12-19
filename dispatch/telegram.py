@@ -1,4 +1,4 @@
-"""Telegram bot: ask the technician which part was fitted, then send the quote in the chat."""
+"""Telegram bot: ask the technician which part was fitted, then send the quote as a PDF in the chat."""
 import hashlib
 import hmac
 import json
@@ -6,8 +6,9 @@ import logging
 import os
 import urllib.error
 import urllib.request
+import uuid
 
-from dispatch import state
+from dispatch import quote_pdf, state
 
 log = logging.getLogger(__name__)
 
@@ -32,11 +33,20 @@ def _secret() -> str:
     return hashlib.sha256(f"webhook:{_token()}".encode()).hexdigest()
 
 
-def call(method: str, params: dict) -> dict:
+def _form(params: dict, document: tuple[str, bytes]) -> tuple[bytes, str]:
+    """multipart/form-data, which Telegram requires for a file."""
+    boundary, (name, content) = uuid.uuid4().hex, document
+    fields = "".join(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in params.items())
+    head = f'{fields}--{boundary}\r\nContent-Disposition: form-data; name="document"; filename="{name}"\r\nContent-Type: application/pdf\r\n\r\n'
+    return head.encode() + content + f"\r\n--{boundary}--\r\n".encode(), f"multipart/form-data; boundary={boundary}"
+
+
+def call(method: str, params: dict, document: tuple[str, bytes] | None = None) -> dict:
     """One Bot API call. Never raises: a failure is Telegram's own { ok: false, description }."""
+    data, kind = _form(params, document) if document else (json.dumps(params).encode(), "application/json")
     request = urllib.request.Request(
-        f"https://api.telegram.org/bot{_token()}/{method}", data=json.dumps(params).encode(),
-        headers={"content-type": "application/json"}, method="POST")
+        f"https://api.telegram.org/bot{_token()}/{method}", data=data,
+        headers={"content-type": kind}, method="POST")
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
             answer = json.load(response)
@@ -110,30 +120,6 @@ def ask(job_id: str) -> dict:
     return {"sent": sent, "username": username()}
 
 
-def _number(value: float, decimals: int) -> str:
-    return f"{value:,.{decimals}f}".replace(",", " ").replace(".", ",")
-
-
-def _euro(value: float) -> str:
-    return _number(value, 2) + " €"
-
-
-def quote_text(job: dict) -> str:
-    customer, machine, quote = job["plan"]["customer"], job["plan"]["machine"], job["quote"]
-    rows = []
-    for line in quote["lines"]:
-        quantity = f"{line['quantity']:g}".replace(".", ",")
-        end = "inclus au contrat" if line["included"] else _euro(line["total"])
-        rows.append(f"{line['label']} : {quantity} × {_euro(line['unitPrice'])} = {end}")
-    if not any(line["kind"] == "part" for line in quote["lines"]):
-        rows.append("Aucune pièce posée")
-    return "\n".join([
-        f"Devis {job['id']}", customer["name"], f"{machine['type']} {machine['brand']} {machine['model']}", "", *rows, "",
-        f"Total HT : {_euro(quote['totalExclVat'])}", f"TVA 20 % : {_euro(quote['vat'])}",
-        f"Total TTC : {_euro(quote['totalInclVat'])}", "", "Devis à valider par le bureau",
-    ])
-
-
 def _choose(callback: dict) -> None:
     def notice(text=None):
         call("answerCallbackQuery", {"callback_query_id": callback["id"], **({"text": text} if text else {})})
@@ -153,7 +139,9 @@ def _choose(callback: dict) -> None:
         return notice("Cette intervention est déjà clôturée.")
     notice()
     call("editMessageText", {"chat_id": chat, "message_id": message_id, "text": f"{message.get('text', '')}\n\n✅ {names[ref]}"})
-    if call("sendMessage", {"chat_id": chat, "text": quote_text(job)}).get("ok"):
+    caption = f"Devis {job_id}, {quote_pdf.euro(job['quote']['totalInclVat'])} TTC. À valider par le bureau."
+    document = f"Devis-{job_id}.pdf", quote_pdf.render(job, state.get_evidence(job_id))
+    if call("sendDocument", {"chat_id": chat, "caption": caption}, document).get("ok"):
         state.note(job_id, "sent", "Quote sent to the technician on Telegram")
 
 
