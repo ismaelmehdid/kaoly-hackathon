@@ -35,7 +35,8 @@ A simulation page shows it live: trucks on a map, each van's inventory, requests
 |---|---|
 | `core` | `dispatch/core.py`, `dispatch/nb.py`, `dispatch/state.py`, `dispatch/data/**`, `dispatch/test_core.py` |
 | `api` | `dispatch/app.py`, `dispatch/mcp.py`, `dispatch/onboarding.py`, `dispatch/requirements.txt`, `modal_app.py`, `scripts/dispatch_check.py` |
-| `ui` | `dispatch/web/**` |
+| `ui` | `dispatch/web/**` except the `city` files |
+| `city` | `dispatch/web/city.js`, `dispatch/web/vendor/**` |
 | `model` | `dispatch/predictor/**`, `dispatch/requirements-model.txt`, `pipeline/train_predictor.py` |
 | boss | `CONTEXT.md`, `README.md`, `dispatch/__init__.py` (empty), deployment |
 
@@ -89,6 +90,7 @@ Job { id: string;  // JOB-0001
       orders: PartOrder[]; appointment: Appointment;
       status: "scheduled" | "quoted" | "approved" | "signed"; quote: Quote | null;
       approvedBy: string | null; signedBy: string | null;
+      position: { lat: number; lon: number };   // centre of the customer's postcode
       timeline: { at: string; step: string; detail: string }[] }  // step: received | parts | technician | order | appointment | visit | quote | approved | signed
 State { date: string; trucks: Truck[]; jobs: Job[]; orders: PartOrder[];
         feed: { total: number; ingested: number };
@@ -133,6 +135,24 @@ MCP tools: `list_technicians` (fleet and van stock), `search_customers`, `get_cu
 Onboarding (`GET /install`): one text the user pastes into their agent. It tells the agent to add this MCP server, to save a skill that describes the dispatch workflow, and to create a scheduled task that calls `POST /api/poll`.
 
 Cron on Modal: a scheduled function in `modal_app.py` that sends `POST /api/poll` to the web app. Web function: one container (`max_containers=1`), so the in-memory state is shared.
+
+## Contract: 3D city view (`dispatch/web/city.js`, added 15:25)
+
+The user asked for the small 3D city from the morning (`public/sim/game/world.js`), a bit bigger, with more trucks driving around; hovering a truck shows its inventory; a dispatched truck is seen driving to the store that asked for help.
+
+ES module, three.js from `dispatch/web/vendor/` through an import map entry `"three"` that the page declares:
+
+```js
+export function createCity(container, { onSelect }) // container: a sized div; onSelect(technicianId) on a truck click
+// returns:
+{ setTrucks(trucks),   // Truck[] of the agency on screen; only `working` ones drive. One van per technician, keyed by technicianId
+  setJobs(jobs),       // Job[] of that agency. status scheduled: the van of job.appointment.technicianId drives to the customer's store
+                       // and parks there; quoted/approved: stays parked; signed: leaves and drives around again
+  select(technicianId), // highlight one van, or null
+  resize(), dispose() }
+```
+
+The city draws its own hover card (technician name, level, each stock line with quantity against kit target) and its own label on the store of each job (customer name). Streets, buildings and van movement are a stylised picture, not geography: the page says so in one short line. Technicians, stock and jobs are the real ones from `State`.
 
 ## Business rules (all from the data room)
 
