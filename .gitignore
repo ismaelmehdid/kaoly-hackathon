@@ -1,0 +1,16 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+
+# Secrets & Environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+.next/
+*.zip
