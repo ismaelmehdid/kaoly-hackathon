@@ -814,14 +814,17 @@ export function createCity(container, { onSelect, onHover, onArrive } = {}) {
     flight = { t: 0, ...viewNow() };
     controls.enabled = controls.zoomToCursor = controls.enablePan = true;
   }
-  let lifted = 0;
+  let inset = 0; // width the page covers on the right
+  const shift = new THREE.Vector2(), shiftGoal = new THREE.Vector2();
+  const applyShift = () => { if (shift.x || shift.y) camera.setViewOffset(width, height, shift.x, shift.y, width, height); else camera.clearViewOffset(); };
   function moveCamera(dt) {
     const v = traffic.vans.get(followed);
     // on a phone the page lays the truck's card over the lower part of the view: raise the van above it
-    const lift = v && width < 600 ? Math.round(height * 0.17) : 0;
-    if (lift !== lifted) {
-      lifted += Math.sign(lift - lifted) * Math.min(Math.abs(lift - lifted), 120 * dt);
-      if (lifted) camera.setViewOffset(width, height, 0, lifted, width, height); else camera.clearViewOffset();
+    // and the middle of the view is the middle of what a panel on the right leaves free
+    shiftGoal.set(clamp(inset, 0, width) / 2, v && width < 600 ? Math.round(height * 0.17) : 0);
+    if (!shift.equals(shiftGoal)) {
+      if (calm || shift.distanceTo(shiftGoal) < 0.5) shift.copy(shiftGoal); else shift.lerp(shiftGoal, Math.min(1, dt * 5));
+      applyShift();
     }
     if (followed && !v) unfollow();
     if (v) spot.set(v.x, 1.5, v.z);
@@ -860,6 +863,7 @@ export function createCity(container, { onSelect, onHover, onArrive } = {}) {
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    applyShift();
     camera.updateProjectionMatrix();
     if (!touched && !saved) { // show the whole city until the user moves the camera
       const distance = clamp(((NX - 1) * PITCH / 2 + 4) / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect) + 20, 150, 330);
@@ -1145,6 +1149,7 @@ export function createCity(container, { onSelect, onHover, onArrive } = {}) {
       if (selected !== followed) unfollow();
     },
     follow(id) { if (traffic.vans.has(id)) follow(id); else unfollow(); },
+    setInset({ right = 0 }) { inset = right; },
     dispose() {
       cancelAnimationFrame(frame);
       watcher.disconnect();
