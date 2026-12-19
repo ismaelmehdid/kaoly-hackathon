@@ -6,11 +6,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PartChoices, TechnicianChoices } from "@/components/choices";
 import { Row } from "@/components/row";
 import { Tip } from "@/components/tip";
+import type { ReportTab } from "@/components/request-report";
 import { day, eur, type Job, technicianOf } from "@/api";
 
-const NEXT = { scheduled: "Complete the visit", quoted: "Check the quote", approved: "Sign the quote", signed: "See the invoice" };
+const OPEN = { scheduled: "See it live", quoted: "Check the quote", approved: "Sign the quote", signed: "See the invoice" };
 
-function Quote({ quote }: { quote: NonNullable<Job["quote"]> }) {
+export function QuoteLines({ quote }: { quote: NonNullable<Job["quote"]> }) {
   return (
     <Table>
       <TableBody>
@@ -29,9 +30,9 @@ function Quote({ quote }: { quote: NonNullable<Job["quote"]> }) {
   );
 }
 
-type Props = { job: Job; busy: boolean; onClose(): void; onTruck(): void; onOpen(): void };
+type Props = { job: Job; onClose(): void; onTruck(): void; onOpen(tab: ReportTab): void };
 
-export function JobDetail({ job, busy, onClose, onTruck, onOpen }: Props) {
+export function JobDetail({ job, onClose, onTruck, onOpen }: Props) {
   const { plan, appointment: visit, quote } = job;
   return (
     <Card className="max-h-full">
@@ -64,7 +65,7 @@ export function JobDetail({ job, busy, onClose, onTruck, onOpen }: Props) {
           </TabsList>
           <TabsContent value="part"><PartChoices parts={plan.parts} kept={plan.partRefs} /></TabsContent>
           <TabsContent value="technician"><TechnicianChoices technicians={plan.technicians} kept={technicianOf(job)} /></TabsContent>
-          {quote && <TabsContent value="quote"><Quote quote={quote} /></TabsContent>}
+          {quote && <TabsContent value="quote"><QuoteLines quote={quote} /></TabsContent>}
           <TabsContent value="log">
             <Table>
               <TableBody>
@@ -79,7 +80,7 @@ export function JobDetail({ job, busy, onClose, onTruck, onOpen }: Props) {
           </TabsContent>
         </Tabs>
       </CardContent>
-      <CardFooter><Button className="w-full" disabled={busy} onClick={onOpen}>{NEXT[job.status]}</Button></CardFooter>
+      <CardFooter><Button className="w-full" onClick={() => onOpen(quote ? "quote" : "overview")}>{OPEN[job.status]}</Button></CardFooter>
     </Card>
   );
 }

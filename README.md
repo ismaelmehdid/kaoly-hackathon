@@ -15,10 +15,10 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 
 ## Test it in 60 seconds
 
-1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request**. A real breakdown from Brévane's 1–5 December schedule opens as a case in eight steps: Request, Diagnosis, Technician, Part, Visit, On site, Quote, Invoice. Each step shows what Brévane does today, quoted from the interviews, beside what the server did. The records behind each decision are on the screen: the customer's file, the machine's plate and past visits, past repairs with the same fault and the part that fixed them, every technician's score by criterion, the stock, and the technician's day.
-2. **Diagnosis** shows the three most likely parts with a 3D model of each. **Technician** shows everyone at work that day compared by the same written rule. **Part** shows where the part comes from: the van, the agency warehouse or a supplier order.
-3. Press **Send the van**: in the 3D city the technician's van drives to the customer's store with the part above it. Hover or click any van to see its stock.
-4. **On site**: tick the parts that were fitted. The French quote is written from that, priced from the 2026 rate card and the machine's contract. Type a name to approve it, a name to sign it, then open the invoice.
+1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request**. A real breakdown from Brévane's 1–5 December schedule opens as a live report. **Overview** shows the technician's van driving to the customer in 3D, the list of what is done and what is waiting, and the quote as soon as it exists. The other tabs hold the records behind each decision: the customer's file, the machine's plate and past visits, past repairs with the same fault and the part that fixed them, every technician's score by criterion, the stock, and the technician's day.
+2. **Diagnosis** shows the three most likely parts with a 3D model of each. **Technician** shows everyone at work that day compared by the same written rule. **Visit** shows the technician's day and where the part comes from: the van, the agency warehouse or a supplier order.
+3. When the van arrives, the technician is asked on Telegram which part was fitted. To play the technician, open [@kaoly_hack_bot](https://t.me/kaoly_hack_bot) and press Start, then tap the part.
+4. The quote is written from that answer, sent to the technician's phone, and appears in the report. It is in French, priced from the 2026 rate card and the machine's contract. In the **Quote** tab, type a name to approve it, a name to sign it, then print the invoice. The quote cannot be created from the page.
 5. From your own agent: use **Connect** at the bottom left of the page (Claude, ChatGPT, Gemini, Mistral, Perplexity), or open [https://andrsyv--brevane-dispatch-web.us-east.modal.run/install](https://andrsyv--brevane-dispatch-web.us-east.modal.run/install) and paste the text into Claude, or run `claude mcp add --transport http brevane-dispatch https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp`. Then say: *"The extraction hood at Grand Hôtel Lumière Gare 21 no longer heats. Send someone."* The job appears on the live page.
 6. From any system, as an HTTP event:
 
@@ -42,7 +42,7 @@ A company keeps its own agent. This server gives that agent Brévane's dispatch 
 
 Other tools: `search_customers`, `get_customer`, `list_open_requests`, `get_job`, `list_jobs`.
 
-Three ways in, one workflow: a prompt in the agent (MCP), an HTTP event (`POST /api/events`), and a poll of a request feed every 5 minutes (`POST /api/poll`, run by a scheduled function on Modal). The page's "Next request" button uses `POST /api/poll/live`, which sends each step (part, technician, stock, appointment) as soon as it is computed, and the case shows the total time. The records shown in the case come from `GET /api/jobs/{id}/evidence`, read from `dispatch/data/history.sqlite`, which `python3 -m dispatch.data.build_history` builds from `data/`. The feed is the real breakdowns on the 1–5 December schedule, in order.
+Three ways in, one workflow: a prompt in the agent (MCP), an HTTP event (`POST /api/events`), and a poll of a request feed every 5 minutes (`POST /api/poll`, run by a scheduled function on Modal). The page's "Next request" button uses `POST /api/poll/live`, which sends each step (part, technician, stock, appointment) as soon as it is computed. The records shown in the report come from `GET /api/jobs/{id}/evidence`, read from `dispatch/data/history.sqlite`, which `python3 -m dispatch.data.build_history` builds from `data/`. The feed is the real breakdowns on the 1–5 December schedule, in order.
 
 One Python container on Modal serves the MCP endpoint, the HTTP API and the simulation page. Code: [dispatch/](dispatch/), deployment: [modal_app.py](modal_app.py).
 
@@ -165,7 +165,7 @@ flowchart TD
         DS["Server: MCP, HTTP API, Modal<br/>Opus 5.5"]
         DU["First simulation page over MCP<br/>Sonnet 5.5"]
         DCI["3D city: vans, stock on hover,<br/>10 part models · Opus 5.5"]
-        DDE["Page in React + shadcn/ui,<br/>case in eight steps · Opus 5.5"]
+        DDE["Page in React + shadcn/ui,<br/>live report of each request · Opus 5.5"]
         DCO["Plain wording of server text<br/>Opus 5.5"]
         DM["Parts predictor: e5-small + LoRA,<br/>measured on unseen jobs · Opus 5.5"]
         BOSS --> DC & DS & DU & DM

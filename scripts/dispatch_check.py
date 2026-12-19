@@ -190,6 +190,7 @@ quote = answers[-1][1]["text"]
 check("quote has the fitted part and the total", buttons[1]["text"] in quote and "Total TTC" in quote, quote)
 job = http("GET", f"/api/jobs/{job['id']}").json()
 check("visit completed with that part", job["status"] == "quoted" and any(x["label"] == buttons[1]["text"] for x in job["quote"]["lines"]))
+check("the question and the sent quote are on the timeline", [t["step"] for t in job["timeline"]][-4:] == ["asked", "visit", "quote", "sent"], job["timeline"])
 check("second press gets a notice", "clôturée" in press(buttons[0]["callback_data"], 1)[0][1]["text"])
 http("POST", f"/api/jobs/{job['id']}/ask", status=400)
 check("amount format", telegram._euro(1158.52) == "1 158,52 €")

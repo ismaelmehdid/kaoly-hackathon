@@ -1,23 +1,20 @@
-import { RotateCcw, Truck as Van } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { CaseDialog, DIAGNOSIS, ON_SITE, QUOTE, reached, REQUEST, TECHNICIAN } from "@/components/case-dialog";
-import { type City, CityView, type Thought } from "@/components/city-view";
+import { type City, CityView } from "@/components/city-view";
 import { JobDetail } from "@/components/job-detail";
 import { NewRequest } from "@/components/new-request";
 import { PartPictures } from "@/components/part-picture";
 import { PartsLegend } from "@/components/parts-legend";
+import { type ReportTab, RequestReport } from "@/components/request-report";
 import { RequestsSidebar } from "@/components/requests-sidebar";
 import { Tip } from "@/components/tip";
 import { VanCard } from "@/components/van-card";
-import { type Agency, day, http, type Job, type LiveStep, mcp, message, type OpenRequest, openRequests, pollLive, type State, technicianOf } from "@/api";
-
-type Times = Partial<Record<LiveStep["step"], number>>;
+import { type Agency, day, http, type Job, mcp, message, type OpenRequest, openRequests, pollLive, type State, technicianOf } from "@/api";
 
 export function App() {
   const [state, setState] = useState<State | null>(null);
@@ -31,10 +28,8 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [requests, setRequests] = useState<OpenRequest[]>([]);
   const [planned, setPlanned] = useState<OpenRequest | null>(null); // the one New request opens with
-  const [current, setCurrent] = useState<{ id: string; step: number; times: Times } | null>(null); // the case in the dialog
-  const [driving, setDriving] = useState<{ jobId: string; technicianId: string; times: Times } | null>(null); // the van the camera follows
-  const [held, setHeld] = useState<{ id: string } | { known: Set<string> } | null>(null); // a new job stays out of the list and the city until its van leaves
-  const [asked, setAsked] = useState<Record<string, string>>({}); // job to the Telegram bot that asked its technician; by creation time, ids start again after a reset
+  const [current, setCurrent] = useState<{ id: string; tab: ReportTab } | null>(null); // the request in the report
+  const [driving, setDriving] = useState<{ jobId: string; technicianId: string; arrived: boolean } | null>(null); // a new request: its van is on the way, then there
   const drawn = useRef("");
 
   const refresh = useCallback(async () => {
@@ -57,19 +52,8 @@ export function App() {
   const trucks = useMemo(() => state?.trucks.filter((t) => t.agency === agency) ?? [], [state, agency]);
   const open = state?.jobs.find((j) => j.id === current?.id);
   const jobs = useMemo(() => [...(state?.jobs ?? [])]
-    .filter((j) => !held || ("id" in held ? j.id !== held.id : j.source !== "cron" || held.known.has(j.id)))
-    .sort((a, b) => b.id.localeCompare(a.id)), [state, held]);
-  const thought = useMemo(() => {
-    if (!open || !held || open.plan.customer.agency !== agency) return null;
-    const { customer, partRefs, technicians } = open.plan, at = current!.step;
-    return { customer, city: { customerId: customer.id, ref: at >= DIAGNOSIS ? partRefs[0] : undefined, technicians: at >= TECHNICIAN ? technicians : undefined } as Thought };
-  }, [open, held, current, agency]);
-  const cityJobs = useMemo(() => {
-    const shown = jobs.filter((j) => j.plan.customer.agency === agency);
-    // the store of the request being decided is already marked; no van is on the way yet
-    const pending = thought && { id: "JOB-9999", status: "scheduled", plan: { customer: thought.customer, partRefs: [] as string[] }, appointment: null };
-    return pending ? [...shown, pending as unknown as Job] : shown;
-  }, [jobs, agency, thought]);
+    .sort((a, b) => b.id.localeCompare(a.id)), [state]);
+  const cityJobs = useMemo(() => jobs.filter((j) => j.plan.customer.agency === agency), [jobs, agency]);
   const waiting = useMemo(() => {
     const taken = new Set(state?.jobs.map((j) => j.request.machineId));
     return requests.filter((r) => !taken.has(r.machineId));
@@ -118,46 +102,36 @@ export function App() {
     catch (e) { toast.error(message(e)); }
     finally { setBusy(false); }
   };
-  const openCase = (job: Job, step: number, times = {}) => { selectJob(job); setDriving(null); setCurrent({ id: job.id, step, times }); };
+  const openReport = (job: Job, tab: ReportTab) => { selectJob(job); setCurrent({ id: job.id, tab }); };
   const added = async (job?: Job) => {
-    if (job) setHeld({ id: job.id });
     await refresh();
-    if (job) openCase(job, REQUEST);
+    if (!job) return;
+    openReport(job, "overview");
+    setDriving(city?.follow ? { jobId: job.id, technicianId: technicianOf(job), arrived: false } : null);
   };
-  // no MCP tool ingests the feed: the server exposes it over HTTP, with the time each step took
+  // no MCP tool ingests the feed: the server exposes it over HTTP
   const next = () => act(async () => {
-    const known = new Set(state!.jobs.map((j) => j.id)), times: Partial<Record<LiveStep["step"], number>> = {};
-    let job: Job | null = null;
-    setHeld({ known });
-    try {
-      for await (const step of pollLive()) {
-        times[step.step] = step.ms;
-        if (step.step === "done") job = step.job;
-      }
-      await refresh();
-    } finally { setHeld(job && { id: job.id }); }
-    if (job) openCase(job, REQUEST, times);
+    for await (const step of pollLive()) if (step.step === "done") await added(step.job ?? undefined);
   });
-  const reset = () => act(async () => { await http("/api/reset", {}); clear(); setHeld(null); setCurrent(null); setDriving(null); });
-  const step = (step: number) => setCurrent((c) => c && { ...c, step });
-  const closeCase = () => { setCurrent(null); setHeld(null); };
-  const drive = () => {
-    const job = open!;
-    setHeld(null); // from here the city shows the job
-    if (!city?.follow) return step(ON_SITE);
-    setDriving({ jobId: job.id, technicianId: technicianOf(job), times: current!.times });
-    setCurrent(null);
+  const reset = () => act(async () => { await http("/api/reset", {}); clear(); setCurrent(null); setDriving(null); });
+  const ask = (jobId: string) => http(`/api/jobs/${jobId}/ask`, {});
+  const arrive = () => {
+    if (!driving || driving.arrived) return;
+    setDriving({ ...driving, arrived: true });
+    ask(driving.jobId).then(refresh, () => {}); // no phone yet: the report says how to connect one and has the button
   };
-  const arrive = () => { if (driving) { setDriving(null); setCurrent({ id: driving.jobId, step: ON_SITE, times: driving.times }); } };
-  const onArrive = (technicianId: string) => { if (technicianId === driving?.technicianId) setTimeout(() => arrived.current(technicianId), 1500); }; // time to see it park
-  const arrived = useRef<(id: string) => void>(() => {});
-  arrived.current = (id) => { if (id === driving?.technicianId) arrive(); };
+  const arrived = useRef(arrive);
+  arrived.current = arrive;
+  useEffect(() => { // the van may have another stop first, or the page may be in the background: do not wait for ever
+    const timer = driving && !driving.arrived && setTimeout(() => arrived.current(), 45_000);
+    return () => { if (timer) clearTimeout(timer); };
+  }, [driving]);
+  const followed = open && current!.tab === "overview" ? technicianOf(open) : null;
   // the van is in the city once CityView has passed the job on: its effects run before this one
-  useEffect(() => { city?.follow?.(driving?.technicianId ?? null); }, [city, driving]);
+  useEffect(() => { city?.follow?.(followed); }, [city, followed]);
 
-  const drivingJob = driving && state?.jobs.find((j) => j.id === driving.jobId);
   const shownTruck = trucks.find((t) => t.technicianId === (pinned ? truckId : hovered));
-  const job = driving ? undefined : jobs.find((j) => j.id === jobId); // the city gets the whole width while the van drives
+  const job = jobs.find((j) => j.id === jobId);
   return (
     <PartPictures value={pictures}>
       <SidebarProvider className="h-dvh min-h-0" style={{ "--sidebar-width": "18rem" } as CSSProperties}>
@@ -182,37 +156,21 @@ export function App() {
             <div className="relative min-h-0 flex-1">
               {noCity
                 ? <Empty className="h-full"><EmptyHeader><EmptyTitle>3D view needs WebGL</EmptyTitle></EmptyHeader></Empty>
-                : <CityView city={city} trucks={trucks} jobs={cityJobs} thought={thought?.city ?? null} selected={truckId}
-                    onReady={setCity} onMissing={() => setNoCity(true)} onSelect={openTruck} onHover={setHovered} onArrive={onArrive} />}
-              {drivingJob && (
-                <Card className="absolute inset-x-4 bottom-4 z-10 mx-auto max-w-xl shadow-lg">
-                  <CardContent className="flex items-center gap-4">
-                    <Van className="size-6 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <div className="font-medium">{drivingJob.appointment!.technicianName} is on the way to {drivingJob.plan.customer.name}</div>
-                      <div className="text-muted-foreground tabular-nums">{day(drivingJob.appointment!.date)}, {drivingJob.appointment!.slot}</div>
-                    </div>
-                    <Button variant="outline" onClick={arrive}>Skip</Button>
-                  </CardContent>
-                </Card>
-              )}
-              {state && shownTruck && !driving && <VanCard key={shownTruck.technicianId} truck={shownTruck} date={state.date} onClose={pinned ? closeTruck : undefined} />}
+                : <CityView city={city} trucks={trucks} jobs={cityJobs} selected={truckId}
+                    onReady={setCity} onMissing={() => setNoCity(true)} onSelect={openTruck} onHover={setHovered} onArrive={(id) => { if (id === driving?.technicianId) arrive(); }} />}
+              {state && shownTruck && <VanCard key={shownTruck.technicianId} truck={shownTruck} date={state.date} onClose={pinned ? closeTruck : undefined} />}
             </div>
             {job && ( // over the city; on a phone under it, or it would hide the van
               <aside className="z-10 max-md:h-[58%] max-md:p-4 max-md:pt-0 md:pointer-events-none md:absolute md:inset-y-4 md:right-4 md:w-96 md:*:pointer-events-auto md:*:shadow-lg">
-                <JobDetail key={job.id} job={job} busy={busy} onClose={clear} onTruck={() => { selectJob(job); setPinned(true); }} onOpen={() => openCase(job, reached(job))} />
+                <JobDetail key={job.id} job={job} onClose={clear} onTruck={() => { selectJob(job); setPinned(true); }} onOpen={(tab) => openReport(job, tab)} />
               </aside>
             )}
           </div>
         </SidebarInset>
       </SidebarProvider>
       {open && current && (
-        <CaseDialog key={open.id} asked={asked[open.createdAt] ?? null} job={open} step={current.step} times={current.times} busy={busy} onStep={step} onClose={closeCase} onDrive={drive}
-          onVisited={(usedPartRefs) => act(async () => { await mcp("complete_visit", { jobId: open.id, usedPartRefs }); setAsked(({ [open.createdAt]: _, ...others }) => others); await refresh(); step(QUOTE); })}
-          onAsk={() => act(async () => {
-            const { username } = await http<{ username: string }>(`/api/jobs/${open.id}/ask`, {});
-            setAsked((all) => ({ ...all, [open.createdAt]: username }));
-          })}
+        <RequestReport key={open.id} job={open} tab={current.tab} busy={busy} live={Boolean(city)} van={driving?.jobId !== open.id ? null : driving.arrived ? "arrived" : "driving"}
+          onTab={(tab) => setCurrent({ id: open.id, tab })} onClose={() => setCurrent(null)} onAsk={() => act(() => ask(open.id))}
           onApprove={(by) => act(() => mcp("approve_quote", { jobId: open.id, by }))}
           onSign={(signer) => act(() => mcp("sign_quote", { jobId: open.id, signer }))} />
       )}

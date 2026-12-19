@@ -106,6 +106,7 @@ def ask(job_id: str) -> dict:
             sent += 1
     if not sent:
         raise ValueError("Telegram did not deliver the message, press Start in the bot again")
+    state.note(job_id, "asked", "Asked on Telegram which part was fitted")
     return {"sent": sent, "username": username()}
 
 
@@ -152,7 +153,8 @@ def _choose(callback: dict) -> None:
         return notice("Cette intervention est déjà clôturée.")
     notice()
     call("editMessageText", {"chat_id": chat, "message_id": message_id, "text": f"{message.get('text', '')}\n\n✅ {names[ref]}"})
-    call("sendMessage", {"chat_id": chat, "text": quote_text(job)})
+    if call("sendMessage", {"chat_id": chat, "text": quote_text(job)}).get("ok"):
+        state.note(job_id, "sent", "Quote sent to the technician on Telegram")
 
 
 def handle(update: dict) -> None:

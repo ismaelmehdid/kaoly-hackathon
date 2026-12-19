@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { cn } from "cn";
 import type { Job, Truck } from "@/api";
 
 export type City = {
@@ -6,23 +7,23 @@ export type City = {
   setJobs(jobs: Job[]): void;
   select(technicianId: string | null): void;
   follow?(technicianId: string | null): void;
-  think?(thought: Thought | null): void;
   partImage?(ref: string): string | null;
   dispose(): void;
 };
-// A request being decided: the city shows its part above the store, then links every technician compared.
-export type Thought = { customerId: string; ref?: string; technicians?: { id: string; name: string; score: number }[] };
 type Handlers = { onSelect(id: string): void; onHover(id: string | null): void; onArrive(id: string): void };
+
+// React does not own this element, so it can move between the page and the report.
+const stage = Object.assign(document.createElement("div"), { className: "absolute inset-0" });
 
 const MODULE = "/web/city.js"; // its own module, with three.js from the import map: not bundled
 
 type Props = Handlers & {
-  city: City | null; trucks: Truck[]; jobs: Job[]; thought: Thought | null; selected: string | null;
+  city: City | null; trucks: Truck[]; jobs: Job[]; selected: string | null;
   onReady(city: City): void; onMissing(): void;
 };
 
-export function CityView({ city, trucks, jobs, thought, selected, ...handlers }: Props) {
-  const box = useRef<HTMLDivElement>(null);
+export function CityView({ city, trucks, jobs, selected, ...handlers }: Props) {
+  const home = useRef<HTMLDivElement>(null);
   const latest = useRef(handlers);
   latest.current = handlers;
 
@@ -31,7 +32,8 @@ export function CityView({ city, trucks, jobs, thought, selected, ...handlers }:
     import(/* @vite-ignore */ MODULE)
       .then(({ createCity }) => {
         if (gone) return;
-        created = createCity(box.current, {
+        home.current!.append(stage);
+        created = createCity(stage, {
           onSelect: (id: string) => latest.current.onSelect(id),
           onHover: (id: string | null) => latest.current.onHover(id),
           onArrive: (id: string) => latest.current.onArrive(id),
@@ -42,11 +44,21 @@ export function CityView({ city, trucks, jobs, thought, selected, ...handlers }:
         console.warn("City view unavailable:", e);
         latest.current.onMissing();
       });
-    return () => { gone = true; created?.dispose(); };
+    return () => { gone = true; created?.dispose(); stage.remove(); };
   }, []);
   useEffect(() => { city?.setTrucks(trucks); city?.setJobs(jobs); }, [city, trucks, jobs]);
-  useEffect(() => { city?.think?.(thought); }, [city, thought]);
   useEffect(() => { city?.select(selected); }, [city, selected]);
 
-  return <div ref={box} className="absolute inset-0 isolate" />;
+  return <div ref={home} className="absolute inset-0 isolate" />;
+}
+
+/** Holds the city while it is mounted, then puts it back. Nothing is drawn twice: there is one city and it moves here. */
+export function CityWindow({ className }: { className?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const home = stage.parentElement;
+    box.current!.append(stage);
+    return () => { if (home) home.append(stage); else stage.remove(); };
+  }, []);
+  return <div ref={box} aria-hidden className={cn("pointer-events-none absolute inset-0 isolate", className)} />;
 }

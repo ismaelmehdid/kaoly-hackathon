@@ -29,6 +29,12 @@ def _log(job: dict, step: str, detail: str) -> None:
     job["timeline"].append({"at": datetime.now(timezone.utc).isoformat(), "step": step, "detail": detail})
 
 
+def note(job_id: str, step: str, detail: str) -> None:
+    """Something done outside this module, such as a message sent, goes on the job's timeline too."""
+    with _lock:
+        _log(_job(job_id), step, detail)
+
+
 def _job(job_id: str) -> dict:
     if job_id not in _jobs:
         raise ValueError(f"Unknown job: {job_id}, send an id from the job list")
