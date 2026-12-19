@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram bot · One visit</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  .split { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; margin-top: 16px; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  .chat { position: sticky; top: 12px; }
+  #log { height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+  .b { white-space: pre-line; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; }
+  .me { align-self: flex-end; background: var(--bg); }
+  .kb { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kb button { padding: 6px 10px; font-size: 13px; }
+  form { display: flex; gap: 6px; }
+  form input { flex: 1; min-width: 0; }
+  .scroll { overflow-x: auto; }
+  td:first-child { white-space: nowrap; }
+</style>
+<script type="module" src="/nav.js"></script>
+</head>
+<body>
+<main>
+  <h1>Telegram bot · Lyon</h1>
+  <p id="status" role="status">Checking bot…</p>
+  <p class="muted">One-time step: each technician opens the bot and presses Start.</p>
+  <div class="split">
+    <section class="card scroll">
+      <h2 id="count">Schedule</h2>
+      <table>
+        <thead><tr><th>When</th><th>Customer · machine</th><th>Technician</th><th>Expected part</th><th>Contract</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+    <section class="card chat" aria-label="Chat preview">
+      <h2>Chat preview</h2>
+      <span class="muted">Same handler as Telegram. Nothing is sent or saved.</span>
+      <div id="log" aria-live="polite"></div>
+      <label><input type="checkbox" id="check"> Leak check added to visit</label>
+      <form id="form">
+        <input id="text" autocomplete="off" aria-label="Message" placeholder="/start" maxlength="200">
+        <button>Send</button>
+      </form>
+    </section>
+  </div>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const chat = { id: 1 };
+let replyTo = null;
+
+function bubble(text, cls) {
+  const b = el("div", text, "b " + (cls || ""));
+  $("log").append(b);
+  return b;
+}
+
+async function send(update) {
+  try {
+    const r = await fetch("/api/telegram?simulate=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(update) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    for (const m of (await r.json()).messages) {
+      if (m.method !== "sendMessage") continue;
+      const b = bubble(m.text);
+      for (const row of m.reply_markup?.inline_keyboard || []) {
+        const kb = el("div", null, "kb");
+        for (const k of row) {
+          const button = el("button", k.text, "secondary");
+          button.type = "button";
+          button.onclick = () => { replyTo = null; bubble(k.text, "me"); send({ callback_query: { id: "web", data: k.callback_data, message: { chat } } }); };
+          kb.append(button);
+        }
+        b.append(kb);
+      }
+      if (m.reply_markup?.force_reply) { replyTo = m.text; $("text").placeholder = m.reply_markup.input_field_placeholder; $("text").focus(); }
+    }
+  } catch (e) {
+    bubble("Bot handler unavailable (" + e.message + ").");
+  }
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  const text = $("text").value.trim() || "/start";
+  $("text").value = ""; $("text").placeholder = "/start";
+  bubble(text, "me");
+  const reply = replyTo; replyTo = null;
+  send({ message: { chat, text, ...(reply && { reply_to_message: { text: reply } }) } });
+};
+
+fetch("/data/bot/jobs.json").then((r) => r.json()).then(({ jobs, catalogue }) => {
+  const part = new Map(catalogue.map((p) => [p.ref, p]));
+  $("count").textContent = `${jobs.length} scheduled visits · 1–5 Dec 2026`;
+  for (const j of jobs) {
+    const tr = el("tr");
+    const p = part.get(j.expected_part);
+    const ask = el("button", "Ask", "secondary");
+    ask.onclick = () => {
+      replyTo = null;
+      $("log").replaceChildren();
+      send({ callback_query: { id: "web", data: `j|${j.id}|${+($("check").checked || j.added_check)}`, message: { chat } } });
+      $("log").scrollIntoView({ block: "nearest" });
+    };
+    const cell = el("td"); cell.append(ask);
+    tr.append(
+      el("td", `${j.date.slice(8)}/${j.date.slice(5, 7)} ${j.slot}`),
+      el("td", `${j.customer} · ${j.machine.type} ${j.machine.brand}`),
+      el("td", j.technician.name),
+      el("td", p ? `${p.libelle} · ${p.prix_vente_ht.toLocaleString("en-GB", { minimumFractionDigits: 2 })} €` : "—"),
+      el("td", j.contract?.formule || "None"),
+      cell,
+    );
+    $("rows").append(tr);
+  }
+}).catch(() => { $("count").textContent = "Schedule unavailable"; });
+
+fetch("/api/telegram?status=1").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((s) => {
+  const out = $("status");
+  if (!s.configured) out.textContent = "Bot token not configured.";
+  else if (!s.ok || !s.username) out.textContent = "Telegram rejected the bot token.";
+  else {
+    const a = el("a", "@" + s.username);
+    a.href = "https://t.me/" + encodeURIComponent(s.username);
+    a.target = "_blank"; a.rel = "noopener";
+    out.replaceChildren("Bot: ", a);
+  }
+}).catch(() => { $("status").textContent = "Bot status unavailable."; });
+</script>
+</body>
+</html>
