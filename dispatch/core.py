@@ -87,9 +87,9 @@ def warehouse_quantity(agency: str, ref: str) -> int:
     return max(0, _catalogue[ref][2 if agency == "idf" else 3] - taken[agency, ref])
 
 
-def jobs_on(technician_id: str, date: str) -> list[list[str]]:
-    """[date, slot, postcode, machine id] by slot. A job created here replaces the visit already planned for its machine that day."""
-    replaced = {(b["requestDate"], b["machineId"]) for b in booked}
+def jobs_on(technician_id: str, date: str, planning: str | None = None) -> list[list[str]]:
+    """[date, slot, postcode, machine id] by slot. A job created here, or being planned for machine `planning`, replaces the visit in the schedule file."""
+    replaced = {(b["requestDate"], b["machineId"]) for b in booked} | {(date, planning)}
     jobs = [j for j in _technicians[technician_id]["jobs"] if j[0] == date and (j[0], j[3]) not in replaced]
     jobs += [[b["date"], b["slot"], b["postcode"], b["machineId"]] for b in booked if b["technicianId"] == technician_id and b["date"] == date]
     return sorted(jobs, key=lambda j: j[1])
@@ -162,21 +162,39 @@ def list_open_requests() -> list[dict]:
     return [dict(r) for r in _requests]
 
 
+# How customers name each machine type, read in the recorded symptoms of fleet.json. First match wins.
+_SAID = [(re.compile(pattern), kind) for pattern, kind in (
+    (r"cf neg|chambre (froide )?neg|chambre froide -|congelateur", "Chambre froide négative"),
+    (r"cf pos|chambre (froide )?pos|chambre froide", "Chambre froide positive"),
+    (r"cellule", "Cellule de refroidissement"),
+    (r"tour refri|table (froide|refri)|saladette", "Saladette / table réfrigérée"),
+    (r"armoire|frigo", "Armoire réfrigérée"),
+    (r"plonge|lave.?vaisselle", "Lave-vaisselle à capot"),
+    (r"piano|\bfeux\b|fourneau|plaque", "Fourneau / plaque"),
+    (r"vitrine", "Vitrine réfrigérée"),
+    (r"glacons?\b", "Machine à glaçons"),
+    (r"hotte|extraction", "Hotte d'extraction"),
+    (r"groupe", "Groupe de condensation"),
+    (r"\bfour\b", "Four mixte"),
+)]
+
+
 def match_machine(customer_id: str, text: str) -> str:
-    """The customer's machine their words point to: most shared words with the type, then with brand, model and location; ties go to the first."""
+    """The customer's machine their words point to: the type they name, then shared words with type, brand, model and location; ties go to the first."""
     customer = _lookup(_customers, customer_id, "customer")
     machines = _machines_of.get(customer["id"])
     if not machines:
         raise ValueError(f"Customer {customer_id} has no machine on record")
 
-    def bag(value: str) -> set[str]:
-        # "chambre froide +" and "chambre froide -" are how customers write positive and negative
-        value = re.sub(r"(froide?)\s*\+", r"\1 positive", value.lower())
-        value = re.sub(r"(froide?)\s*-(?!\w)", r"\1 negative", value)
-        return {w.rstrip("s") for w in nb.words(value)}
+    said = set(nb.words(text))
+    named = next((kind for pattern, kind in _SAID if pattern.search(nb.unaccent(text))), None)
 
-    said = bag(text)
-    return max(machines, key=lambda m: (len(said & bag(m["type"])), len(said & bag(f"{m['brand']} {m['model']} {m['location']}"))))["id"]
+    def shared(value: str) -> int:
+        return len(said & set(nb.words(value)))
+
+    return max(machines, key=lambda m: (
+        m["type"] == named, shared(m["type"]), shared(f"{m['brand']} {m['model']} {m['location']}"),
+    ))["id"]
 
 
 def list_fleet(date: str, agency: str | None = None) -> list[dict]:
@@ -286,7 +304,7 @@ def rank_technicians(request: dict, part_refs: list[str]) -> list[dict]:
         if t["agency"] != customer["agency"] or t["roster"].get(date) != "travail":
             continue
         # The job being planned may already be on the schedule: it must not count for the person it was given to.
-        jobs = [j for j in jobs_on(t["id"], date) if j[3] != machine["id"]]
+        jobs = jobs_on(t["id"], date, planning=machine["id"])
         stops = [(_distance_km(j[2], customer["postcode"]), f"their {j[1][:5]} job") for j in jobs]
         km, start = min(stops or [(_distance_km(_facts["depots"][t["agency"]], customer["postcode"]), "the depot")], key=lambda s: _far(s[0]))
         visits = t["byType"].get(machine["type"], 0) if t["agency"] == "idf" else t["lyonVisits"]
