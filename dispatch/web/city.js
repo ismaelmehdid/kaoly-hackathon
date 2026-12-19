@@ -430,6 +430,169 @@ function buildTown(town) {
   return fronts;
 }
 
+// ---------- parts ----------
+// One model per kind of part (the reference before its first "-"): the ten kinds fitted most often in the history.
+// Any other kind is a plain crate.
+const COPPER = "#c8743c", BRASS = "#d3a73f", STEEL = "#c3ccd4", DARK = "#2b3138";
+const rod = (r, h, sides = 10, top = r) => new THREE.CylinderGeometry(top, r, h, sides);
+const pipe = (points, r, closed = false, steps = 16) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((q) => new THREE.Vector3(...q)), closed), steps, r, 6, closed);
+const ring = (r, tube, sides = 20) => new THREE.TorusGeometry(r, tube, 6, sides);
+function blades(g, count, length, width, colour) {
+  for (let k = 0; k < count; k++) g.add(box(width, length, 0.05).rotateY(0.6).translate(0, length / 2 + 0.16, 0).rotateZ(k / count * Math.PI * 2), colour);
+}
+const PART_MODELS = {
+  REGUL(g) { // control board with its display
+    g.add(box(2, 1.4, 0.08), "#1f8a5b");
+    g.add(box(1.02, 0.5, 0.2), "#14181c", -0.38, 0.34, 0.12);
+    for (const x of [-0.6, -0.16]) { // two digits, every segment lit: no reading
+      for (const y of [0.18, 0.34, 0.5]) g.add(box(0.2, 0.045, 0.03), "#ff5340", x, y, 0.23);
+      for (const dx of [-0.12, 0.12]) for (const y of [0.26, 0.42]) g.add(box(0.045, 0.12, 0.03), "#ff5340", x + dx, y, 0.23);
+    }
+    for (const x of [0.4, 0.75]) g.add(box(0.28, 0.42, 0.3), "#e9edf0", x, 0.36, 0.18);
+    g.add(box(0.4, 0.4, 0.08), DARK, -0.65, -0.2, 0.08);
+    for (const x of [0, 0.28]) g.add(rod(0.11, 0.3).rotateX(Math.PI / 2), "#3b6fc4", x, -0.18, 0.18);
+    for (let k = 0; k < 6; k++) { g.add(box(0.27, 0.24, 0.26), "#2f9e6e", -0.75 + k * 0.3, -0.56, 0.16); g.add(rod(0.07, 0.04, 6).rotateX(Math.PI / 2), STEEL, -0.75 + k * 0.3, -0.56, 0.3); }
+  },
+  ELECV(g) { // brass valve body, coil on top
+    g.add(rod(0.26, 1.9).rotateZ(Math.PI / 2), BRASS);
+    for (const x of [-0.8, 0.8]) g.add(rod(0.42, 0.34, 6).rotateZ(Math.PI / 2), "#b98d2c", x);
+    g.add(box(0.7, 0.62, 0.66), BRASS);
+    g.add(rod(0.2, 0.3), STEEL, 0, 0.42);
+    g.add(rod(0.52, 0.8, 14), DARK, 0, 0.95);
+    for (const y of [0.53, 1.37]) g.add(box(0.8, 0.07, 0.7), STEEL, 0, y);
+    g.add(rod(0.17, 0.2, 6), BRASS, 0, 1.48);
+    g.add(box(0.42, 0.4, 0.42), "#3c444d", 0, 0.95, 0.62);
+    for (const x of [-0.1, 0.1]) g.add(box(0.05, 0.12, 0.26), STEEL, x, 0.95, 0.92);
+  },
+  COMP(g) { // black domed compressor with copper pipes
+    g.add(rod(0.8, 0.75, 16, 0.82), "#343b44");
+    g.add(ring(0.83, 0.05).rotateX(Math.PI / 2), "#59636f", 0, 0.3);
+    g.add(new THREE.SphereGeometry(0.82, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.75, 1), "#414a55", 0, 0.37);
+    g.add(new THREE.SphereGeometry(0.8, 16, 5, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI).scale(1, 0.45, 1), "#343b44", 0, -0.37);
+    for (const x of [-0.75, 0.75]) { g.add(box(0.5, 0.07, 1.5), "#59636f", x, -0.62); for (const z of [-0.6, 0.6]) g.add(rod(0.13, 0.16, 8), "#14181c", x, -0.72, z); }
+    g.add(box(0.5, 0.5, 0.3), STEEL, 0.1, -0.02, 0.85);
+    g.add(pipe([[0.7, 0.1, 0.3], [1.15, 0.12, 0.45], [1.2, 0.6, 0.45], [1.2, 1.25, 0.45]], 0.085), COPPER);
+    g.add(pipe([[-0.7, 0.1, 0.3], [-1.1, 0.12, 0.4], [-1.15, 0.5, 0.4], [-1.15, 0.95, 0.4]], 0.065), COPPER);
+  },
+  POMPE(g) { // drain pump: motor behind, volute with its outlet in front
+    g.add(rod(0.68, 0.46, 14).rotateX(Math.PI / 2), "#e6ebef", 0, 0, 0.5);
+    g.add(rod(0.56, 0.1, 14).rotateX(Math.PI / 2), "#b9c4cd", 0, 0, 0.76);
+    g.add(rod(0.26, 0.5, 12).rotateX(Math.PI / 2), "#e6ebef", 0, 0, 1);
+    g.add(rod(0.18, 0.02, 12).rotateX(Math.PI / 2), DARK, 0, 0, 1.26);
+    g.add(rod(0.2, 1.1), "#e6ebef", 0.47, 0.6, 0.5);
+    g.add(rod(0.25, 0.12), "#b9c4cd", 0.47, 1.1, 0.5);
+    g.add(box(0.95, 0.95, 0.55), "#8b97a3", 0, 0, -0.1);
+    for (const x of [-0.52, 0.52]) g.add(rod(0.2, 0.62, 10).rotateX(Math.PI / 2), COPPER, x, 0, -0.1);
+    g.add(box(0.3, 0.3, 0.3), "#3b6fc4", 0, 0.1, -0.5);
+    g.add(box(1.4, 0.1, 0.9), DARK, 0, -0.68, 0.1);
+  },
+  VEVAP(g) { // compact axial fan in a square frame
+    for (const [w, h, x, y] of [[2, 0.14, 0, 0.93], [2, 0.14, 0, -0.93], [0.14, 2, 0.93, 0], [0.14, 2, -0.93, 0]]) g.add(box(w, h, 0.5), "#3a424c", x, y);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) { g.add(box(0.42, 0.42, 0.46).rotateZ(Math.PI / 4), "#3a424c", x * 0.78, y * 0.78); g.add(rod(0.08, 0.52, 8).rotateX(Math.PI / 2), STEEL, x * 0.8, y * 0.8); }
+    g.add(new THREE.CylinderGeometry(0.88, 0.88, 0.5, 20, 1, true).rotateX(Math.PI / 2), "#59636f");
+    blades(g, 7, 0.66, 0.44, "#59b4e6");
+    g.add(rod(0.3, 0.42, 14).rotateX(Math.PI / 2), "#14181c");
+    g.add(rod(0.2, 0.02, 14).rotateX(Math.PI / 2), "#e6ebef", 0, 0, 0.22);
+    for (let k = 0; k < 3; k++) g.add(box(0.07, 1.7, 0.05).rotateZ(k * Math.PI / 3), "#3a424c", 0, 0, -0.24);
+  },
+  JOINT(g) { // door gasket: a closed loop with its magnetic strip
+    const loop = (w, h, r) => [[-w, -h + r], [-w, h - r], [-w + r * 0.3, h - r * 0.3], [-w + r, h], [w - r, h], [w - r * 0.3, h - r * 0.3], [w, h - r], [w, -h + r], [w - r * 0.3, -h + r * 0.3], [w - r, -h], [-w + r, -h], [-w + r * 0.3, -h + r * 0.3]];
+    g.add(pipe(loop(0.85, 1.2, 0.3).map(([x, y]) => [x, y, 0]), 0.13, true, 60), "#4b555f");
+    g.add(pipe(loop(0.85, 1.2, 0.3).map(([x, y]) => [x, y, 0.1]), 0.065, true, 60), "#f1f4f6");
+    g.add(pipe(loop(0.7, 1.05, 0.26).map(([x, y]) => [x, y, -0.05]), 0.06, true, 60), "#6c7884");
+  },
+  CONTA(g) { // contactor: terminals above and below, blue actuator
+    g.add(box(1.3, 1.6, 0.8), "#d9dfe4");
+    g.add(box(1.3, 0.9, 0.4), "#3a424c", 0, 0, 0.55);
+    g.add(box(0.5, 0.4, 0.16), "#3b6fc4", 0, 0, 0.8);
+    for (const y of [-0.62, 0.62]) for (const x of [-0.45, -0.15, 0.15, 0.45]) {
+      g.add(box(0.22, 0.3, 0.06), DARK, x, y, 0.42);
+      g.add(rod(0.085, 0.08, 8).rotateX(Math.PI / 2), BRASS, x, y, 0.47);
+    }
+    for (const y of [-0.95, 0.95]) for (const x of [-0.45, 0.45]) g.add(box(0.16, 0.34, 0.05), BRASS, x, y, 0.2);
+    g.add(box(1.5, 0.34, 0.14), STEEL, 0, 0, -0.46);
+  },
+  SONDE(g) { // probe on a coiled cable
+    const coil = [];
+    for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 6; coil.push([Math.cos(a) * (0.62 + 0.02 * (k % 3)), Math.sin(a) * 0.62, -0.2 + k * 0.011]); }
+    g.add(pipe([...coil, [0.85, 0.35, 0.3], [1.0, 0.65, 0.3]], 0.065, false, 120), "#3a424c");
+    g.add(rod(0.13, 0.75, 10).rotateZ(-0.3), STEEL, 1.12, 1.02, 0.3);
+    g.add(new THREE.SphereGeometry(0.13, 10, 6), STEEL, 1.235, 1.385, 0.3);
+    g.add(rod(0.1, 0.22, 8).rotateZ(-0.3), "#e0452c", 0.98, 0.6, 0.3);
+    g.add(pipe([[0.62, 0, -0.2], [0.75, -0.5, -0.2], [0.95, -0.8, -0.1]], 0.065), "#3a424c");
+    g.add(box(0.36, 0.28, 0.2).rotateZ(-0.7), "#f1f4f6", 1.06, -0.9, -0.08);
+  },
+  VCOND(g) { // larger fan behind a wire guard, motor at the back
+    blades(g, 4, 0.78, 0.6, "#5f8fc0");
+    g.add(rod(0.2, 0.3, 12).rotateX(Math.PI / 2), BRASS);
+    g.add(rod(0.36, 0.7, 14).rotateX(Math.PI / 2), "#343b44", 0, 0, -0.5);
+    for (const r of [0.36, 0.64, 0.92, 1.15]) g.add(ring(r, r > 1 ? 0.055 : 0.028, 24), "#8b97a3", 0, 0, 0.26);
+    g.add(ring(1.15, 0.055, 24), "#8b97a3", 0, 0, -0.22);
+    for (let k = 0; k < 4; k++) g.add(box(0.05, 2.3, 0.05).rotateZ(k * Math.PI / 4), "#8b97a3", 0, 0, 0.28);
+    for (let k = 0; k < 4; k++) g.add(box(0.07, 0.07, 0.5).translate(1.15, 0, 0).rotateZ((k + 0.5) * Math.PI / 2), "#8b97a3");
+  },
+  FLUID(g) { // refrigerant cylinder
+    g.add(rod(0.62, 1.5, 16), "#4aa3cf", 0, -0.1);
+    g.add(rod(0.635, 0.5, 16), "#f1f4f6", 0, -0.1);
+    g.add(new THREE.SphereGeometry(0.62, 16, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.6, 1), "#4aa3cf", 0, 0.65);
+    g.add(rod(0.56, 0.22, 16, 0.6), "#3580a5", 0, -0.94);
+    g.add(rod(0.12, 0.34), BRASS, 0, 1.12);
+    g.add(rod(0.08, 0.34, 8).rotateZ(Math.PI / 2), BRASS, 0.18, 1.14);
+    g.add(rod(0.2, 0.08, 8), "#e0452c", 0, 1.33);
+    for (const x of [-0.4, 0.4]) g.add(box(0.1, 0.62, 0.42), "#3580a5", x, 1.12);
+    g.add(box(0.9, 0.09, 0.42), "#3580a5", 0, 1.45);
+  },
+};
+const partKind = (ref) => { const kind = String(ref ?? "").split("-")[0]; return Object.hasOwn(PART_MODELS, kind) ? kind : null; };
+const partMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+const partGeometries = new Map(), partPictures = new Map();
+
+// A part's model, centred, one unit in radius.
+export function partModel(ref) {
+  const kind = partKind(ref);
+  let geometry = partGeometries.get(kind);
+  if (!geometry) {
+    const g = pile();
+    if (kind) PART_MODELS[kind](g);
+    else { g.add(box(1.4, 1.1, 1.1), "#c99a5b"); for (const y of [-0.42, 0.42]) g.add(box(1.46, 0.16, 1.16), "#a87b41", 0, y); }
+    geometry = g.merge();
+    geometry.center();
+    geometry.computeBoundingSphere();
+    geometry.scale(...Array(3).fill(1 / geometry.boundingSphere.radius));
+    partGeometries.set(kind, geometry);
+  }
+  return new THREE.Mesh(geometry, partMaterial);
+}
+function partLights(scene) {
+  const key = new THREE.DirectionalLight("#fff6e6", 2.4);
+  key.position.set(2, 4, 3.5);
+  scene.add(new THREE.HemisphereLight("#ffffff", "#b9c4cf", 2), key);
+}
+// Data URL of a kind's picture, or null for a kind without a model. All ten are drawn at the first call, by one renderer.
+export function partImage(ref) {
+  const kind = partKind(ref);
+  if (!kind) return null;
+  if (!partPictures.size) {
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
+    scene.background = new THREE.Color("#e8edf1"); // light tile: the compressor is black and the page is dark
+    partLights(scene);
+    camera.position.set(1.75, 1.35, 3.6);
+    camera.lookAt(0, 0, 0);
+    renderer.setSize(160, 160, false);
+    for (const name of Object.keys(PART_MODELS)) {
+      const mesh = partModel(name);
+      scene.add(mesh);
+      renderer.render(scene, camera);
+      partPictures.set(name, renderer.domElement.toDataURL("image/png"));
+      scene.remove(mesh);
+    }
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+  return partPictures.get(kind);
+}
+
 const STYLE = `
 .city { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; font-size: 13px; line-height: 1.4; color: var(--foreground, #14202b); }
 .city canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
@@ -444,10 +607,12 @@ const STYLE = `
 .city-card p.on { color: var(--accent, ${RED}); font-weight: 600; }
 .city-card p.on.done { color: #2fb37d; }
 .city-card ul { list-style: none; margin: 0; padding: 4px 0; scrollbar-width: thin; overflow-y: auto; overscroll-behavior: contain; }
-.city-card li { display: flex; gap: 10px; justify-content: space-between; padding: 3px 12px; }
+.city-card li { display: flex; gap: 10px; align-items: center; padding: 3px 12px; }
+.city-card li i { flex: none; width: 34px; height: 34px; border-radius: 6px; background-size: cover; }
+.city-card li span { flex: 1; min-width: 0; }
 .city-card li.none { opacity: .4; }
 .city-card li small { display: block; font-size: 11px; color: var(--muted, #5d6b78); }
-.city-card li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.city-card li span:last-child { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 `;
 
 export function createCity(container, { onSelect } = {}) {
@@ -456,7 +621,7 @@ export function createCity(container, { onSelect } = {}) {
   const root = document.createElement("div");
   root.className = "city";
   const style = document.createElement("style");
-  style.textContent = STYLE;
+  style.textContent = STYLE + Object.keys(PART_MODELS).map((kind) => `.city-${kind} { background-image: url(${partImage(kind)}); }`).join("\n");
   const card = document.createElement("div");
   card.className = "city-card";
   card.hidden = true;
@@ -534,6 +699,46 @@ export function createCity(container, { onSelect } = {}) {
   const alarmMaterial = new THREE.MeshBasicMaterial({ color: RED }), tickMaterial = new THREE.MeshBasicMaterial({ color: GREEN });
   const boardGeometry = new THREE.PlaneGeometry(6, 0.95);
 
+  // The kept part of each job turns above its van, then above the store. Drawn over the city, so no building hides it.
+  const overlay = new THREE.Scene(), bubbles = new Map(); // technicianId -> bubble
+  partLights(overlay);
+  const discGeometry = new THREE.CircleGeometry(1.3, 40), rimGeometry = new THREE.RingGeometry(1.3, 1.46, 40);
+  const discMaterial = new THREE.MeshBasicMaterial({ color: "#e8edf1" });
+  const up = new THREE.Vector3(), side = new THREE.Vector3(), away = new THREE.Vector3(), spot = new THREE.Vector3();
+  function drawBubbles() {
+    const pixel = 2 * Math.tan(camera.fov * Math.PI / 360) / height; // world size of a pixel at distance 1
+    camera.matrixWorld.extractBasis(side, up, away);
+    const perStore = new Map();
+    for (const v of traffic.vans.values()) {
+      const ref = v.job?.plan.partRefs?.[0];
+      let b = bubbles.get(v.id);
+      if (b && b.ref !== ref) { overlay.remove(b.group); bubbles.delete(v.id); b = null; }
+      if (!ref) continue;
+      if (!b) {
+        const group = new THREE.Group(), face = new THREE.Group(), model = partModel(ref), rim = new THREE.Mesh(rimGeometry, alarmMaterial);
+        face.add(new THREE.Mesh(discGeometry, discMaterial), rim);
+        group.add(face, model);
+        overlay.add(group);
+        b = { ref, group, face, model, rim };
+        bubbles.set(v.id, b);
+      }
+      const store = v.parked && stores.get(v.job.plan.customer.id);
+      let shift = 0;
+      if (store) { shift = perStore.get(store) || 0; perStore.set(store, shift + 1); }
+      if (store) spot.set(store.group.position.x, store.top + 5.4, store.group.position.z);
+      else spot.set(v.x, v.id === selected ? 7 : 4, v.z);
+      const unit = pixel * spot.distanceTo(camera.position), size = Math.max(17 * unit, 1.1);
+      const lift = size * 1.46 + (store || v.id === selected ? 24 : 6) * unit; // clear of the name tag
+      b.group.position.copy(spot).addScaledVector(up, lift).addScaledVector(side, shift * size * 3);
+      b.group.scale.setScalar(size);
+      b.face.quaternion.copy(camera.quaternion);
+      b.face.position.copy(away).multiplyScalar(-1.1);
+      b.model.rotation.y = Math.atan2(away.x, away.z) + 0.9 * Math.sin(time * 0.9); // swings, so the face side stays in view
+      b.rim.material = v.job.status === "scheduled" ? alarmMaterial : tickMaterial;
+    }
+    for (const [id, b] of bubbles) if (!traffic.vans.has(id)) { overlay.remove(b.group); bubbles.delete(id); }
+  }
+
   // ---------- camera ----------
   const camera = new THREE.PerspectiveCamera(32, 1, 2, 700);
   const controls = new OrbitControls(camera, canvas);
@@ -567,7 +772,8 @@ export function createCity(container, { onSelect } = {}) {
   // ---------- data ----------
   const traffic = createTraffic();
   const trucks = new Map(), stores = new Map(); // technicianId -> Truck; customerId -> what stands on its store
-  let jobs = [], selected = null, hovered = null;
+  let fleetList = [], jobs = [], selected = null, hovered = null;
+  let settled = false; // false until a new fleet got its first jobs: those vans are already at the door, no replay
 
   function placeVan(v, storeOf) {
     const job = currentJob(jobs, v.id);
@@ -575,21 +781,28 @@ export function createCity(container, { onSelect } = {}) {
     if (!job) return traffic.send(v, null);
     const customer = job.plan.customer.id;
     const crews = [...new Set(jobs.filter((j) => j.plan.customer.id === customer).sort(jobOrder).map((j) => j.appointment?.technicianId))];
-    traffic.send(v, stopAt(storeOf.get(customer), crews.indexOf(v.id) % 2 === 1), v.fresh);
+    traffic.send(v, stopAt(storeOf.get(customer), crews.indexOf(v.id) % 2 === 1), !settled);
+  }
+
+  // One van per technician at work that day, and per technician whose open job falls on another day.
+  function syncVans() {
+    const listed = new Set(fleetList.map((t) => t.technicianId));
+    for (const id of trucks.keys()) if (!listed.has(id)) { trucks.delete(id); traffic.remove(id); if (hovered === id) hide(); }
+    for (const t of fleetList) {
+      const here = traffic.vans.has(t.technicianId);
+      if (!here && (trucks.size >= MAX_VANS || !(t.working || currentJob(jobs, t.technicianId)))) continue;
+      trucks.set(t.technicianId, t);
+      if (!here) traffic.add(t.technicianId);
+    }
+    const storeOf = assignStores(jobs);
+    for (const v of traffic.vans.values()) placeVan(v, storeOf);
   }
 
   function setTrucks(list) {
-    const working = list.filter((t) => t.working).slice(0, MAX_VANS), ids = new Set(working.map((t) => t.technicianId));
-    for (const id of trucks.keys()) if (!ids.has(id)) { trucks.delete(id); traffic.remove(id); if (hovered === id) hide(); }
-    const storeOf = assignStores(jobs);
-    for (const t of working) {
-      trucks.set(t.technicianId, t);
-      if (traffic.vans.has(t.technicianId)) continue;
-      const v = traffic.add(t.technicianId);
-      v.fresh = true; // until the next setJobs: its open job is already at the door, no replay
-      placeVan(v, storeOf);
-    }
-    const agency = working[0]?.agency;
+    fleetList = list;
+    if (!list.some((t) => trucks.has(t.technicianId))) settled = false;
+    syncVans();
+    const agency = list[0]?.agency;
     for (const [name, mesh] of Object.entries(landmarks)) if (mesh.visible !== (name === agency)) { mesh.visible = name === agency; renderer.shadowMap.needsUpdate = true; }
     drawCard();
   }
@@ -632,7 +845,8 @@ export function createCity(container, { onSelect } = {}) {
       store.marker.material = waiting ? alarmMaterial : tickMaterial;
       store.tag.classList.toggle("done", !waiting);
     }
-    for (const v of traffic.vans.values()) { placeVan(v, storeOf); v.fresh = false; }
+    syncVans();
+    settled = true;
     drawCard();
   }
 
@@ -644,7 +858,7 @@ export function createCity(container, { onSelect } = {}) {
     const job = v.job, customer = job && esc(job.plan.customer.name);
     const html = `<header><b>${esc(t.name)}</b><p>${esc(t.level)} · ${esc(t.jobsThatDay)} ${t.jobsThatDay === 1 ? "job" : "jobs"} that day</p>
       ${job ? `<p class="on${job.status === "scheduled" ? "" : " done"}">${v.parked ? "At" : "Driving to"} ${customer} (${esc(job.id)})</p>` : ""}</header>
-      <ul>${t.stock.map((s) => `<li class="${s.quantity ? "" : "none"}"><span>${esc(s.name)}<small>${esc(s.ref)}</small></span><span>${esc(s.quantity)} / ${esc(s.kitTarget)}</span></li>`).join("")}</ul>`;
+      <ul>${t.stock.map((s) => `<li class="${s.quantity ? "" : "none"}"><i class="${partKind(s.ref) ? `city-${partKind(s.ref)}` : ""}"></i><span>${esc(s.name)}<small>${esc(s.ref)}</small></span><span>${esc(s.quantity)} / ${esc(s.kitTarget)}</span></li>`).join("")}</ul>`;
     if (html === drawn) return;
     drawn = html;
     const scroll = card.querySelector("ul")?.scrollTop || 0;
@@ -772,14 +986,19 @@ export function createCity(container, { onSelect } = {}) {
     }
     const parked = hovered && traffic.vans.get(hovered)?.parked;
     if (hovered && `${hovered}${parked}` !== wasParked) { wasParked = `${hovered}${parked}`; drawCard(); } // "Driving to" becomes "At"
+    drawBubbles();
+    renderer.autoClear = true;
     renderer.render(scene, camera);
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    renderer.render(overlay, camera);
   }
   resize();
   renderer.shadowMap.needsUpdate = true;
   frame = requestAnimationFrame(tick);
 
   return {
-    setTrucks, setJobs, resize,
+    setTrucks, setJobs, resize, partImage,
     select(id) { selected = id ?? null; },
     dispose() {
       cancelAnimationFrame(frame);
@@ -787,7 +1006,7 @@ export function createCity(container, { onSelect } = {}) {
       watcher.disconnect();
       controls.dispose();
       for (const { board } of stores.values()) board.material.map.dispose();
-      scene.traverse((x) => {
+      for (const part of [scene, overlay]) part.traverse((x) => {
         x.geometry?.dispose();
         x.material?.map?.dispose();
         x.material?.dispose();
