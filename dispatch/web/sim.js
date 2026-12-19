@@ -3,9 +3,15 @@ const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const eur = (n) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR" }).format(n);
 
-let state = null, selTruck = null, selJob = null, customerId = null, rpcId = 0, drawn = "";
+const day = (iso) => new Date(`${iso}T00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+
+let state = null, agency = "idf", selTruck = null, selJob = null, customerId = null, rpcId = 0, drawn = "";
+let truckOpen = false, openedAt = 0;
+const openDetails = new Set();
 
 function fail(message) {
+  // a modal dialog covers the page: the message goes inside it
+  (document.querySelector("dialog[open]") || document.body).append($("error"));
   $("error").textContent = message || "";
   $("error").hidden = !message;
 }
@@ -13,7 +19,9 @@ function fail(message) {
 function log(name, start, ok) {
   const li = document.createElement("li");
   li.className = ok ? "" : "bad";
-  li.textContent = `${name} · ${Math.round(performance.now() - start)} ms · ${ok ? "ok" : "error"}`;
+  $("traffic").hidden = false;
+  $("last").className = li.className;
+  $("last").textContent = li.textContent = `${name} · ${Math.round(performance.now() - start)} ms · ${ok ? "ok" : "error"}`;
   $("log").prepend(li);
   while ($("log").children.length > 8) $("log").lastChild.remove();
 }
@@ -56,17 +64,29 @@ async function act(button, fn) {
 }
 
 /* map */
+const ACCENT = getComputedStyle(document.documentElement).getPropertyValue("--accent");
 const VIEWS = { idf: [[48.86, 2.35], 10], lyon: [[45.76, 4.85], 11] };
-const map = window.L && L.map("map").setView(...VIEWS.idf);
+const map = window.L && L.map("map", { zoomControl: false }).setView(...VIEWS.idf);
 let markers, route;
 if (map) {
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
+  L.control.zoom({ position: "bottomright" }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  // CARTO's dark tiles need an API key: these are the OpenStreetMap ones, darkened in sim.css
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
   markers = L.layerGroup().addTo(map);
   route = L.layerGroup().addTo(map);
 }
-for (const area of ["idf", "lyon"]) $(`v-${area}`).onclick = () => {
-  map?.setView(...VIEWS[area]);
+function showAgency(area) {
+  if (agency !== area) map?.setView(...VIEWS[area]);
+  agency = area;
   for (const a of ["idf", "lyon"]) $(`v-${a}`).setAttribute("aria-pressed", a === area);
+}
+for (const area of ["idf", "lyon"]) $(`v-${area}`).onclick = () => {
+  showAgency(area);
+  if (!state) return;
+  if (state.trucks.find((t) => t.technicianId === selTruck)?.agency !== area) selTruck = selJob = null;
+  truckOpen = false;
+  render();
 };
 
 const jobTech = (job) => job.appointment?.technicianId || job.plan.technicianId;
@@ -87,60 +107,96 @@ function drawMap() {
     if (t.technicianId === selTruck) ring = 0;
     const icon = L.divIcon({
       className: "",
-      html: `<div class="truck${t.working ? "" : " off"}${t.technicianId === selTruck ? " sel" : ""}"></div>`,
-      iconSize: [16, 16],
-      iconAnchor: [8 - ring * 18 * Math.cos(angle), 8 - ring * 18 * Math.sin(angle)],
+      html: `<div class="van${t.working ? "" : " off"}${t.technicianId === selTruck ? " sel" : ""}"></div>`,
+      iconSize: [12, 12],
+      iconAnchor: [6 - ring * 15 * Math.cos(angle), 6 - ring * 15 * Math.sin(angle)],
     });
     L.marker([lat, lon], { icon, title: t.name, zIndexOffset: t.technicianId === selTruck ? 1000 : t.working ? 100 : 0 })
-      .on("click", () => { selTruck = t.technicianId; selJob = null; render(); })
+      .on("click", () => openTruck(t.technicianId))
       .addTo(markers);
   }
   const job = state.jobs.find((j) => j.id === selJob);
   const to = job && (job.position || job.customerPosition || job.plan.customer.position || job.plan.customer);
   const from = job && state.trucks.find((t) => t.technicianId === jobTech(job))?.position;
   if (from && to?.lat && to?.lon) {
-    L.polyline([[from.lat, from.lon], [to.lat, to.lon]], { color: "#e8710a", weight: 3 }).addTo(route);
-    L.circleMarker([to.lat, to.lon], { radius: 7, color: "#e8710a" }).bindTooltip(esc(job.plan.customer.name)).addTo(route);
+    L.polyline([[from.lat, from.lon], [to.lat, to.lon]], { color: ACCENT, weight: 2 }).addTo(route);
+    L.circleMarker([to.lat, to.lon], { radius: 6, color: ACCENT }).bindTooltip(esc(job.plan.customer.name)).addTo(route);
   }
 }
 
-/* truck panel */
+/* truck card */
+function openTruck(technicianId) {
+  const job = state.jobs.find((j) => j.id === selJob);
+  if (job && jobTech(job) !== technicianId) selJob = null;
+  selTruck = technicianId;
+  truckOpen = true;
+  openedAt = performance.now();
+  render();
+}
+
+function closeTruck() {
+  if (!truckOpen) return;
+  truckOpen = false;
+  if (!selJob) selTruck = null;
+  render();
+}
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) closeTruck(); });
+let downAt = [0, 0];
+addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; }, true);
+addEventListener("click", (e) => {
+  const dragged = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5; // panning the view keeps the card
+  // the click that opened the card also ends up here
+  if (!dragged && performance.now() - openedAt > 300 && !e.target.closest("#truck")) closeTruck();
+});
+
 function drawTruck() {
-  const t = state.trucks.find((x) => x.technicianId === selTruck);
-  if (!t) return void ($("truck").innerHTML = `<h2>Truck</h2><p class="muted">No truck selected.</p>`);
-  const jobs = state.jobs.filter((j) => jobTech(j) === t.technicianId);
-  $("truck").innerHTML = `<h2>${esc(t.name)} <small>${esc(t.technicianId)} · ${esc(t.level)} · ${t.agency === "lyon" ? "Lyon" : "Paris/IDF"}${t.working ? "" : ` · not working on ${esc(state.date)}`}</small></h2>
-    <p>Jobs on ${esc(state.date)}: ${esc(t.jobsThatDay)}. Created this session: ${jobs.map((j) => esc(j.id)).join(", ") || "none"}</p>
-    <div class="scroll"><table><tr><th>Ref</th><th>Part</th><th class="n">Qty / kit</th></tr>
-    ${t.stock.map((s) => `<tr class="${s.quantity < s.kitTarget ? "low" : ""}"><td>${esc(s.ref)}</td><td>${esc(s.name)}</td><td class="n">${esc(s.quantity)} / ${esc(s.kitTarget)}</td></tr>`).join("")}
-    </table></div>`;
+  const t = truckOpen && state.trucks.find((x) => x.technicianId === selTruck);
+  $("truck").hidden = !t;
+  if (!t) return;
+  const scroll = $("truck").querySelector("ul")?.scrollTop || 0;
+  $("truck").innerHTML = `<div><h2>${esc(t.name)}</h2>
+    <p class="muted">${esc(t.level)} · ${t.working ? `${esc(t.jobsThatDay)} job${t.jobsThatDay === 1 ? "" : "s"}` : "off"} on ${day(state.date)}</p></div>
+    <ul>${t.stock.map((s) => `<li><span>${esc(s.name)}<span class="ref">${esc(s.ref)}</span></span><span class="${s.quantity < s.kitTarget ? "low" : ""}">${esc(s.quantity)}/${esc(s.kitTarget)}</span></li>`).join("")}</ul>`;
+  $("truck").querySelector("ul").scrollTop = scroll;
 }
 
 /* job cards */
+const source = (s, label = s) => `<span class="src ${s === "van" ? "van-stock" : esc(s)}">${esc(label)}</span>`;
+
 function jobCard(job) {
-  const { plan } = job;
+  const { plan, quote: q, appointment: a } = job;
   const tech = plan.technicians.find((t) => t.id === jobTech(job));
-  const a = job.appointment;
-  const q = job.quote;
+  const kept = plan.parts.filter((p) => plan.partRefs.includes(p.ref));
   const next = { scheduled: ["visit", "Visit done"], quoted: ["approve", "Approve quote"], approved: ["sign", "Customer signs"] }[job.status];
-  return `<article class="job${job.id === selJob ? " sel" : ""}" data-id="${esc(job.id)}" tabindex="0">
-    <div class="row"><h2>${esc(job.id)} · ${esc(plan.customer.name)}</h2><span class="pill">${esc(job.status)}</span></div>
-    <div class="muted">${esc(job.request.priority)} · ${esc(job.source)} · ${esc(plan.machine.type)} ${esc(plan.machine.brand)} ${esc(plan.machine.model)}</div>
-    <blockquote>« ${esc(job.text || job.request.symptom)} »</blockquote>
-    <h3>Predicted parts</h3>
-    <table>${plan.parts.map((p) => `<tr><td>${esc(p.ref)}</td><td>${esc(p.name)}</td><td class="n">${Math.round(p.probability * 100)}%</td><td><span class="pill ${esc(p.source)}">${esc(p.source)}</span></td></tr>`).join("")}</table>
-    <h3>Technician: ${esc(a?.technicianName || tech?.name)}</h3>
-    <ul>${(tech?.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
-    ${job.orders.map((o) => `<p><span class="pill order">simulated</span> Order ${esc(o.id)}: ${esc(o.quantity)} × ${esc(o.ref)} ${esc(o.name)}, ${esc(o.supplier)}, expected ${esc(o.expectedDate)}</p>`).join("")}
-    ${a ? `<p><b>Appointment</b> ${esc(a.date)} ${esc(a.slot)} · ${esc(a.estimatedMinutes)} min${a.waitsForOrder ? " · waits for the order" : ""}</p>` : ""}
-    ${q ? `<h3>Quote</h3><table>${q.lines.map((l) => `<tr><td>${esc(l.label)}</td><td class="n">${esc(l.quantity)} × ${eur(l.unitPrice)}</td><td class="n">${l.included ? "included" : eur(l.total)}</td></tr>`).join("")}
-      <tr><td colspan="2">Total excl. VAT</td><td class="n">${eur(q.totalExclVat)}</td></tr><tr><td colspan="2">VAT</td><td class="n">${eur(q.vat)}</td></tr><tr><th colspan="2">Total incl. VAT</th><th class="n">${eur(q.totalInclVat)}</th></tr></table>` : ""}
-    ${job.approvedBy ? `<p>Approved by ${esc(job.approvedBy)}${job.signedBy ? `, signed by ${esc(job.signedBy)}` : ""}</p>` : ""}
-    <h3>Timeline</h3>
-    <ol>${job.timeline.map((s) => `<li><b>${esc(s.step)}</b> ${esc(s.detail)}</li>`).join("")}</ol>
-    ${next ? `<button data-do="${next[0]}">${next[1]}</button>` : ""}
+  return `<article class="card job${job.id === selJob ? " sel" : ""}" data-id="${esc(job.id)}">
+    <button class="name">${esc(plan.customer.name)}</button>
+    <p class="muted">${esc(job.text || job.request.symptom)}</p>
+    <div class="facts">
+      <div><button data-truck="${esc(jobTech(job))}">${esc(a?.technicianName || tech?.name)}</button>${a ? `<span>${day(a.date)}, ${esc(a.slot)}</span>` : ""}</div>
+      ${kept.map((p) => `<div><span>${esc(p.name)}</span>${source(p.source, p.source === "order" ? "simulated order" : p.source)}</div>`).join("")}
+      ${q ? `<div class="total"><span>Quote, incl. VAT</span><span>${eur(q.totalInclVat)}</span></div>` : ""}
+    </div>
+    ${next ? `<button class="btn" data-do="${next[0]}">${next[1]}</button>` : `<p class="muted">Signed by ${esc(job.signedBy)}</p>`}
+    <details${openDetails.has(job.id) ? " open" : ""}>
+      <summary>Details</summary>
+      <p class="muted">${esc(job.id)} · ${esc(job.request.priority)} · ${esc(job.source)} · ${esc(plan.machine.type)} ${esc(plan.machine.brand)} ${esc(plan.machine.model)}</p>
+      <h3>Predicted parts</h3>
+      <ul class="lines">${plan.parts.map((p) => `<li><span>${esc(p.name)}<span class="ref">${esc(p.ref)} · ${source(p.source)}</span></span><span>${Math.round(p.probability * 100)}%</span></li>`).join("")}</ul>
+      ${job.orders.map((o) => `<h3>Order, simulated</h3><ul class="lines"><li><span>${esc(o.quantity)} × ${esc(o.name)}<span class="ref">${esc(o.supplier)}</span></span><span>${day(o.expectedDate)}</span></li></ul>`).join("")}
+      <h3>Why ${esc(tech?.name)}</h3>
+      <ul>${(tech?.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      ${q ? `<h3>Quote</h3><ul class="lines">${q.lines.map((l) => `<li><span>${esc(l.quantity)} × ${esc(l.label)}</span><span>${l.included ? "included" : eur(l.total)}</span></li>`).join("")}
+        <li><span>VAT</span><span>${eur(q.vat)}</span></li><li><span>Total incl. VAT</span><span>${eur(q.totalInclVat)}</span></li></ul>` : ""}
+      <h3>Timeline</h3>
+      <ol class="steps">${job.timeline.map((s) => `<li>${esc(s.step)} <span class="muted">${esc(s.detail)}</span></li>`).join("")}</ol>
+    </details>
   </article>`;
 }
+
+// redrawing a card must not close its details
+$("jobs").addEventListener("toggle", (e) => {
+  openDetails[e.target.open ? "add" : "delete"](e.target.closest(".job").dataset.id);
+}, true);
 
 function askName(label) {
   $("ask-label").textContent = label;
@@ -152,8 +208,13 @@ function askName(label) {
 
 $("jobs").addEventListener("click", async (e) => {
   const card = e.target.closest(".job");
-  if (!card) return;
+  if (!card || e.target.closest("details")) return;
   const jobId = card.dataset.id;
+  const truck = e.target.closest("[data-truck]");
+  if (truck) {
+    select(state.jobs.find((j) => j.id === jobId));
+    return openTruck(truck.dataset.truck);
+  }
   const button = e.target.closest("[data-do]");
   if (!button) {
     select(state.jobs.find((j) => j.id === jobId));
@@ -161,7 +222,7 @@ $("jobs").addEventListener("click", async (e) => {
   }
   if (button.dataset.do === "visit") return act(button, () => mcp("complete_visit", { jobId }));
   const approving = button.dataset.do === "approve";
-  const name = await askName(approving ? "Approved by" : "Customer's signature (name)");
+  const name = await askName(approving ? "Approved by" : "Signed by");
   if (name) act(button, () => (approving ? mcp("approve_quote", { jobId, by: name }) : mcp("sign_quote", { jobId, signer: name })));
 });
 
@@ -169,7 +230,7 @@ function select(job) {
   if (!job) return;
   selJob = job.id;
   selTruck = jobTech(job);
-  $(`v-${job.plan.customer.agency}`).click();
+  showAgency(job.plan.customer.agency);
   drawn = "";
 }
 
@@ -180,23 +241,28 @@ function modelLine({ name, baseModel, measured = {}, unavailable }) {
   const figures = [
     ["exact part in top 3", exact.top3],
     ["first", exact.top1],
-    ["right kind of part in top 3", measured.model?.partFamily?.top3],
-  ].filter(([, v]) => typeof v === "number").map(([label, v]) => `${label}: ${(v * 100).toFixed(1)}%`);
-  const on = [measured.testJobs?.toLocaleString("en-US"), measured.measuredOn].filter(Boolean).join(" ");
+    ["kind of part in top 3", measured.model?.partFamily?.top3],
+  ].filter(([, v]) => typeof v === "number").map(([label, v]) => `${label} ${(v * 100).toFixed(1)}%`);
   const short = baseModel ? baseModel.split("/").pop() + (/lora/i.test(name) ? " + LoRA" : "") : name;
-  return [`Model: ${short}`, ...figures, (on || measured.on) && `measured on ${on || measured.on}`, unavailable && "fine-tuned model failed to load"].filter(Boolean).join(" · ");
+  const on = measured.on || [measured.testJobs?.toLocaleString("en-US"), measured.measuredOn].filter(Boolean).join(" ");
+  return {
+    line: [short, ...figures, unavailable && "fine-tuned model failed to load"].filter(Boolean).join(" · "),
+    title: on && `Measured on ${on}`,
+  };
 }
 
 function render() {
-  const m = state.model;
-  $("model").textContent = modelLine(m);
-  $("meta").textContent = `${state.date} · state resets when the server restarts`;
-  $("feed").textContent = `${state.feed.ingested} of ${state.feed.total} ingested`;
+  const { line, title } = modelLine(state.model);
+  $("model").textContent = line;
+  $("model").title = title;
+  $("feed").textContent = `${state.feed.ingested}/${state.feed.total}`;
   $("poll").disabled = state.feed.ingested >= state.feed.total;
   drawMap();
   drawTruck();
   const jobs = [...state.jobs].sort((a, b) => b.id.localeCompare(a.id));
-  $("jobs").innerHTML = jobs.map(jobCard).join("") || `<div class="box muted">No jobs yet. Take a request from the feed or send a new one.</div>`;
+  const focused = document.activeElement?.closest(".job")?.dataset.id;
+  $("jobs").innerHTML = jobs.map(jobCard).join("");
+  if (focused) $("jobs").querySelector(`[data-id="${CSS.escape(focused)}"] .name`)?.focus({ preventScroll: true });
 }
 
 async function refresh() {
@@ -221,15 +287,21 @@ $("poll").onclick = () => act($("poll"), async () => {
     const { ingested } = await http("api/poll", { limit: 1 });
     log("POST api/poll (HTTP)", start, true);
     select(ingested[0]);
+    $("jobs").scrollTop = 0;
   } catch (e) {
     log("POST api/poll (HTTP)", start, false);
     throw e;
   }
 });
 
-$("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = selTruck = null; drawn = ""; });
+$("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = selTruck = null; truckOpen = false; openDetails.clear(); drawn = ""; });
+
+$("grip").onclick = () => $("grip").setAttribute("aria-expanded", document.body.classList.toggle("tall"));
 
 /* new request */
+$("add").onclick = () => { fail(); $("new").showModal(); };
+$("cancel").onclick = () => $("new").close();
+for (const id of ["new", "ask"]) $(id).addEventListener("close", () => document.body.append($("error")));
 let searchTimer;
 $("q").oninput = () => {
   clearTimeout(searchTimer);
@@ -242,7 +314,7 @@ $("q").oninput = () => {
     try {
       const out = await mcp("search_customers", { query, limit: 8 });
       if (query !== $("q").value.trim()) return;
-      $("hits").innerHTML = out.customers.map((c) => `<li><button type="button" data-id="${esc(c.id)}">${esc(c.name)} · ${esc(c.city)} (${esc(c.id)})</button></li>`).join("") || "<li class='muted'>No match.</li>";
+      $("hits").innerHTML = out.customers.map((c) => `<li><button type="button" data-id="${esc(c.id)}">${esc(c.name)} <span class="muted">${esc(c.city)}</span></button></li>`).join("") || "<li class='muted'>No match.</li>";
     } catch (e) { fail(e.message); }
   }, 300);
 };
@@ -268,7 +340,11 @@ $("form").onsubmit = (e) => {
   act($("send"), async () => {
     const job = await mcp("dispatch_request", { source: "manual", customerId, machineId: $("machine").value, text, priority: $("priority").value });
     select(job);
-    $("text").value = "";
+    $("form").reset();
+    customerId = null;
+    $("machine").innerHTML = "";
+    $("machine").disabled = true;
+    $("new").close();
   });
 };
 

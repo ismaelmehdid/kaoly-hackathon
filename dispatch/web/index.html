@@ -3,66 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- the page is served at / and /web/: keep relative URLs rooted at the app -->
-<script>if (/\/web\/[^/]*$/.test(location.pathname)) document.write('<base href="../">');</script>
-<title>Brévane dispatch simulation</title>
+<meta name="color-scheme" content="dark">
+<title>Brévane Dispatch</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="web/sim.css">
 </head>
 <body>
-<header>
-  <div>
-    <h1>Brévane dispatch over MCP</h1>
-    <small id="model">Loading model…</small>
-  </div>
-  <div class="right">
-    <small id="meta">State resets when the server restarts</small>
-    <button id="reset" class="ghost">Reset</button>
-  </div>
-</header>
-<div id="error" role="alert" hidden></div>
-<main>
-  <section class="col">
-    <div class="box">
-      <div class="row">
-        <div role="group" aria-label="Map area">
-          <button id="v-idf" aria-pressed="true">Paris / IDF</button>
-          <button id="v-lyon" aria-pressed="false">Lyon</button>
-        </div>
-        <small>Click a truck. Grey: not working that day.</small>
-      </div>
-      <div id="map"></div>
+<main id="stage">
+  <div id="map" class="view"></div>
+  <header>
+    <div class="brand">
+      <h1>Brévane Dispatch</h1>
+      <p id="model"></p>
     </div>
-    <div class="box" id="truck"><h2>Truck</h2><p class="muted">No truck selected.</p></div>
-    <div class="box">
-      <h2>MCP traffic</h2>
-      <ol id="log"></ol>
+    <div class="tabs" role="group" aria-label="Agency">
+      <button id="v-idf" aria-pressed="true">Paris</button>
+      <button id="v-lyon" aria-pressed="false">Lyon</button>
     </div>
-  </section>
-
-  <section class="col">
-    <div class="box">
-      <h2>Requests</h2>
-      <div class="row"><button id="poll">Next request from the feed</button> <small id="feed"></small></div>
-      <details id="new">
-        <summary>New request</summary>
-        <form id="form">
-          <label>Customer <input id="q" type="search" autocomplete="off" placeholder="Name, city or id"></label>
-          <ul id="hits"></ul>
-          <label>Machine <select id="machine" required disabled></select></label>
-          <label>Customer's words <textarea id="text" rows="2" required></textarea></label>
-          <label>Priority <select id="priority"><option>P1</option><option selected>P2</option><option>P3</option></select></label>
-          <button id="send" disabled>Dispatch</button>
-        </form>
-      </details>
-    </div>
-    <div id="jobs"></div>
-  </section>
+  </header>
+  <section id="truck" class="card" aria-label="Van" hidden></section>
 </main>
-<dialog id="ask">
+
+<aside id="column">
+  <button id="grip" aria-label="Resize panel" aria-expanded="false"></button>
+  <div class="bar">
+    <button id="poll" class="btn primary">Next request <span id="feed"></span></button>
+    <button id="add" class="btn icon" title="New request" aria-label="New request"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="reset" class="btn icon ghost" title="Reset. State resets when the server restarts." aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+  </div>
+  <div id="jobs"></div>
+  <details id="traffic" hidden>
+    <summary id="last"></summary>
+    <ol id="log"></ol>
+  </details>
+</aside>
+
+<div id="error" role="alert" hidden></div>
+
+<dialog id="new" closedby="any" aria-labelledby="new-title">
+  <form id="form">
+    <h2 id="new-title">New request</h2>
+    <label>Customer <input id="q" type="search" autocomplete="off" placeholder="Name, city or id"></label>
+    <ul id="hits"></ul>
+    <label>Machine <select id="machine" required disabled></select></label>
+    <label>Customer's words <textarea id="text" rows="3" required></textarea></label>
+    <label>Priority <select id="priority"><option>P1</option><option selected>P2</option><option>P3</option></select></label>
+    <div class="actions">
+      <button id="send" class="btn primary" disabled>Dispatch</button>
+      <button type="button" id="cancel" class="btn">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ask" closedby="any">
   <form method="dialog">
-    <label><span id="ask-label"></span> <input id="ask-name" required maxlength="80"></label>
-    <div class="row"><button value="ok">Confirm</button><button value="no" formnovalidate class="ghost">Cancel</button></div>
+    <label><span id="ask-label"></span> <input id="ask-name" required maxlength="80" autocomplete="off"></label>
+    <div class="actions">
+      <button value="ok" class="btn primary">Confirm</button>
+      <button value="no" class="btn" formnovalidate>Cancel</button>
+    </div>
   </form>
 </dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
