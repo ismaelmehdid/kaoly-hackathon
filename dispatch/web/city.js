@@ -1,4 +1,4 @@
-// Low-poly city for the dispatch page, grown from the morning's scene (public/sim/game/world.js).
+// Low-poly city at night for the dispatch page, grown from the morning's scene (public/sim/game/world.js).
 // Streets, buildings and movement are a stylised picture. Names, stock and jobs are the ones passed in.
 import * as THREE from "three";
 import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
@@ -244,7 +244,7 @@ export function createTraffic(random = Math.random) {
 
 // ---------- drawing ----------
 const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
-const SKY = "#bfe4f0", BLUE = "#0b63ce", RED = "#d9412b", GREEN = "#1f9d6b", ORANGE = "#e8710a", INK = "#14202b";
+const SKY = "#09090b", BLUE = "#4f94ff", RED = "#d9412b", GREEN = "#1f9d6b", ORANGE = "#e8710a", INK = "#14202b";
 const VAN_SCALE = 1.35, MAX_VANS = 100;
 
 let seed = 7;
@@ -294,7 +294,7 @@ function signTexture(text, w, h, back, front = "#ffffff") {
 
 // Van pointing to +x, as in the morning's scene. Body and stripe apart, so the stripe can change colour.
 function vanGeometry() {
-  const body = pile();
+  const body = pile(), lamps = pile();
   const side = new THREE.Shape([[-1.55, 0.42], [1.5, 0.42], [1.62, 0.6], [1.6, 1.05], [1.12, 1.2], [0.72, 1.86], [0.5, 1.95], [-1.5, 1.95], [-1.58, 1.8]].map(([x, y]) => new THREE.Vector2(x, y)));
   body.add(new THREE.ExtrudeGeometry(side, { depth: 1.26, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 1 }), "#ffffff", 0, 0, -0.63);
   body.add(box(0.05, 0.62, 1.12).rotateZ(0.55), "#24405e", 0.98, 1.52, 0);
@@ -302,8 +302,8 @@ function vanGeometry() {
   body.add(box(1.5, 0.08, 0.9), "#9aa6b4", -0.6, 2.07, 0);
   body.add(box(0.7, 0.26, 0.7), "#dfe5ea", -0.1, 2.16, 0);
   for (const z of [-0.5, 0.5]) {
-    body.add(box(0.06, 0.16, 0.26), "#ffe9a8", 1.69, 0.78, z);
-    body.add(box(0.06, 0.2, 0.18), "#e0452c", -1.64, 0.8, z);
+    lamps.add(box(0.06, 0.18, 0.28), "#fff3d0", 1.69, 0.78, z);
+    lamps.add(box(0.06, 0.2, 0.18), "#ff3b26", -1.64, 0.8, z);
   }
   const names = mergeGeometries([
     new THREE.PlaneGeometry(1.25, 0.36).translate(-0.68, 1.4, 0.72),
@@ -312,11 +312,11 @@ function vanGeometry() {
   const wheel = pile();
   wheel.add(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 10).rotateX(Math.PI / 2), "#23282e");
   wheel.add(new THREE.CylinderGeometry(0.17, 0.17, 0.28, 5).rotateX(Math.PI / 2), "#c9d0d8");
-  return { body: body.merge(), stripe: box(2.5, 0.2, 1.43).translate(-0.3, 0.83, 0), names, wheel: wheel.merge() };
+  return { body: body.merge(), stripe: box(2.5, 0.2, 1.43).translate(-0.3, 0.83, 0), names, wheel: wheel.merge(), lamps: lamps.merge() };
 }
 
 function eiffel() {
-  const g = pile(), iron = "#a98467";
+  const g = pile(), iron = "#c08a3e";
   for (const x of [-1, 1]) for (const z of [-1, 1]) g.add(new THREE.CylinderGeometry(0.5, 1.1, 9, 4).rotateX(-z * 0.3).rotateZ(x * 0.3), iron, x * 3.2, 4.2, z * 3.2);
   g.add(box(6.4, 0.8, 6.4), iron, 0, 8.4, 0);
   g.add(new THREE.CylinderGeometry(1.7, 3.1, 8, 4).rotateY(Math.PI / 4), iron, 0, 12.6, 0);
@@ -326,8 +326,8 @@ function eiffel() {
   return g.merge();
 }
 function fourviere() {
-  const g = pile(), stone = "#f3ead8", slate = "#8e9bab";
-  g.add(new THREE.CylinderGeometry(15, 21, 8, 9), "#86ad6f", 0, 2.4, 0);
+  const g = pile(), stone = "#b59a6a", slate = "#3a414d";
+  g.add(new THREE.CylinderGeometry(15, 21, 8, 9), "#1d3324", 0, 2.4, 0);
   g.add(box(13, 6, 7), stone, 0, 9.4, 0);
   g.add(new THREE.CylinderGeometry(0.2, 5.6, 3, 4).rotateY(Math.PI / 4).scale(1.6, 1, 0.9), slate, 0, 13.8, 0);
   for (const x of [-6.6, 6.6]) for (const z of [-3.4, 3.4]) {
@@ -338,21 +338,19 @@ function fourviere() {
 }
 
 // Everything that never moves. Returns the height of each store front, for its sign.
-function buildTown(town) {
+function buildTown(town, glow) {
   const WIDTH = (NX - 1) * PITCH, DEPTH = (NZ - 1) * PITCH, BLOCK = PITCH - 2 * ROAD_HALF;
   const flat = (w, d) => new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2);
   const pane = (w, h) => new THREE.PlaneGeometry(w, h);
-  const greens = ["#9cc77c", "#a5cd84", "#94c176", "#a1ca80"];
-  for (let x = -15; x < 15; x++) for (let z = -12; z < 12; z++) town.add(flat(20, 20), pick(greens), x * 20 + 10, 0, z * 20 + 10);
 
   const tree = (x, y, z, r) => {
-    town.add(new THREE.CylinderGeometry(0.12 * r, 0.18 * r, 1.4 * r, 5), "#7a5c44", x, y + 0.6 * r, z);
-    if (random() < 0.3) for (let k = 0; k < 3; k++) town.add(new THREE.ConeGeometry((1.05 - k * 0.25) * r, 1.3 * r, 6), "#3f7f5a", x, y + (1.2 + k * 0.75) * r, z);
-    else town.add(new THREE.IcosahedronGeometry(r, 0).scale(1, 1.15, 1), pick(["#5fa05a", "#74b062", "#4f9155", "#8bbf5e", "#e6a24a"]), x, y + 2 * r, z, x);
+    town.add(new THREE.CylinderGeometry(0.12 * r, 0.18 * r, 1.4 * r, 5), "#2c2622", x, y + 0.6 * r, z);
+    if (random() < 0.3) for (let k = 0; k < 3; k++) town.add(new THREE.ConeGeometry((1.05 - k * 0.25) * r, 1.3 * r, 6), "#1d3a2d", x, y + (1.2 + k * 0.75) * r, z);
+    else town.add(new THREE.IcosahedronGeometry(r, 0).scale(1, 1.15, 1), pick(["#26402c", "#2c4a31", "#213a2a", "#334a2c", "#4a3a22"]), x, y + 2 * r, z, x);
   };
 
   // streets
-  const tar = "#5b626d", white = "#f4f4f0";
+  const tar = "#191b21", white = "#7d838e";
   for (let j = 0; j < NZ; j++) town.add(flat(WIDTH + 2 * ROAD_HALF, 2 * ROAD_HALF), tar, 0, 0.1, nodeZ(j * NX));
   for (let i = 0; i < NX; i++) for (let j = 0; j < NZ - 1; j++) town.add(flat(2 * ROAD_HALF, BLOCK), tar, nodeX(i), 0.1, nodeZ(j * NX) + PITCH / 2);
   for (const [a, b] of LEGS) {
@@ -366,38 +364,39 @@ function buildTown(town) {
   }
 
   // blocks
-  const walls = ["#f6e7c8", "#f2dcb8", "#fbf1dd", "#efd3b0", "#f4cdb0", "#e8dfd0"], roofs = ["#6e84a3", "#7c8ea8", "#5f7593", "#b9694f"];
+  const walls = ["#454953", "#3d414b", "#4d5059", "#4a4648", "#40444f", "#50504f"], roofs = ["#262a34", "#2c313c", "#22262f", "#3a2b2a"];
+  const lit = ["#ffc873", "#ffd596", "#f5b65c", "#ffe2b0"], dark = "#1a1f29";
   const house = (x, z, w, d, h, yaw) => {
-    const y = 0.2, put = (g, color, dx, dy, dz, turn = 0) => {
+    const y = 0.2, put = (g, color, dx, dy, dz, turn = 0, into = town) => {
       g.rotateY(turn).translate(dx, dy, dz);
-      town.add(g, color, x, y, z, yaw);
+      into.add(g, color, x, y, z, yaw);
     };
     put(box(w, h, d), pick(walls), 0, h / 2, 0);
     put(new THREE.CylinderGeometry(0.36 * Math.SQRT2, 0.53 * Math.SQRT2, 1, 4).rotateY(Math.PI / 4).scale(w, 1.5, d), pick(roofs), 0, h + 0.75, 0);
     for (let dy = 1.9; dy < h - 0.5; dy += 1.35) for (const t of [-0.3, 0, 0.3]) {
-      put(pane(0.6, 0.85), "#5d7f9e", t * w, dy, d / 2 + 0.03);
-      put(pane(0.6, 0.85), "#5d7f9e", t * w, dy, -d / 2 - 0.03, Math.PI);
-      put(pane(0.6, 0.85), "#5d7f9e", w / 2 + 0.03, dy, t * d, Math.PI / 2);
-      put(pane(0.6, 0.85), "#5d7f9e", -w / 2 - 0.03, dy, t * d, -Math.PI / 2);
+      for (const [dx, dz, turn] of [[t * w, d / 2 + 0.03, 0], [t * w, -d / 2 - 0.03, Math.PI], [w / 2 + 0.03, t * d, Math.PI / 2], [-w / 2 - 0.03, t * d, -Math.PI / 2]]) {
+        const on = random() < 0.3;
+        put(pane(0.6, 0.85), on ? pick(lit) : dark, dx, dy, dz, turn, on ? glow : town);
+      }
     }
   };
   for (let bz = 0; bz < NZ - 1; bz++) for (let bx = 0; bx < NX - 1; bx++) {
     const cx = nodeX(bx) + PITCH / 2, cz = nodeZ(bz * NX) + PITCH / 2;
     const park = PARKS.has(`${bx},${bz}`), depot = bx === DEPOT.bx && bz === DEPOT.bz;
-    town.add(box(BLOCK, 0.2, BLOCK), park ? "#8fc06f" : depot ? "#cfd3d6" : "#e9e3d6", cx, 0.1, cz);
+    town.add(box(BLOCK, 0.2, BLOCK), park ? "#1d3324" : depot ? "#2b2e35" : "#30333b", cx, 0.1, cz);
     if (park) {
-      town.add(new THREE.CylinderGeometry(3, 3, 0.1, 12), "#4aa3cf", cx, 0.24, cz);
+      town.add(new THREE.CylinderGeometry(3, 3, 0.1, 12), "#1d4a66", cx, 0.24, cz);
       for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, r = between(4.4, 6.6); tree(cx + Math.cos(a) * r, 0.2, cz + Math.sin(a) * r, between(0.8, 1.35)); }
     } else if (depot) {
-      town.add(box(13, 4.8, 7), "#f7f3ea", cx, 2.6, cz - 3);
-      town.add(box(13.6, 0.5, 7.6), "#39506f", cx, 5.2, cz - 3);
+      town.add(box(13, 4.8, 7), "#4d5059", cx, 2.6, cz - 3);
+      town.add(box(13.6, 0.5, 7.6), "#27405f", cx, 5.2, cz - 3);
       for (const x of [-4, 0, 4]) {
-        town.add(box(3, 2.9, 0.1), "#7d91aa", cx + x, 1.65, cz + 0.53);
-        for (let y = 0.7; y < 3; y += 0.55) town.add(box(3, 0.06, 0.14), "#667b95", cx + x, y, cz + 0.56);
+        town.add(box(3, 2.9, 0.1), "#39414d", cx + x, 1.65, cz + 0.53);
+        for (let y = 0.7; y < 3; y += 0.55) town.add(box(3, 0.06, 0.14), "#2b313b", cx + x, y, cz + 0.56);
       }
-      for (const [x, z, h] of [[6.6, 2, 0.45], [6.6, 3, 0.45], [6.6, 2.5, 1.35], [5.5, 2.3, 0.45]]) town.add(box(0.9, 0.9, 0.9), "#c99a5b", cx + x, 0.2 + h, cz + z);
+      for (const [x, z, h] of [[6.6, 2, 0.45], [6.6, 3, 0.45], [6.6, 2.5, 1.35], [5.5, 2.3, 0.45]]) town.add(box(0.9, 0.9, 0.9), "#6b5233", cx + x, 0.2 + h, cz + z);
     } else {
-      town.add(flat(BLOCK - 3, 3.4), "#8fc06f", cx, 0.23, cz - 0.4);
+      town.add(flat(BLOCK - 3, 3.4), "#1d3324", cx, 0.23, cz - 0.4);
       for (let k = 0; k < 4; k++) tree(cx - 5.4 + k * 3.6 + between(-0.6, 0.6), 0.2, cz - 0.4 + between(-0.8, 0.8), between(0.7, 1.05));
       const row = random() < 0.5 ? [[-4.9, 4.6], [0, 4.6], [4.9, 4.6]] : [[-3.7, 6.8], [3.7, 6.8]];
       for (const [x, w] of row) house(cx + x, cz - 4.8, w, 4.4, between(5, 11.5), 0);
@@ -405,12 +404,12 @@ function buildTown(town) {
   }
   const fronts = STORES.map(({ bx, bz, side }) => {
     const x = nodeX(bx) + PITCH / 2 + side, z = nodeZ(bz * NX) + PITCH / 2 + 4, w = 6.6, d = 4.2, h = between(3.9, 4.6), f = z + d / 2;
-    const colour = pick(["#b9573f", "#3d8f73", "#c48f2c", "#4a6fc2", "#8a5a83"]);
+    const colour = pick(["#6b352a", "#26584a", "#6e5220", "#2e4478", "#55385a"]);
     town.add(box(w, h, d), pick(walls), x, 0.2 + h / 2, z);
     town.add(box(w + 0.3, 0.35, d + 0.3), colour, x, h + 0.35, z);
-    for (const t of [-1.95, 1.95]) town.add(pane(1.9, 1.4), "#8fc4dd", x + t, 1.35, f + 0.03);
-    town.add(pane(1.1, 2), "#3a2a22", x, 1.2, f + 0.03);
-    for (let k = 0; k < 8; k++) town.add(box(0.8, 0.08, 1).rotateX(0.38), k % 2 ? "#ffffff" : colour, x - 2.8 + k * 0.8, 2.5, f + 0.4);
+    for (const t of [-1.95, 1.95]) { const on = random() < 0.6; (on ? glow : town).add(pane(1.9, 1.4), on ? pick(["#c98f45", "#b98243", "#d19c56"]) : dark, x + t, 1.35, f + 0.03); }
+    town.add(pane(1.1, 2), "#15161a", x, 1.2, f + 0.03);
+    for (let k = 0; k < 8; k++) town.add(box(0.8, 0.08, 1).rotateX(0.38), k % 2 ? "#6a6d75" : colour, x - 2.8 + k * 0.8, 2.5, f + 0.4);
     return { x, z: f, h };
   });
 
@@ -418,10 +417,10 @@ function buildTown(town) {
   for (let n = 0; n < NX * NZ; n++) for (const [sx, sz] of [[-1, -1], [1, 1]]) {
     const x = nodeX(n) + sx * (ROAD_HALF + 0.5), z = nodeZ(n) + sz * (ROAD_HALF + 0.5);
     town.add(new THREE.CylinderGeometry(0.06, 0.1, 3.2, 5), "#3b434d", x, 1.6, z);
-    town.add(new THREE.IcosahedronGeometry(0.3, 0), "#fff6d8", x, 3.3, z);
+    glow.add(new THREE.IcosahedronGeometry(0.3, 0), "#ffe7b5", x, 3.3, z);
   }
-  for (let k = 0, left = 260; k < 4000 && left; k++) {
-    const x = between(-150, 150), z = between(-115, 105);
+  for (let k = 0, left = 170; k < 4000 && left; k++) {
+    const x = between(-122, 122), z = between(-92, 88);
     if (Math.abs(x) < WIDTH / 2 + 8 && Math.abs(z) < DEPTH / 2 + 8) continue;
     if (Math.abs(x - 30) < 22 && z < -62) continue; // the landmark stands here
     tree(x, 0, z, between(0.9, 1.7));
@@ -593,6 +592,41 @@ export function partImage(ref) {
   return partPictures.get(kind);
 }
 
+// Dark ground that fades into the colour of the page before it ends.
+function ground() {
+  const g = new THREE.PlaneGeometry(640, 560, 64, 56).rotateX(-Math.PI / 2), at = g.attributes.position, c = new Float32Array(at.count * 3);
+  const near = new THREE.Color("#12171a"), far = new THREE.Color(SKY), tint = new THREE.Color();
+  for (let i = 0; i < at.count; i++) tint.copy(near).lerp(far, smooth((Math.hypot(at.getX(i) / 1.25, at.getZ(i)) - 70) / 80)).toArray(c, i * 3);
+  g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true }));
+}
+// Additive patches of light: warm in the middle, black (nothing) at the rim. Cheaper than real lights.
+const light = () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+function lampPools() {
+  const pools = [];
+  for (let n = 0; n < NX * NZ; n++) for (const k of [-1, 1]) {
+    const g = new THREE.RingGeometry(0.01, 5, 20, 6), at = g.attributes.position, c = [];
+    for (let i = 0; i < at.count; i++) { const f = (1 - Math.min(1, Math.hypot(at.getX(i), at.getY(i)) / 5)) ** 2.6; c.push(0.24 * f, 0.15 * f, 0.06 * f); }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+    g.rotateX(-Math.PI / 2).translate(nodeX(n) + k * (ROAD_HALF - 0.2), 0.24, nodeZ(n) + k * (ROAD_HALF - 0.2));
+    pools.push(g);
+  }
+  return new THREE.Mesh(mergeGeometries(pools), light());
+}
+function beamGeometry() { // both headlights, on the road ahead
+  const g = new THREE.BufferGeometry(), at = [], c = [], index = [];
+  for (let k = 0; k <= 5; k++) {
+    const x = 1.7 + k * 1.3, w = 0.6 + k * 0.28, f = (1 - k / 5) ** 2.2;
+    at.push(x, 0.1, -w, x, 0.1, w);
+    c.push(0.5 * f, 0.42 * f, 0.26 * f, 0.5 * f, 0.42 * f, 0.26 * f);
+    if (k) { const i = k * 2; index.push(i - 2, i - 1, i, i, i - 1, i + 1); }
+  }
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+  g.setIndex(index);
+  return g;
+}
+
 const STYLE = `
 .city { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; font-size: 13px; line-height: 1.4; color: var(--foreground, #14202b); }
 .city canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
@@ -632,9 +666,9 @@ export function createCity(container, { onSelect } = {}) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 230, 430);
-  scene.add(new THREE.HemisphereLight("#ffffff", "#cfe0b8", 1.75));
-  const sun = new THREE.DirectionalLight("#fff3dc", 2.6);
+  scene.fog = new THREE.Fog(SKY, 240, 420);
+  scene.add(new THREE.HemisphereLight("#cfd4e0", "#4a474c", 2.7));
+  const sun = new THREE.DirectionalLight("#dbe1f0", 2.8); // the moon
   sun.position.set(-70, 130, 65);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
@@ -653,11 +687,13 @@ export function createCity(container, { onSelect } = {}) {
     scene.add(mesh);
     return mesh;
   };
-  const town = pile(), fronts = buildTown(town);
+  const town = pile(), glow = pile(), fronts = buildTown(town, glow);
   solid(town.merge());
+  scene.add(new THREE.Mesh(glow.merge(), new THREE.MeshBasicMaterial({ vertexColors: true }))); // lit windows and lamps
+  scene.add(ground(), lampPools());
   const landmarks = { idf: solid(eiffel()), lyon: solid(fourviere()) };
   for (const mesh of Object.values(landmarks)) { mesh.position.set(30, 0, -(NZ - 1) / 2 * PITCH - 24); mesh.visible = false; }
-  const depotSign = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.15), new THREE.MeshBasicMaterial({ map: signTexture("Brévane", 8.4, 1.15, "#39506f") }));
+  const depotSign = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.15), new THREE.MeshBasicMaterial({ map: signTexture("Brévane", 8.4, 1.15, "#27405f") }));
   depotSign.position.set(nodeX(DEPOT.bx) + PITCH / 2, 4.1, nodeZ(DEPOT.bz * NX) + PITCH / 2 + 0.56);
   scene.add(depotSign);
 
@@ -671,15 +707,19 @@ export function createCity(container, { onSelect } = {}) {
     scene.add(mesh);
     return mesh;
   };
-  const bodies = fleet(parts.body, painted);
-  const stripes = fleet(parts.stripe, new THREE.MeshLambertMaterial({ flatShading: true }));
-  const names = fleet(parts.names, new THREE.MeshBasicMaterial({ map: signTexture("Brévane", 1.25, 0.36, "#ffffff", INK) }));
+  const bright = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  bright.color.setScalar(1.25); // vans stand out from the dark town
+  const bodies = fleet(parts.body, bright);
+  const stripes = fleet(parts.stripe, new THREE.MeshBasicMaterial());
+  const names = fleet(parts.names, new THREE.MeshBasicMaterial({ map: signTexture("Brévane", 1.25, 0.36, "#dfe4ee", INK) }));
+  const lamps = fleet(parts.lamps, new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const beams = fleet(beamGeometry(), light());
   const wheels = fleet(parts.wheel, painted, MAX_VANS * 4);
   const patches = fleet(new THREE.PlaneGeometry(3.7, 1.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.28, depthWrite: false }));
   const idleColour = new THREE.Color(BLUE), busyColour = new THREE.Color(RED);
 
   const halo = (color) => {
-    const group = new THREE.Group(), material = new THREE.MeshBasicMaterial({ color });
+    const group = new THREE.Group(), material = new THREE.MeshBasicMaterial({ color, fog: false });
     group.add(new THREE.Mesh(new THREE.RingGeometry(3, 3.6, 32).rotateX(-Math.PI / 2).translate(0, 0.18, 0), material));
     group.add(new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.4, 4).rotateX(Math.PI).translate(0, 5, 0), material));
     group.visible = false;
@@ -696,7 +736,7 @@ export function createCity(container, { onSelect } = {}) {
     box(0.34, 0.95, 0.34).rotateZ(0.75).translate(-0.42, -0.08, 0),
     box(0.34, 1.8, 0.34).rotateZ(-0.65).translate(0.36, 0.28, 0),
   ]);
-  const alarmMaterial = new THREE.MeshBasicMaterial({ color: RED }), tickMaterial = new THREE.MeshBasicMaterial({ color: GREEN });
+  const alarmMaterial = new THREE.MeshBasicMaterial({ color: RED, fog: false }), tickMaterial = new THREE.MeshBasicMaterial({ color: GREEN, fog: false });
   const boardGeometry = new THREE.PlaneGeometry(6, 0.95);
 
   // The kept part of each job turns above its van, then above the store. Drawn over the city, so no building hides it.
@@ -827,7 +867,7 @@ export function createCity(container, { onSelect } = {}) {
       let store = stores.get(id);
       if (!store) {
         const front = fronts[storeOf.get(id)], group = new THREE.Group();
-        const board = new THREE.Mesh(boardGeometry, new THREE.MeshBasicMaterial({ map: signTexture(name, 6, 0.95, INK) }));
+        const board = new THREE.Mesh(boardGeometry, new THREE.MeshBasicMaterial({ map: signTexture(name, 6, 0.95, "#ffffff", INK), fog: false }));
         board.position.set(0, front.h - 0.55, 0.08);
         const marker = new THREE.Mesh(alarmGeometry, alarmMaterial);
         marker.scale.setScalar(1.9);
@@ -928,7 +968,7 @@ export function createCity(container, { onSelect } = {}) {
   };
 
   // ---------- loop ----------
-  const o = new THREE.Object3D(), axle = new THREE.Object3D(), placed = new THREE.Matrix4(), back = new THREE.Vector3();
+  const o = new THREE.Object3D(), axle = new THREE.Object3D(), placed = new THREE.Matrix4(), back = new THREE.Vector3(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
   let frame = 0, last = performance.now(), time = 0, wasParked = "";
   function drawVans() {
     let i = 0;
@@ -937,7 +977,8 @@ export function createCity(container, { onSelect } = {}) {
       o.rotation.set(0, v.yaw, 0);
       o.scale.setScalar(VAN_SCALE);
       o.updateMatrix();
-      for (const mesh of [bodies, stripes, names]) mesh.setMatrixAt(i, o.matrix);
+      for (const mesh of [bodies, stripes, names, lamps]) mesh.setMatrixAt(i, o.matrix);
+      beams.setMatrixAt(i, v.parked ? hidden : o.matrix);
       stripes.setColorAt(i, v.job ? busyColour : idleColour);
       let k = 0;
       for (const x of [-0.95, 1]) for (const z of [-0.66, 0.66]) {
@@ -951,7 +992,7 @@ export function createCity(container, { onSelect } = {}) {
       patches.setMatrixAt(i, o.matrix);
       i++;
     }
-    for (const mesh of [bodies, stripes, names, patches]) { mesh.count = i; mesh.instanceMatrix.needsUpdate = true; }
+    for (const mesh of [bodies, stripes, names, lamps, beams, patches]) { mesh.count = i; mesh.instanceMatrix.needsUpdate = true; }
     wheels.count = i * 4;
     wheels.instanceMatrix.needsUpdate = true;
     if (stripes.instanceColor) stripes.instanceColor.needsUpdate = true;
