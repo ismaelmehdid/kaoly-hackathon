@@ -10,10 +10,10 @@ Spec: `Ideas/one-visit-all-done.md` (250 lines, read it once). Four problems, on
 
 | key | Problem | Solution | Claim allowed |
 |---|---|---|---|
-| `parts` | Part is not in the van, technician returns | Predict the 3 most likely parts before the visit, check van and warehouse stock | Accuracy measured (69% top-3 on unseen missing-part jobs). Avoided returns are simulated, never proven |
+| `parts` | Part is not in the van, technician returns | Predict the 3 most likely parts before the visit, check van and warehouse stock | Accuracy measured by `pipeline/parts.py`: 64% top-3 on unseen missing-part jobs (spec said 69%). Avoided returns are simulated, never proven |
 | `billing` | Part fitted in Lyon but not billed | Read the technician note, find the part, apply the contract, prepare the invoice line | **Proven: €89,157 on 429 invoices** |
-| `combine` | Nearby visits not combined (Paris) | When scheduling, add planned work due at the same customer within 30 days | 1,967 pattern proven, 530 simulated, 423 h driving recorded (not proven savings) |
-| `winter` | Planned work done in the summer peak | Move plannable work to October–April | 1,306 h on 541 visits in Jul–Aug 2026 proven, benefit not proven |
+| `combine` | Nearby visits not combined (Paris) | When scheduling, add planned work due at the same customer within 30 days | Measured by `pipeline/combine.py`: 2,096 pattern proven, 527 simulated, 413 h driving recorded (spec said 1,967 / 530 / 423 h; not proven savings) |
+| `winter` | Planned work done in the summer peak | Move plannable work to October–April | Measured by `pipeline/winter.py`: 1,312 h on 542 visits in Jul–Aug 2026 proven (spec said 1,306 h / 541), benefit not proven |
 
 Plus `bot`: Telegram bot for Lyon technicians (captures the fitted part right after the visit), and `sim`: 3D low-poly before/after simulation on the home page.
 
@@ -122,6 +122,7 @@ Known facts:
 - There are no coordinates in the data. Only postcode and city. The simulation places customers from postcode centroids (public reference data, not Brévane data).
 - Lyon records no driving time and no start time. Lyon technician initials are not unique across staff.
 - A return visit in Paris points to its first visit through `intervention_origine`.
+- `interventions_idf.csv` has 326 exact repeated rows: deduplicate by `intervention_id` before counting or summing.
 - `scripts/audit_unbilled_parts.py` already rebuilds the 429 unbilled cases into `Ideas/unbilled-parts-lyon.csv` (columns: job_sheet, visit_date, typed_in_date, customer_id, contract, technician_note, part_ref, part_name, catalogue_price_eur, invoice, invoiced_eur, recorded_minutes, expected_labour_eur, travel_charged_eur, invoice_paid, part_requested_in_previous_60_days).
 
 ## Done means

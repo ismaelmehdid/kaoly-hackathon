@@ -21,7 +21,7 @@ h1 { font-size: 22px; margin: 0 0 4px; }
 h2 { font-size: 16px; margin: 0 0 8px; }
 main { max-width: 1180px; margin: 0 auto; padding: 20px; }
 
-.nav { display: flex; gap: 4px; align-items: center; padding: 8px 16px; background: var(--ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 8px 16px; background: var(--ink); }
 .nav a { color: #cfd4dc; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 14px; }
 .nav a:hover, .nav a:focus-visible { background: #2c333c; color: #fff; }
 .nav a[aria-current="page"] { background: #fff; color: var(--ink); }
