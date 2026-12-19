@@ -71,6 +71,15 @@ def setup(base: str) -> dict:
         "url": f"{base}/api/telegram", "secret_token": _secret(), "allowed_updates": ["message", "callback_query"]})
 
 
+def webhook_info() -> dict:
+    _require_token()
+    answer = call("getWebhookInfo", {})
+    if not answer.get("ok"):
+        raise ValueError(f"Telegram refused: {answer.get('description')}")
+    keys = ("url", "pending_update_count", "last_error_date", "last_error_message", "allowed_updates")
+    return {k: answer["result"].get(k) for k in keys}
+
+
 def authorized(header: str | None) -> bool:
     # Without a token the secret could be computed by anyone, so nothing is accepted.
     return bool(_token()) and hmac.compare_digest((header or "").encode(), _secret().encode())
@@ -148,11 +157,15 @@ def _choose(callback: dict) -> None:
 
 def handle(update: dict) -> None:
     """One webhook update. Runs after the 200 answer, so errors are logged, not raised."""
+    kind = next((k for k in ("message", "callback_query") if update.get(k)), "other")
+    # print, not log.info: nothing configures an info-level logger on the server.
+    print(f"telegram update {update.get('update_id')}: {kind}", flush=True)
     try:
-        if update.get("callback_query"):
+        if kind == "callback_query":
             return _choose(update["callback_query"])
         message = update.get("message") or {}
-        if str(message.get("text", "")).startswith("/start"):
+        # Any private message registers: after a restart the Start button is gone from an open chat.
+        if message.get("chat", {}).get("type") == "private" or str(message.get("text", "")).startswith("/start"):
             chat = message["chat"]["id"]
             chats.add(chat)
             call("sendMessage", {"chat_id": chat, "text": "C'est noté : les fins d'intervention arriveront ici."})

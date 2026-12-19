@@ -136,13 +136,16 @@ def ask(job_id: str):
 
 
 @app.get("/api/telegram")
-def telegram_status(request: Request, setup: str = ""):
+def telegram_status(request: Request, setup: str = "", info: str = ""):
+    if info:
+        return telegram.webhook_info()
     return telegram.setup(base_url(request)) if setup else telegram.status()
 
 
 @app.post("/api/telegram")
 def telegram_webhook(request: Request, tasks: BackgroundTasks, body: dict = Body()):
     if not telegram.authorized(request.headers.get("x-telegram-bot-api-secret-token")):
+        print("telegram webhook: wrong secret header", flush=True)
         return JSONResponse({"error": "bad secret"}, 401)
     tasks.add_task(telegram.handle, body)
     return {"ok": True}

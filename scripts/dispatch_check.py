@@ -145,6 +145,8 @@ sent = []
 
 def fake_call(method, params):
     sent.append((method, params))
+    if method == "getWebhookInfo":
+        return {"ok": True, "result": {"url": "https://a.example/api/telegram", "pending_update_count": 2, "ip_address": "1.2.3.4"}}
     return {"ok": True, "result": {"username": "check_bot"} if method == "getMe" else {"message_id": len(sent)}}
 
 
@@ -162,6 +164,10 @@ def update(body):
 http("POST", "/api/telegram", {}, 401)
 check("ask before Start", "@check_bot" in http("POST", f"/api/jobs/{job['id']}/ask", status=400).json()["error"])
 check("/start replies", [m for m, _ in update({"message": {"chat": {"id": 7}, "text": "/start"}})] == ["sendMessage"])
+check("any private message registers", [m for m, _ in update({"update_id": 5, "message": {"chat": {"id": 7, "type": "private"}, "text": "bonjour"}})] == ["sendMessage"])
+check("a group message does not", update({"message": {"chat": {"id": 8, "type": "group"}, "text": "bonjour"}}) == [])
+check("webhook info", http("GET", "/api/telegram?info=1").json() == {
+    "url": "https://a.example/api/telegram", "pending_update_count": 2, "last_error_date": None, "last_error_message": None, "allowed_updates": None})
 check("telegram status", http("GET", "/api/telegram").json() == {"configured": True, "username": "check_bot", "chats": 1})
 sent.clear()
 client.get("/api/telegram?setup=1", headers={"x-forwarded-proto": "https", "x-forwarded-host": "dispatch.example.com"})
