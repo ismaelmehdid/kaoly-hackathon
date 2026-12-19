@@ -1,8 +1,8 @@
 export type Agency = "idf" | "lyon";
 type Position = { lat: number; lon: number };
 type Customer = { id: string; name: string; agency: Agency };
-type Part = { ref: string; name: string; probability: number; source: Source };
-type Technician = { id: string; name: string; score: number; reasons: string[] };
+export type Part = { ref: string; name: string; probability: number; source: Source };
+export type Technician = { id: string; name: string; score: number; reasons: string[] };
 type Appointment = { technicianId: string; technicianName: string; date: string; slot: string };
 export type Stock = { ref: string; name: string; quantity: number; kitTarget: number };
 export type Truck = {

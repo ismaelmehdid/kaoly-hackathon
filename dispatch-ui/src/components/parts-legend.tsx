@@ -1,7 +1,9 @@
+import { Wrench } from "lucide-react";
 import { useContext } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PartPicture, PartPictures } from "@/components/part-picture";
+import { Tip } from "@/components/tip";
 import type { Truck } from "@/api";
 
 const KINDS = ["REGUL", "ELECV", "COMP", "POMPE", "VEVAP", "JOINT", "CONTA", "SONDE", "VCOND", "FLUID"];
@@ -21,7 +23,7 @@ export function PartsLegend({ trucks }: { trucks: Truck[] }) {
   if (!kinds.length) return null;
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" className="dark:bg-background" />}>Parts</PopoverTrigger>
+      <Tip text="Parts"><PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Parts" />}><Wrench /></PopoverTrigger></Tip>
       <PopoverContent align="end" className="w-80 gap-2">
         {kinds.map((items) => (
           <div key={items[0].ref} className="flex items-center gap-3">

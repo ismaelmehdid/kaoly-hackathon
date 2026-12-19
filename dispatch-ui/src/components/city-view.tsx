@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { cn } from "cn";
 import type { Job, Truck } from "@/api";
 
 export type City = {
@@ -17,11 +16,11 @@ type Handlers = { onSelect(id: string): void; onHover(id: string | null): void }
 const MODULE = "/web/city.js"; // its own module, with three.js from the import map: not bundled
 
 type Props = Handlers & {
-  city: City | null; hidden: boolean; trucks: Truck[]; jobs: Job[]; thought: Thought | null; selected: string | null;
+  city: City | null; trucks: Truck[]; jobs: Job[]; thought: Thought | null; selected: string | null;
   onReady(city: City): void; onMissing(): void;
 };
 
-export function CityView({ city, hidden, trucks, jobs, thought, selected, ...handlers }: Props) {
+export function CityView({ city, trucks, jobs, thought, selected, ...handlers }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef(handlers);
   latest.current = handlers;
@@ -37,7 +36,7 @@ export function CityView({ city, hidden, trucks, jobs, thought, selected, ...han
         });
         latest.current.onReady(created!);
       })
-      .catch((e) => { // no module or no WebGL: the page stays on the map
+      .catch((e) => { // no module or no WebGL: the rest of the page still works
         console.warn("City view unavailable:", e);
         latest.current.onMissing();
       });
@@ -47,5 +46,5 @@ export function CityView({ city, hidden, trucks, jobs, thought, selected, ...han
   useEffect(() => { city?.think?.(thought); }, [city, thought]);
   useEffect(() => { city?.select(selected); }, [city, selected]);
 
-  return <div ref={box} className={cn("absolute inset-0 isolate", hidden && "invisible")} />;
+  return <div ref={box} className="absolute inset-0 isolate" />;
 }

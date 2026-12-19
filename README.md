@@ -16,7 +16,7 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 ## Test it in 60 seconds
 
 1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request**. A real breakdown from Brévane's 1–5 December schedule arrives. The job card shows the customer's words, the three predicted parts with where each comes from (van, warehouse or supplier order), the chosen technician with the reason for the score, and the appointment.
-2. Click the technician's truck on the map: the van's stock is listed, and the reserved part has gone down by one.
+2. Click the technician's van in the city: the van's stock is listed, and the reserved part has gone down by one.
 3. Press **Visit done**: the quote is drafted from the 2026 rate card and the machine's contract. **Approve quote**, then **Customer signs**. The loop is closed.
 4. From your own agent: open [https://andrsyv--brevane-dispatch-web.us-east.modal.run/install](https://andrsyv--brevane-dispatch-web.us-east.modal.run/install) and paste the text into Claude, or run `claude mcp add --transport http brevane-dispatch https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp`. Then say: *"The extraction hood at Grand Hôtel Lumière Gare 21 no longer heats. Send someone."* The job appears on the live page.
 5. From any system, as an HTTP event:

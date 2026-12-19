@@ -1,4 +1,4 @@
-import { ExternalLink, Plug } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -7,18 +7,25 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { CopyField, useCopy } from "@/components/copy-field";
 import { Tip } from "@/components/tip";
 import { message } from "@/api";
+import claudeLogo from "@/logos/claude.svg";
+import claudeCodeLogo from "@/logos/claude-code.svg";
+import openaiLogo from "@/logos/openai.svg";
 
 const NAME = "Brévane Dispatch";
 const url = new URL("/mcp", location.href).href;
 // opens Claude's own "Add custom connector" dialog, filled in
 const claude = `https://claude.ai/customize/connectors?${new URLSearchParams({ modal: "add-custom-connector", connectorName: NAME, connectorUrl: url })}`;
 
+const Logo = ({ src }: { src: string }) => <img src={src} alt="" className="size-5" />;
+
 function ChatGpt() {
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline" />}>ChatGPT</DialogTrigger>
+      <Tip text="Add to ChatGPT">
+        <DialogTrigger render={<Button variant="ghost" size="icon" aria-label="Add to ChatGPT" />}><Logo src={openaiLogo} /></DialogTrigger>
+      </Tip>
       <DialogContent>
-        <DialogHeader><DialogTitle>Add to ChatGPT</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><Logo src={openaiLogo} />Add to ChatGPT</DialogTitle></DialogHeader>
         <FieldGroup>
           <Field><FieldLabel htmlFor="gpt-name">Name</FieldLabel><CopyField id="gpt-name" label="Name" value={NAME} /></Field>
           <Field><FieldLabel htmlFor="gpt-url">Server URL</FieldLabel><CopyField id="gpt-url" label="Server URL" value={url} /></Field>
@@ -47,9 +54,11 @@ function ClaudeCode() {
   }, [open, setup]);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" />}>Claude Code</DialogTrigger>
+      <Tip text="Add to Claude Code">
+        <DialogTrigger render={<Button variant="ghost" size="icon" aria-label="Add to Claude Code" />}><Logo src={claudeCodeLogo} /></DialogTrigger>
+      </Tip>
       <DialogContent>
-        <DialogHeader><DialogTitle>Add to Claude Code</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><Logo src={claudeCodeLogo} />Add to Claude Code</DialogTitle></DialogHeader>
         <Field>
           <FieldLabel htmlFor="command">Command</FieldLabel>
           <CopyField wrap id="command" label="Command" value={`claude mcp add --transport http brevane-dispatch ${url}`} />
@@ -66,15 +75,15 @@ function ClaudeCode() {
 
 export function Connect() {
   return (
-    <div className="grid gap-2">
-      <div className="grid grid-cols-[1fr_auto_auto] gap-2">
-        <Button nativeButton={false} render={<a href={claude} target="_blank" rel="noopener" />}>
-          <Plug data-icon="inline-start" />Add to Claude
+    <div className="flex items-center gap-1 pl-2">
+      <span className="mr-auto text-sm font-medium">Connect</span>
+      <Tip text="Add to Claude">
+        <Button variant="ghost" size="icon" nativeButton={false} render={<a href={claude} target="_blank" rel="noopener" aria-label="Add to Claude" />}>
+          <Logo src={claudeLogo} />
         </Button>
-        <ChatGpt />
-        <ClaudeCode />
-      </div>
-      <CopyField label="MCP server URL" value={url} />
+      </Tip>
+      <ChatGpt />
+      <ClaudeCode />
     </div>
   );
 }
