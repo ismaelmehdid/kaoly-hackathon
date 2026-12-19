@@ -257,7 +257,6 @@ const random = () => { // mulberry32: the same town on every load
 const between = (a, b) => a + (b - a) * random();
 const pick = (list) => list[Math.floor(random() * list.length)];
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // Collects coloured pieces and merges them into one mesh: one draw call.
 function pile() {
@@ -634,35 +633,18 @@ const STYLE = `
 .city-tag.done { background: ${GREEN}; }
 .city-tag.van { background: ${ORANGE}; }
 .city-tag.other { background: #3f4552; }
-.city-card { position: absolute; width: min(290px, calc(100% - 16px)); max-height: min(320px, calc(100% - 16px)); display: flex; flex-direction: column; background: var(--background, #fff); border: 1px solid var(--border, #d9e0e6); border-radius: 8px; box-shadow: 0 6px 24px #0003; overflow: hidden; }
-.city-card[hidden] { display: none; }
-.city-card header { display: block; padding: 10px 12px 8px; border: 0; border-bottom: 1px solid var(--border, #d9e0e6); background: none; }
-.city-card b { font-size: 14px; }
-.city-card p { margin: 2px 0 0; color: var(--muted, #5d6b78); }
-.city-card p.on { color: var(--accent, ${RED}); font-weight: 600; }
-.city-card p.on.done { color: #2fb37d; }
-.city-card ul { list-style: none; margin: 0; padding: 4px 0; scrollbar-width: thin; overflow-y: auto; overscroll-behavior: contain; }
-.city-card li { display: flex; gap: 10px; align-items: center; padding: 3px 12px; }
-.city-card li i { flex: none; width: 34px; height: 34px; border-radius: 6px; background-size: cover; }
-.city-card li span { flex: 1; min-width: 0; }
-.city-card li.none { opacity: .4; }
-.city-card li small { display: block; font-size: 11px; color: var(--muted, #5d6b78); }
-.city-card li span:last-child { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 `;
 
-export function createCity(container, { onSelect } = {}) {
+export function createCity(container, { onSelect, onHover } = {}) {
   seed = 7;
   if (getComputedStyle(container).position === "static") container.style.position = "relative";
   const root = document.createElement("div");
   root.className = "city";
   const style = document.createElement("style");
-  style.textContent = STYLE + Object.keys(PART_MODELS).map((kind) => `.city-${kind} { background-image: url(${partImage(kind)}); }`).join("\n");
-  const card = document.createElement("div");
-  card.className = "city-card";
-  card.hidden = true;
+  style.textContent = STYLE;
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   const canvas = renderer.domElement;
-  root.append(style, canvas, card);
+  root.append(style, canvas);
   container.append(root);
 
   const scene = new THREE.Scene();
@@ -823,7 +805,6 @@ export function createCity(container, { onSelect } = {}) {
     controls.enabled = controls.zoomToCursor = controls.enablePan = false;
     controls.autoRotate = !calm;
     controls.autoRotateSpeed = 2.4; // one turn in 25 seconds
-    hide();
   }
   function unfollow() {
     if (!followed) return;
@@ -907,7 +888,7 @@ export function createCity(container, { onSelect } = {}) {
   // One van per technician at work that day, and per technician whose open job falls on another day.
   function syncVans() {
     const listed = new Set(fleetList.map((t) => t.technicianId));
-    for (const id of trucks.keys()) if (!listed.has(id)) { trucks.delete(id); traffic.remove(id); if (hovered === id) hide(); }
+    for (const id of trucks.keys()) if (!listed.has(id)) { trucks.delete(id); traffic.remove(id); if (hovered === id) hover(null); }
     for (const t of fleetList) {
       const here = traffic.vans.has(t.technicianId);
       if (!here && (trucks.size >= MAX_VANS || !(t.working || currentJob(jobs, t.technicianId)))) continue;
@@ -924,7 +905,6 @@ export function createCity(container, { onSelect } = {}) {
     syncVans();
     const agency = list[0]?.agency;
     for (const [name, mesh] of Object.entries(landmarks)) if (mesh.visible !== (name === agency)) { mesh.visible = name === agency; renderer.shadowMap.needsUpdate = true; }
-    drawCard();
   }
 
   function setJobs(list) {
@@ -957,7 +937,7 @@ export function createCity(container, { onSelect } = {}) {
         const tag = document.createElement("div");
         tag.className = "city-tag";
         tag.textContent = name;
-        root.insertBefore(tag, card);
+        root.append(tag);
         store = { group, board, marker, tag, top: front.h };
         stores.set(id, store);
       }
@@ -967,7 +947,6 @@ export function createCity(container, { onSelect } = {}) {
     }
     syncVans();
     settled = true;
-    drawCard();
   }
 
   // A request being decided: its part turns above the store, then every technician compared is linked to it.
@@ -982,7 +961,7 @@ export function createCity(container, { onSelect } = {}) {
     const tag = document.createElement("div");
     tag.className = `city-tag ${i ? "other" : "van"}`;
     tag.hidden = true;
-    root.insertBefore(tag, card);
+    root.append(tag);
     return tag;
   });
   function think(next) {
@@ -1034,36 +1013,12 @@ export function createCity(container, { onSelect } = {}) {
     beads.instanceMatrix.needsUpdate = true;
   }
 
-  // ---------- hover card ----------
-  let drawn = "", leaving = 0;
-  function drawCard() {
-    const t = trucks.get(hovered), v = traffic.vans.get(hovered);
-    if (!t || !v) return;
-    const job = v.job, customer = job && esc(job.plan.customer.name);
-    const html = `<header><b>${esc(t.name)}</b><p>${esc(t.level)} · ${esc(t.jobsThatDay)} ${t.jobsThatDay === 1 ? "job" : "jobs"} that day</p>
-      ${job ? `<p class="on${job.status === "scheduled" ? "" : " done"}">${v.parked ? "At" : "Driving to"} ${customer} (${esc(job.id)})</p>` : ""}</header>
-      <ul>${t.stock.map((s) => `<li class="${s.quantity ? "" : "none"}"><i class="${partKind(s.ref) ? `city-${partKind(s.ref)}` : ""}"></i><span>${esc(s.name)}<small>${esc(s.ref)}</small></span><span>${esc(s.quantity)} / ${esc(s.kitTarget)}</span></li>`).join("")}</ul>`;
-    if (html === drawn) return;
-    drawn = html;
-    const scroll = card.querySelector("ul")?.scrollTop || 0;
-    card.innerHTML = html;
-    card.querySelector("ul").scrollTop = scroll;
-  }
-  function show(id, x, y) {
-    clearTimeout(leaving); leaving = 0;
+  // ---------- pointer ----------
+  // The page draws the card: it gets the van's technician and where the pointer met the van, in the container's pixels.
+  function hover(id, x, y) {
     if (hovered === id) return;
     hovered = id;
-    card.hidden = false;
-    drawCard();
-    card.querySelector("ul").scrollTop = 0;
-    const w = card.offsetWidth, h = card.offsetHeight;
-    card.style.left = `${clamp(x + 14 + w > width ? x - 14 - w : x + 14, 8, Math.max(8, width - w - 8))}px`;
-    card.style.top = `${clamp(y - h / 3, 8, Math.max(8, height - h - 8))}px`;
-  }
-  function hide() {
-    clearTimeout(leaving); leaving = 0;
-    hovered = null;
-    card.hidden = true;
+    if (id) onHover?.(id, { x, y }); else onHover?.(null);
   }
   const point = new THREE.Vector3();
   const toScreen = (x, y, z) => {
@@ -1087,17 +1042,14 @@ export function createCity(container, { onSelect } = {}) {
     if (e.pointerType === "touch" || e.buttons) return;
     const [x, y] = local(e), id = vanAt(x, y, 5);
     canvas.style.cursor = id ? "pointer" : "grab";
-    if (id && id !== followed) show(id, x, y);
-    else if (hovered && !leaving) leaving = setTimeout(hide, 350); // time to reach the card and scroll it
+    hover(id, x, y);
   });
-  canvas.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch" && hovered && !leaving) leaving = setTimeout(hide, 350); });
-  card.addEventListener("pointerenter", () => { clearTimeout(leaving); leaving = 0; });
-  card.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") leaving = setTimeout(hide, 350); });
+  canvas.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") hover(null); });
   canvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener("pointerup", (e) => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
     const touch = e.pointerType === "touch", [x, y] = local(e), id = vanAt(x, y, touch ? 16 : 5);
-    if (touch) hide();
+    if (touch) hover(id, x, y);
     if (!id) return unfollow();
     onSelect?.(id);
     if (id !== followed) follow(id);
@@ -1108,7 +1060,7 @@ export function createCity(container, { onSelect } = {}) {
   const selectTag = document.createElement("div");
   selectTag.className = "city-tag van";
   selectTag.hidden = true;
-  root.insertBefore(selectTag, card);
+  root.append(selectTag);
   const moveTag = (tag, x, y, z) => {
     const p = toScreen(x, y, z);
     tag.style.visibility = p.seen ? "visible" : "hidden";
@@ -1117,7 +1069,7 @@ export function createCity(container, { onSelect } = {}) {
 
   // ---------- loop ----------
   const o = new THREE.Object3D(), axle = new THREE.Object3D(), placed = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
-  let frame = 0, last = performance.now(), time = 0, wasParked = "";
+  let frame = 0, last = performance.now(), time = 0;
   function drawVans() {
     let i = 0;
     for (const v of traffic.vans.values()) {
@@ -1171,8 +1123,6 @@ export function createCity(container, { onSelect } = {}) {
       store.marker.rotation.y = time * 2;
       moveTag(store.tag, store.group.position.x, store.top + 5.4, store.group.position.z);
     }
-    const parked = hovered && traffic.vans.get(hovered)?.parked;
-    if (hovered && `${hovered}${parked}` !== wasParked) { wasParked = `${hovered}${parked}`; drawCard(); } // "Driving to" becomes "At"
     drawBubbles();
     drawThought();
     renderer.autoClear = true;
@@ -1193,7 +1143,6 @@ export function createCity(container, { onSelect } = {}) {
     },
     dispose() {
       cancelAnimationFrame(frame);
-      hide();
       watcher.disconnect();
       removeEventListener("keydown", onKey);
       controls.dispose();

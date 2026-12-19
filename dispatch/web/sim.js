@@ -134,7 +134,7 @@ for (const v of ["city", "map"]) $(`v-${v}`).onclick = () => showView(v);
   $("city").hidden = false; // the city measures its container when it is created
   try {
     const { createCity } = await import("./city.js");
-    city = createCity($("city"), { onSelect: openTruck });
+    city = createCity($("city"), { onSelect: openTruck, onHover: (id) => { hoverTruck = id; if (state) drawTruck(); } });
     $("views").hidden = false;
     showView("city");
     if (state) render();
@@ -194,9 +194,12 @@ addEventListener("click", (e) => {
   if (!dragged && performance.now() - openedAt > 300 && !e.target.closest("#truck")) closeTruck();
 });
 
+let hoverTruck = null; // van under the pointer in the city
 function drawTruck() {
-  const t = truckOpen && state.trucks.find((x) => x.technicianId === selTruck);
+  const shown = truckOpen ? selTruck : hoverTruck;
+  const t = state.trucks.find((x) => x.technicianId === shown);
   $("truck").hidden = !t;
+  $("truck").style.pointerEvents = truckOpen ? "" : "none"; // a card under the pointer would end the hover that opened it
   if (!t) return;
   const scroll = $("truck").querySelector("ul")?.scrollTop || 0;
   $("truck").innerHTML = `<div><h2>${esc(t.name)}</h2>
