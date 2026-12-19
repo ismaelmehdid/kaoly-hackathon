@@ -73,7 +73,7 @@ The same functions are exposed three ways: the web app, an HTTP API (`/api/custo
 
 Limits: there is no database, so saved jobs stay in the browser. Part suggestions were measured on Paris jobs only (right part in the top three for 64% of unseen missing-part jobs). Lyon history has no machine id, so Lyon experience counts all breakdown visits. Our best-ranked technician matches Brévane's own choice on 3 of the 34 open requests: the tool applies a written rule, it does not reproduce the dispatcher.
 
-After the visit, the [Telegram bot](https://kaoly-hackathon-ruddy.vercel.app/bot/) ([@kaoly_hack_bot](https://t.me/kaoly_hack_bot)) asks the Lyon technician which part was fitted and prepares the invoice line.
+The Telegram bot ([@kaoly_hack_bot](https://t.me/kaoly_hack_bot)) first ran from this web app. It now runs from the dispatch server above: there it asks the technician which part was fitted and sends the quote back as a PDF.
 
 ### Evidence pages from the first half of the day
 
