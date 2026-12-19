@@ -6,7 +6,7 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 |---|---|
 | **Builders (2)** | Andrii Syvash · Ismael Mehdid |
 | **Live app** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** (no login): the live simulation, trucks, van stock and jobs |
-| **Demo link** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** — press **Next request from the feed** |
+| **Demo link** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** — press **Next request** |
 | **MCP server** | `https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp` (streamable HTTP, no auth, 13 tools) |
 | **Connect your agent** | https://andrsyv--brevane-dispatch-web.us-east.modal.run/install — one text to paste into Claude: it adds the MCP server, a skill and a scheduled poll |
 | **Earlier web app** | https://kaoly-hackathon-ruddy.vercel.app (dispatcher screen and the morning's evidence pages, still live) |
@@ -15,7 +15,7 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 
 ## Test it in 60 seconds
 
-1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request from the feed**. A real breakdown from Brévane's 1–5 December schedule arrives. The job card shows the customer's words, the three predicted parts with where each comes from (van, warehouse or supplier order), the chosen technician with the reason for the score, and the appointment.
+1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request**. A real breakdown from Brévane's 1–5 December schedule arrives. The job card shows the customer's words, the three predicted parts with where each comes from (van, warehouse or supplier order), the chosen technician with the reason for the score, and the appointment.
 2. Click the technician's truck on the map: the van's stock is listed, and the reserved part has gone down by one.
 3. Press **Visit done**: the quote is drafted from the 2026 rate card and the machine's contract. **Approve quote**, then **Customer signs**. The loop is closed.
 4. From your own agent: open [https://andrsyv--brevane-dispatch-web.us-east.modal.run/install](https://andrsyv--brevane-dispatch-web.us-east.modal.run/install) and paste the text into Claude, or run `claude mcp add --transport http brevane-dispatch https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp`. Then say: *"The extraction hood at Grand Hôtel Lumière Gare 21 no longer heats. Send someone."* The job appears on the live page.
@@ -47,8 +47,8 @@ One Python container on Modal serves the MCP endpoint, the HTTP API and the simu
 What is real and what is not:
 - Customers, machines, contracts, technicians, roster, van and warehouse stock, catalogue prices and the rate card are Brévane's data.
 - The supplier order is simulated: there is no supplier system in the dataset. It is labelled "simulated" wherever it shows, with an assumed delivery two days later.
-- Jobs, reservations and appointments live in the memory of one container. A restart resets them; the page says so.
-- Part prediction: `intfloat/multilingual-e5-small`, an open-source model, fine-tuned with a LoRA adapter on Brévane's job history; it runs on CPU in the same container. Measured on 2,119 Paris jobs it never saw: the exact catalogue reference is in the top three for 75.8% (naive Bayes: 70.0%), first for 44.5% (41.8%), in the top five for 83.5%, in the top fifteen for 95.3%; the right kind of part is among the three shown for 94.3%. What it misses is the size of the part: no table in the data room fixes it before the visit, and the same machine's earlier parts match no better than chance. If the model cannot load, the naive Bayes answers; the page header names the model in use.
+- Jobs, reservations and appointments live in the memory of one container. A restart resets them.
+- Part prediction: `intfloat/multilingual-e5-small`, an open-source model, fine-tuned with a LoRA adapter on Brévane's job history; it runs on CPU in the same container. Measured on 2,119 Paris jobs it never saw: the exact catalogue reference is in the top three for 75.8% (naive Bayes: 70.0%), first for 44.5% (41.8%), in the top five for 83.5%, in the top fifteen for 95.3%; the right kind of part is among the three shown for 94.3%. What it misses is the size of the part: no table in the data room fixes it before the visit, and the same machine's earlier parts match no better than chance. If the model cannot load, the naive Bayes answers; `GET /api/state` names the model in use and its measured figures.
 
 ## Earlier today: the dispatcher web app
 
