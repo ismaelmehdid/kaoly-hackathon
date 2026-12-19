@@ -38,6 +38,7 @@ _catalogue = _load("catalogue")  # ref: [name, price, idf stock, lyon stock, reo
 _facts = _load("facts")
 _requests = _load("requests")
 _kit = _load("kit")
+_machine_words = _load("machine_words")  # term: machine types it names, see data/build_machine_words.py
 _technicians = {t["id"]: t for t in _load("technicians")}
 _customers = {
     r[0]: {"id": r[0], "name": r[1], "city": r[2], "postcode": r[3], "agency": r[4]} for r in _table(_load("customers")["rows"])
@@ -162,39 +163,37 @@ def list_open_requests() -> list[dict]:
     return [dict(r) for r in _requests]
 
 
-# How customers name each machine type, read in the recorded symptoms of fleet.json. First match wins.
-_SAID = [(re.compile(pattern), kind) for pattern, kind in (
-    (r"cf neg|chambre (froide )?neg|chambre froide -|congelateur", "Chambre froide négative"),
-    (r"cf pos|chambre (froide )?pos|chambre froide", "Chambre froide positive"),
-    (r"cellule", "Cellule de refroidissement"),
-    (r"tour refri|table (froide|refri)|saladette", "Saladette / table réfrigérée"),
-    (r"armoire|frigo", "Armoire réfrigérée"),
-    (r"plonge|lave.?vaisselle", "Lave-vaisselle à capot"),
-    (r"piano|\bfeux\b|fourneau|plaque", "Fourneau / plaque"),
-    (r"vitrine", "Vitrine réfrigérée"),
-    (r"glacons?\b", "Machine à glaçons"),
-    (r"hotte|extraction", "Hotte d'extraction"),
-    (r"groupe", "Groupe de condensation"),
-    (r"\bfour\b", "Four mixte"),
-)]
+def terms(text: str) -> set[str]:
+    """Single words and pairs. A lone + or - counts as a word: customers write "chambre froide +" for a positive cold room."""
+    said = [w for w in re.findall(r"[a-z0-9]+|(?<=\s)[+-](?=\s|$)", nb.unaccent(text)) if w not in nb.STOP]
+    return {" ".join(said[i:i + n]) for n in (1, 2) for i in range(len(said) - n + 1)}
 
 
 def match_machine(customer_id: str, text: str) -> str:
-    """The customer's machine their words point to: the type they name, then shared words with type, brand, model and location; ties go to the first."""
+    """The customer's machine their words point to. Raises a question naming the choices when the words do not settle the type,
+    or name a type this customer has no machine of."""
     customer = _lookup(_customers, customer_id, "customer")
     machines = _machines_of.get(customer["id"])
     if not machines:
         raise ValueError(f"Customer {customer_id} has no machine on record, send another customer")
 
-    said = set(nb.words(text))
-    named = next((kind for pattern, kind in _SAID if pattern.search(nb.unaccent(text))), None)
+    said = terms(text)
+    named = Counter(kind for term in said for kind in _machine_words.get(term, ()))
+    top = max(named.values(), default=0)
+    matches = [m for m in machines if named[m["type"]] == top]
 
-    def shared(value: str) -> int:
-        return len(said & set(nb.words(value)))
+    def details(m: dict) -> int:
+        # Only the numbered part of a model: the prefix of "THE-FM504" is also an English word.
+        model = [w for w in nb.words(m["model"]) if any(c.isdigit() for c in w)]
+        return len(said & {*nb.words(f"{m['brand']} {m['location']}"), *model})
 
-    return max(machines, key=lambda m: (
-        m["type"] == named, shared(m["type"]), shared(f"{m['brand']} {m['model']} {m['location']}"),
-    ))["id"]
+    if matches:
+        best = max(map(details, matches))
+        matches = [m for m in matches if details(m) == best]
+        if len({m["type"] for m in matches}) == 1:
+            return matches[0]["id"]
+    choices = ", ".join(f"{m['type']} {m['brand']} ({m['id']})" for m in matches or machines)
+    raise ValueError(f"Which machine? {customer['name']} has: {choices}")
 
 
 def list_fleet(date: str, agency: str | None = None) -> list[dict]:

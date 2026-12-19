@@ -1,0 +1,107 @@
+{
+"+": [
+"Chambre froide positive"
+],
+"armiore": [
+"Armoire réfrigérée"
+],
+"armoire": [
+"Armoire réfrigérée"
+],
+"capot": [
+"Lave-vaisselle à capot"
+],
+"cellule": [
+"Cellule de refroidissement"
+],
+"cf positive": [
+"Chambre froide positive"
+],
+"chambre": [
+"Chambre froide positive",
+"Chambre froide négative"
+],
+"condensation": [
+"Groupe de condensation"
+],
+"congelateur": [
+"Chambre froide négative"
+],
+"extraction": [
+"Hotte d'extraction"
+],
+"feux": [
+"Fourneau / plaque"
+],
+"four": [
+"Four mixte"
+],
+"fourneau": [
+"Fourneau / plaque"
+],
+"frigo": [
+"Armoire réfrigérée"
+],
+"glacon": [
+"Machine à glaçons"
+],
+"glacons": [
+"Machine à glaçons"
+],
+"groupe": [
+"Groupe de condensation"
+],
+"hotte": [
+"Hotte d'extraction"
+],
+"lave": [
+"Lave-vaisselle à capot",
+"Four mixte"
+],
+"machine glace": [
+"Machine à glaçons"
+],
+"mixte": [
+"Four mixte"
+],
+"neg": [
+"Chambre froide négative"
+],
+"negative": [
+"Chambre froide négative"
+],
+"piano": [
+"Fourneau / plaque"
+],
+"plaque": [
+"Fourneau / plaque"
+],
+"plonge": [
+"Lave-vaisselle à capot"
+],
+"positive": [
+"Armoire réfrigérée",
+"Chambre froide positive"
+],
+"produit": [
+"Machine à glaçons"
+],
+"refrigeree": [
+"Vitrine réfrigérée"
+],
+"saladette": [
+"Saladette / table réfrigérée"
+],
+"table": [
+"Saladette / table réfrigérée"
+],
+"tour": [
+"Saladette / table réfrigérée"
+],
+"vaisselle": [
+"Lave-vaisselle à capot"
+],
+"vitrine": [
+"Vitrine réfrigérée"
+]
+}

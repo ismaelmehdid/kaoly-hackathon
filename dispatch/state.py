@@ -57,18 +57,21 @@ def _order(job: dict, ref: str) -> dict:
     return order
 
 
-def _free_slot(technician_id: str, day: str) -> str | None:
+def _free_slot(technician_id: str, day: str, wanted: str | None = None) -> str | None:
     busy = [j[1].split("-") for j in core.jobs_on(technician_id, day)]
-    for slot in SLOTS:
+    for slot in (wanted, *SLOTS) if wanted else SLOTS:
         start, end = slot.split("-")
         if all(end <= b_start or b_end <= start for b_start, b_end in busy):
             return slot
     return None
 
 
+def _is_saturday(day: str) -> bool:
+    return Date.fromisoformat(day).weekday() == 5
+
+
 def _schedule(job: dict) -> None:
-    """Give the job its appointment, or move it when an order was added."""
-    core.booked[:] = [b for b in core.booked if b["jobId"] != job["id"]]
+    """Give the job its appointment. Its orders at this point are the kept parts, so the visit waits for them."""
     plan = job["plan"]
     technician_id = plan["technicianId"]
     name = next(t["name"] for t in plan["technicians"] if t["id"] == technician_id)
@@ -78,8 +81,12 @@ def _schedule(job: dict) -> None:
     booking = {"jobId": job["id"], "technicianId": None, "date": "", "slot": "", "postcode": plan["customer"]["postcode"],
                "machineId": plan["machine"]["id"], "requestDate": job["request"]["date"]}
     core.booked.append(booking)
+    asked = job["request"]["date"]
+    wanted = {r["date"]: r["slot"] for r in core.list_open_requests() if r["machineId"] == booking["machineId"] and r["date"] == asked}
     days = core.working_days(technician_id)
-    day, slot = next(((d, s) for d in days if d >= earliest and (s := _free_slot(technician_id, d))), (None, None))
+    # A visit that has to move goes to a weekday first: Saturday labour costs 50% more.
+    possible = sorted((d for d in days if d >= earliest), key=lambda d: (d != asked and _is_saturday(d), d))
+    day, slot = next(((d, s) for d in possible if (s := _free_slot(technician_id, d, wanted.get(d)))), (None, None))
     note = ", after the simulated delivery" if waits else ""
     if not day:
         day = days[-1]
@@ -88,6 +95,8 @@ def _schedule(job: dict) -> None:
         if not slot:
             slot = SLOTS[-1]
             note += ". This day is already full"
+    if _is_saturday(day) and day != asked and not plan["quote"]["lines"][1]["included"]:
+        note += ". Saturday: labour +50%"
     booking.update(technicianId=technician_id, date=day, slot=slot)
     minutes = plan["quote"]["estimatedMinutes"]
     job["appointment"] = {
@@ -162,18 +171,14 @@ def list_jobs() -> list[dict]:
 
 
 def order_parts(job_id: str, refs: list[str]) -> list[dict]:
-    """Simulated supplier order. A part already on order for this job is not ordered twice."""
+    """Simulated supplier order for extra parts: the appointment stays where it is. A part already on order for this job is not ordered twice."""
     with _lock:
         job = _in_status(job_id, "scheduled", "order parts for")
         if not refs:
             raise ValueError("No part to order, send at least one part reference")
         for ref in refs:
             core.part_name(ref)  # raises on an unknown ref before anything is ordered
-        before = len(job["orders"])
-        orders = [_order(job, ref) for ref in dict.fromkeys(refs)]
-        if len(job["orders"]) > before:
-            _schedule(job)
-        return deepcopy(orders)
+        return deepcopy([_order(job, ref) for ref in dict.fromkeys(refs)])
 
 
 def complete_visit(job_id: str, used_part_refs: list[str] | None = None) -> dict:

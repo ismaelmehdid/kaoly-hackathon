@@ -1,6 +1,7 @@
 """Run from the repository root: python3 -m unittest dispatch.test_core. Cases mirror lib/core/core.test.ts."""
 import json
 import unittest
+from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import patch
 
@@ -119,20 +120,36 @@ class Core(Base):
                 call()
 
     def test_match_machine(self):
-        # CLI-10000 has a positive and a negative cold room
-        kinds = {m["id"]: m["type"] for m in core.get_customer("CLI-10000")["machines"]}
-        self.assertEqual(kinds[core.match_machine("CLI-10000", "la chambre froide négative givre")], "Chambre froide négative")
-        self.assertEqual(kinds[core.match_machine("CLI-10000", "la chambre froide - givre")], "Chambre froide négative")
-        self.assertEqual(core.match_machine("CLI-10000", "bonjour"), next(iter(kinds)))
+        # CLI-11915 has a saladette, a positive cold room and two ovens
+        kinds = {m["id"]: m["type"] for m in core.get_customer("CLI-11915")["machines"]}
+        self.assertEqual(kinds[core.match_machine("CLI-11915", "Le FOUR à pizza ne chauffe plus")], "Four mixte")
+        self.assertEqual(core.match_machine("CLI-11915", "le four Vulcane ne chauffe plus"), "EQ-127142")
+        for text in ("bonjour, ça ne marche plus", "the pizza oven does not heat", "la hotte ne démarre plus"):
+            with self.assertRaisesRegex(ValueError, r"^Which machine\? Pizza Nino Nord 97 has: .*Four mixte Vulcane \(EQ-127142\)$"):
+                core.match_machine("CLI-11915", text)
+
+    def test_pizza_oven_is_never_a_dishwasher(self):
+        # the only machine on record of this Lyon customer is a dishwasher
+        self.assertEqual(core.match_machine("411LY2058", "ça ne démarre plus"), "EQ-278764")
+        with self.assertRaisesRegex(ValueError, "Which machine"):
+            core.match_machine("411LY2058", "le four à pizza ne chauffe plus")
 
     def test_match_machine_on_recorded_symptoms(self):
-        hits = [
-            core._machines[core.match_machine(customer, m["lastSymptom"])]["type"] == m["type"]
-            for customer, machines in core._machines_of.items() if len({m["type"] for m in machines}) > 1
-            for m in machines if m["lastSymptom"]
-        ]
-        self.assertGreater(len(hits), 10_000)
-        self.assertGreater(sum(hits) / len(hits), 0.95)
+        right = wrong = asked = 0
+        for customer, machines in core._machines_of.items():
+            if len({m["type"] for m in machines}) < 2:
+                continue
+            for m in machines:
+                if m["lastSymptom"]:
+                    try:
+                        same = core._machines[core.match_machine(customer, m["lastSymptom"])]["type"] == m["type"]
+                        right, wrong = right + same, wrong + (not same)
+                    except ValueError:
+                        asked += 1
+        total = right + wrong + asked
+        self.assertGreater(total, 10_000)
+        self.assertGreater(right / total, 0.95)
+        self.assertLess(wrong / total, 0.002)
 
     def test_fleet(self):
         fleet = core.list_fleet(DATE)
@@ -190,12 +207,46 @@ class State(Base):
         self.assertEqual(state.order_parts(job["id"], [order["ref"]]), [order])  # not ordered twice
         self.assertEqual(len(state.get_state()["orders"]), 1)
 
-    def test_order_after_the_last_roster_day_says_so(self):
-        job = state.create_job(self.event(date="2026-12-04"))
-        state.order_parts(job["id"], [PART])
-        job = state.get_job(job["id"])
+    def out_of_stock_job(self, working_days: list[str] | None = None, **extra) -> dict:
+        with patch.object(core, "van_quantity", return_value=0), patch.object(core, "warehouse_quantity", return_value=0):
+            with patch.object(core, "working_days", return_value=working_days) if working_days else nullcontext():
+                return state.create_job(self.event(**extra))
+
+    def test_delivery_after_the_last_roster_day_says_so(self):
+        job = self.out_of_stock_job(date="2026-12-04")
         self.assertEqual(job["appointment"]["date"], core.working_days(job["appointment"]["technicianId"])[-1])
         self.assertIn("No free day", job["timeline"][-1]["detail"])
+
+    def test_extra_order_leaves_the_appointment_and_the_quote(self):
+        job = state.create_job(self.event())
+        orders = state.order_parts(job["id"], ["JOINT-UNI-142"])
+        after = state.get_job(job["id"])
+        self.assertEqual(after["appointment"], job["appointment"])
+        self.assertFalse(after["appointment"]["waitsForOrder"])
+        self.assertEqual((after["orders"], after["timeline"][-1]["step"]), (orders, "order"))
+        self.assertEqual(state.complete_visit(job["id"])["quote"]["totalInclVat"], job["plan"]["quote"]["totalInclVat"])
+
+    def test_waiting_visit_takes_a_weekday_before_a_saturday(self):
+        friday, saturday = "2026-12-04", SATURDAY
+        job = self.out_of_stock_job([saturday, friday], date="2026-12-02")
+        self.assertEqual(job["appointment"]["date"], friday)
+        self.assertNotIn("Saturday", job["timeline"][-1]["detail"])
+        state.reset()
+        job = self.out_of_stock_job([saturday], date="2026-12-02")
+        self.assertEqual((job["appointment"]["date"], job["appointment"]["waitsForOrder"]), (saturday, True))
+        self.assertEqual("Saturday: labour +50%" in job["timeline"][-1]["detail"], not job["plan"]["quote"]["lines"][1]["included"])
+        self.assertFalse(job["plan"]["quote"]["lines"][1]["included"])
+
+    def test_feed_job_keeps_the_slot_of_its_request(self):
+        kept = 0
+        for (request, _), job in zip(state._feed, state.poll_feed(100)):
+            got = job["appointment"]
+            others = [j for j in core.jobs_on(got["technicianId"], request["date"]) if j[3] != request["machineId"]]
+            start, end = request["slot"].split("-")
+            if not job["orders"] and all(end <= j[1][:5] or j[1][6:] <= start for j in others):
+                self.assertEqual((got["date"], got["slot"]), (request["date"], request["slot"]))
+                kept += 1
+        self.assertGreater(kept, 0)
 
     def test_warehouse_part(self):
         vans = {ref for t in core._technicians.values() for ref in t["van"]}
