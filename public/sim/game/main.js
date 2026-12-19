@@ -28,13 +28,13 @@ const STATS = [
   { label: "In summer peak", show: (c) => c.key === "winter", value: (s) => minutes(s.peak) },
 ];
 
-function caption(state) {
+function caption(state, waiting) {
   const { step, p } = state;
   switch (step.do) {
     case "load": return `Loading ${step.ref}`;
     case "drive": return step.to === "depot" ? "Back to the depot" : step.min == null ? "Driving (time not recorded)" : `Driving ${whole.format(step.min * p)} of ${step.min} min`;
     case "work": return `${step.text}: ${whole.format(step.min * p)} of ${step.min} min`;
-    case "wait": return step.days === 1 ? "The customer waits 1 day" : `The customer waits ${step.days} days`;
+    case "wait": { const days = `${step.days} day${step.days === 1 ? "" : "s"}`; return waiting ? `The customer waits ${days}` : `${days} later`; }
     case "invoice": return "Invoice";
     default: return step.text;
   }
@@ -172,8 +172,9 @@ async function main() {
     put(half.clock, state.clock);
     half.cells.forEach(({ value }, k) => put(value, STATS[k].value(state)));
     const { bubble } = half, { step } = state;
-    put(half.text, caption(state));
-    const tone = step.tone ?? (step.do === "wait" ? "bad" : "info");
+    const waiting = job.key === "parts"; // only here is the machine still broken between the visits
+    put(half.text, caption(state, waiting));
+    const tone = step.tone ?? (step.do === "wait" && waiting ? "bad" : "info");
     if (half.shown !== step) {
       half.shown = step;
       bubble.dataset.tone = tone;
