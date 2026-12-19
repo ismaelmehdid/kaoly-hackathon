@@ -22,7 +22,9 @@ A simulation page shows it live: trucks on a map, each van's inventory, requests
 
 ## Stack (decided)
 
-- One Python 3.12 ASGI app in `dispatch/` (FastAPI). It serves the MCP endpoint, the HTTP API and the static simulation page. Deployed on Modal by `modal_app.py`. It must also run with plain `uvicorn dispatch.app:app` (no Modal import inside `dispatch/`), so it can be hosted elsewhere if Modal is not ready.
+- One Python 3.12 ASGI app in `dispatch/` (FastAPI). It serves the MCP endpoint, the HTTP API and the static simulation page.
+- The page is React + shadcn/ui, source in `dispatch-ui/` (since 16:00). After a change: `cd dispatch-ui && npm install && npm run build`, then commit `dispatch/web/index.html` and `dispatch/web/assets/`. Never edit the built files by hand. The container has no Node; it serves the committed build.
+- By the user's choice the page shows no model line, no MCP call log and no caption under the city. Do not add them back. Deployed on Modal by `modal_app.py`. It must also run with plain `uvicorn dispatch.app:app` (no Modal import inside `dispatch/`), so it can be hosted elsewhere if Modal is not ready.
 - Data: the bundle already built in `lib/core/data/*.json` by `pipeline/core.py`. Real Brévane data. Do not invent rows.
 - State (jobs, orders, appointments, van stock after reservations) lives in memory in one container. A restart resets it. Say so where it shows.
 - Prediction: an open-source model fine-tuned on the Paris history, served on CPU in the same container, with the existing naive Bayes as fallback.
@@ -35,7 +37,7 @@ A simulation page shows it live: trucks on a map, each van's inventory, requests
 |---|---|
 | `core` | `dispatch/core.py`, `dispatch/nb.py`, `dispatch/state.py`, `dispatch/data/**`, `dispatch/test_core.py` |
 | `api` | `dispatch/app.py`, `dispatch/mcp.py`, `dispatch/onboarding.py`, `dispatch/requirements.txt`, `modal_app.py`, `scripts/dispatch_check.py` |
-| `design` (took over the page from `ui` at 15:27) | `dispatch/web/index.html`, `dispatch/web/sim.js`, `dispatch/web/sim.css` |
+| `design` | `dispatch-ui/**` (React + shadcn/ui source of the page) and its build output `dispatch/web/index.html`, `dispatch/web/assets/**` |
 | `city` | `dispatch/web/city.js`, `dispatch/web/vendor/**` |
 | `model` | `dispatch/predictor/**`, `dispatch/requirements-model.txt`, `pipeline/train_predictor.py` |
 | boss | `CONTEXT.md`, `README.md`, `dispatch/__init__.py` (empty), deployment |
