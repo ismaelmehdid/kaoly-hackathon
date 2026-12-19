@@ -124,15 +124,32 @@ class Core(Base):
         kinds = {m["id"]: m["type"] for m in core.get_customer("CLI-11915")["machines"]}
         self.assertEqual(kinds[core.match_machine("CLI-11915", "Le FOUR à pizza ne chauffe plus")], "Four mixte")
         self.assertEqual(core.match_machine("CLI-11915", "le four Vulcane ne chauffe plus"), "EQ-127142")
-        for text in ("bonjour, ça ne marche plus", "the pizza oven does not heat", "la hotte ne démarre plus"):
+        for text in ("bonjour, ça ne marche plus", "it broke four days ago", "la hotte ne démarre plus"):
             with self.assertRaisesRegex(ValueError, r"^Which machine\? Pizza Nino Nord 97 has: .*Four mixte Vulcane \(EQ-127142\)$"):
                 core.match_machine("CLI-11915", text)
 
     def test_pizza_oven_is_never_a_dishwasher(self):
         # the only machine on record of this Lyon customer is a dishwasher
         self.assertEqual(core.match_machine("411LY2058", "ça ne démarre plus"), "EQ-278764")
-        with self.assertRaisesRegex(ValueError, "Which machine"):
-            core.match_machine("411LY2058", "le four à pizza ne chauffe plus")
+        self.assertEqual(core.match_machine("411LY2058", "it does not start"), "EQ-278764")
+        self.assertEqual(core.match_machine("411LY2058", "The dishwasher is leaking"), "EQ-278764")
+        for text in ("le four à pizza ne chauffe plus", "The pizza oven does not heat"):
+            with self.assertRaisesRegex(ValueError, r"^Which machine\? PIZZA NINO NORD 19 has: Lave-vaisselle à capot Inoxa \(EQ-278764\)$"):
+                core.match_machine("411LY2058", text)
+
+    def test_english_machine_words(self):
+        machines = [{"id": kind, "type": kind, "brand": "", "model": "", "location": ""} for kind in core._load("machine_words_en")]
+        self.assertEqual({m["type"] for m in machines}, {m["type"] for m in core._machines.values()})
+        with patch.dict(core._machines_of, {"CLI-11915": machines}):
+            for text, kind in (
+                ("Our pizza ovens do not heat", "Four mixte"), ("the fridge stopped four hours ago", "Armoire réfrigérée"),
+                ("the display fridge is warm", "Vitrine réfrigérée"), ("walk-in freezer alarm", "Chambre froide négative"),
+                ("the negative cold room is icing up", "Chambre froide négative"), ("ice machine makes no ice", "Machine à glaçons"),
+                ("blast chiller too slow", "Cellule de refroidissement"), ("cooker hood is noisy", "Hotte d'extraction"),
+            ):
+                self.assertEqual(core.match_machine("CLI-11915", text), kind)
+            with self.assertRaisesRegex(ValueError, "Which machine"):
+                core.match_machine("CLI-11915", "the cold room is warm")  # positive or negative
 
     def test_match_machine_on_recorded_symptoms(self):
         right = wrong = asked = 0

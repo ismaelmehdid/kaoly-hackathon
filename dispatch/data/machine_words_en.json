@@ -1,0 +1,14 @@
+{
+"Armoire réfrigérée": ["fridge", "refrigerator", "upright fridge", "refrigerated cabinet"],
+"Cellule de refroidissement": ["blast chiller", "blast freezer", "shock freezer", "chilling cell"],
+"Chambre froide négative": ["freezer", "negative cold", "freezer room", "cold room", "coldroom", "walk in"],
+"Chambre froide positive": ["positive cold", "cold room", "coldroom", "walk in"],
+"Four mixte": ["oven"],
+"Fourneau / plaque": ["stove", "hob", "cooker", "cooktop"],
+"Groupe de condensation": ["condensing unit", "condenser unit", "condensation unit", "refrigeration unit", "rooftop unit"],
+"Hotte d'extraction": ["hood", "cooker hood", "extractor", "extractor fan"],
+"Lave-vaisselle à capot": ["dishwasher", "dish washer", "glasswasher", "glass washer"],
+"Machine à glaçons": ["ice machine", "ice maker", "icemaker"],
+"Saladette / table réfrigérée": ["prep table", "prep counter", "salad counter", "refrigerated table", "refrigerated counter", "fridge counter", "counter fridge"],
+"Vitrine réfrigérée": ["display case", "display cabinet", "display fridge", "display counter", "showcase", "refrigerated display"]
+}

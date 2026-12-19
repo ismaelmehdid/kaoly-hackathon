@@ -39,6 +39,11 @@ _facts = _load("facts")
 _requests = _load("requests")
 _kit = _load("kit")
 _machine_words = _load("machine_words")  # term: machine types it names, see data/build_machine_words.py
+_machine_words_en = defaultdict(list)  # the same in English, a translation written by hand
+for _kind, _names in _load("machine_words_en").items():
+    for _name in _names:
+        _machine_words_en[_name].append(_kind)
+        _machine_words_en[f"{_name}s"].append(_kind)
 _technicians = {t["id"]: t for t in _load("technicians")}
 _customers = {
     r[0]: {"id": r[0], "name": r[1], "city": r[2], "postcode": r[3], "agency": r[4]} for r in _table(_load("customers")["rows"])
@@ -178,7 +183,14 @@ def match_machine(customer_id: str, text: str) -> str:
         raise ValueError(f"Customer {customer_id} has no machine on record, send another customer")
 
     said = terms(text)
-    named = Counter(kind for term in said for kind in _machine_words.get(term, ()))
+    if said & {"is", "it", "has", "not", "does", "doesn", "stopped"}:
+        said -= {"four"}  # an English number here, not the French oven
+    # English first: its words are never French ones, while "table" or "tour" are both.
+    words = _machine_words_en if said & _machine_words_en.keys() else _machine_words
+    named = Counter()
+    for term in said:
+        for kind in words.get(term, ()):
+            named[kind] += len(term.split())  # "display fridge" outweighs "fridge"
     top = max(named.values(), default=0)
     matches = [m for m in machines if named[m["type"]] == top]
 
