@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing check · One visit</title>
+<link rel="stylesheet" href="/shared.css">
+<script type="module" src="/nav.js"></script>
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; margin-top: 12px; align-items: start; }
+  @media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .scroll { max-height: 70vh; overflow: auto; }
+  th { position: sticky; top: 0; background: var(--surface); }
+  th button { all: unset; cursor: pointer; }
+  th button:focus-visible { outline: 2px solid var(--accent); }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover, tbody tr[aria-selected="true"] { background: var(--bg); }
+  td button { all: unset; color: var(--accent); cursor: pointer; }
+  td button:focus-visible { outline: 2px solid var(--accent); }
+  td.mono, td span.mono { white-space: nowrap; }
+  mark { background: #fbf0d3; font-weight: 650; }
+  blockquote { margin: 8px 0; padding-left: 10px; border-left: 3px solid var(--line); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  textarea { width: 100%; min-height: 72px; }
+  .line { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Billing check · Lyon</h1>
+  <p class="muted">Parts fitted, not invoiced · Dec 2024 – Nov 2026 · excl. VAT</p>
+  <div class="grid" id="stats" aria-live="polite"></div>
+
+  <div class="split">
+    <section class="card" aria-label="Cases">
+      <div class="bar">
+        <input type="search" id="search" placeholder="Search customer, part, invoice" aria-label="Search">
+        <select id="contract" aria-label="Contract"><option value="">All contracts</option></select>
+        <span class="muted" id="count"></span>
+      </div>
+      <div class="bar">
+        <strong id="approvedCount">0 approved</strong>
+        <button id="export" disabled>Export approved lines</button>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </section>
+    <section class="card" id="detail" aria-live="polite"><p class="muted">Select a case.</p></section>
+  </div>
+
+  <section class="card" style="margin-top:12px">
+    <h2>Check a note</h2>
+    <div class="bar">
+      <select id="liveContract" aria-label="Contract of the customer">
+        <option value="none">No contract</option><option>Essentiel</option><option>Confort</option><option>Premium</option>
+      </select>
+      <button id="check">Check</button>
+      <button id="preset" class="secondary">Example LY24-0204</button>
+    </div>
+    <textarea id="note" aria-label="Technician note" placeholder="Technician note"></textarea>
+    <div id="result" aria-live="polite"></div>
+  </section>
+</main>
+<script type="module" src="/billing/app.js"></script>
+</body>
+</html>
