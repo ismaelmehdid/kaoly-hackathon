@@ -1,4 +1,4 @@
-import { Check, PackageCheck, Printer, Truck as Van, Warehouse, Wrench } from "lucide-react";
+import { Check, PackageCheck, Printer, Send, Truck as Van, Warehouse, Wrench } from "lucide-react";
 import { type FormEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
@@ -8,10 +8,11 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CustomerDocument } from "@/components/customer-document";
 import { PartPictures } from "@/components/part-picture";
-import { day, eur, type Job, type LiveStep, type Part, type Source, technicianOf } from "@/api";
+import { day, eur, http, type Job, type LiveStep, type Part, type Source, technicianOf, type Telegram } from "@/api";
 
 export const STEPS = ["Request", "Diagnosis", "Technician", "Part", "Visit", "On site", "Quote", "Invoice"] as const;
 export const [REQUEST, DIAGNOSIS, TECHNICIAN, PART, VISIT, ON_SITE, QUOTE, INVOICE] = STEPS.keys();
@@ -181,19 +182,43 @@ function NameForm({ label, action, busy, onName }: { label: string; action: stri
   );
 }
 
+// Checked again every 2 seconds while `waiting` for the first phone to press Start.
+function useTelegram(waiting: boolean) {
+  const [telegram, setTelegram] = useState<Telegram | null>(null);
+  const again = waiting && (!telegram || (telegram.configured && !telegram.chats));
+  useEffect(() => {
+    let timer = 0, gone = false;
+    const check = () => http<Telegram>("/api/telegram").then((t) => { if (!gone) setTelegram(t); }, () => {}) // not reachable: the tick boxes are still there
+      .then(() => { if (!gone && again) timer = window.setTimeout(check, 2000); });
+    check();
+    return () => { gone = true; clearTimeout(timer); };
+  }, [again]);
+  return telegram?.configured && telegram.username ? telegram : null;
+}
+
+const Bot = ({ username }: { username: string }) => (
+  <a href={`https://t.me/${username}`} target="_blank" rel="noopener" className="font-medium underline underline-offset-4">@{username}</a>
+);
+
 type Props = {
+  asked: string | null; // the bot that put the question to the technician
+  onAsk(): void;
   job: Job; step: number; times: Partial<Record<LiveStep["step"], number>>; busy: boolean;
   onStep(step: number): void; onClose(): void; onDrive(): void;
   onVisited(partRefs: string[]): void; onApprove(name: string): void; onSign(name: string): void;
 };
 
-export function CaseDialog({ job, step, times, busy, onStep, onClose, onDrive, onVisited, onApprove, onSign }: Props) {
+export function CaseDialog({ asked, onAsk, job, step, times, busy, onStep, onClose, onDrive, onVisited, onApprove, onSign }: Props) {
   const { plan } = job, quote = job.quote, kept = plan.parts.filter((p) => plan.partRefs.includes(p.ref));
   const name = job.appointment?.technicianName ?? plan.technicians.find((t) => t.id === technicianOf(job))!.name;
   const [used, setUsed] = useState(plan.partRefs);
   const body = useRef<HTMLDivElement>(null), last = reached(job);
   useEffect(() => { body.current?.scrollTo({ top: 0 }); }, [step]);
+  const telegram = useTelegram(step === ON_SITE && last === ON_SITE);
   const status = useRef(job.status);
+  useEffect(() => { // the technician answered in Telegram: the server has closed the visit
+    if (status.current === "scheduled" && job.status === "quoted" && asked && step === ON_SITE) onStep(QUOTE);
+  }, [job.status]);
   useEffect(() => { // show the signature as it lands on the paper; on a narrow screen the customer's form comes first
     if (status.current !== job.status && (job.status === "signed" || (job.status === "approved" && innerWidth >= 1024))) document.getElementById("paper")?.scrollIntoView({ block: "end", behavior: "smooth" });
     status.current = job.status;
@@ -226,7 +251,7 @@ export function CaseDialog({ job, step, times, busy, onStep, onClose, onDrive, o
     `${plan.technicians.length} technicians compared by the same written rule, reasons shown.`,
     { van: "The part leaves with the technician.", warehouse: "The part is set aside before the van leaves.", order: "The part is ordered before the visit, not after it.", none: "Nothing to wait for." }[kept[0]?.source ?? "none"],
     "The slot already allows for the part's arrival.",
-    "Tick the parts fitted. The quote is written from that.",
+    telegram ? "The technician taps the part on the phone. It is on the quote." : "Tick the parts fitted. The quote is written from that.",
     "The quote exists the moment the visit ends.",
     "The invoice exists the moment the customer signs.",
   ][step];
@@ -269,6 +294,9 @@ export function CaseDialog({ job, step, times, busy, onStep, onClose, onDrive, o
               {step === VISIT && <Visit job={job} />}
               {step === ON_SITE && (
                 <div className="grid gap-3">
+                  {last === ON_SITE && (asked
+                    ? <p role="status" className="flex items-center gap-3 rounded-lg bg-muted p-4"><Spinner /><span>Waiting for the answer in Telegram, <Bot username={asked} /></span></p>
+                    : telegram && !telegram.chats && <p className="rounded-lg bg-muted p-4">Open <Bot username={telegram.username!} /> and press Start</p>)}
                   {(quote ? plan.parts.filter((p) => quote.lines.some((l) => l.kind === "part" && l.label === p.name)) : plan.parts).map((p, i) => (
                     <label key={p.ref} className={cn("flex items-center gap-4 rounded-lg border p-3 has-data-checked:border-foreground", rise)} style={after(i)}>
                       {!quote && <Checkbox checked={used.includes(p.ref)} onCheckedChange={(on) => setUsed(on ? [...used, p.ref] : used.filter((r) => r !== p.ref))} />}
@@ -282,7 +310,7 @@ export function CaseDialog({ job, step, times, busy, onStep, onClose, onDrive, o
               )}
               {(step === QUOTE || step === INVOICE) && quote && (
                 <div className={cn("grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_13rem] print:block", rise)}>
-                  <CustomerDocument kind={step === INVOICE ? "invoice" : "quote"} job={job} quote={quote} />
+                  <CustomerDocument kind={step === INVOICE ? "invoice" : "quote"} job={job} quote={quote} reported={step === QUOTE && asked !== null} />
                   <div className="grid gap-5 max-lg:order-first lg:sticky lg:top-0 print:hidden">
                     {step === QUOTE && job.status === "quoted" && <NameForm key="approve" label="Checked at Brévane by" action="Approve the quote" busy={busy} onName={onApprove} />}
                     {step === QUOTE && job.status === "approved" && <NameForm key="sign" label="Customer's signature" action="Sign the quote" busy={busy} onName={onSign} />}
@@ -308,7 +336,14 @@ export function CaseDialog({ job, step, times, busy, onStep, onClose, onDrive, o
             {step > REQUEST && <Button size="lg" variant="ghost" className="mr-auto -ml-2.5" onClick={() => onStep(step - 1)}>Back</Button>}
             {step < VISIT && <Button size="lg" onClick={() => onStep(step + 1)}>Continue</Button>}
             {step === VISIT && (last === ON_SITE ? <Button size="lg" onClick={onDrive}><Van data-icon="inline-start" />Send the van</Button> : <Button size="lg" onClick={() => onStep(ON_SITE)}>Continue</Button>)}
-            {step === ON_SITE && (last === ON_SITE ? <Button size="lg" disabled={busy} onClick={() => onVisited(used)}>Create the quote</Button> : <Button size="lg" onClick={() => onStep(QUOTE)}>Continue</Button>)}
+            {step === ON_SITE && (last === ON_SITE ? (
+              <>
+                <Button size="lg" variant={telegram ? "outline" : "default"} disabled={busy} onClick={() => onVisited(used)}>Create the quote</Button>
+                {telegram && telegram.chats > 0 && !asked && (
+                  <Button size="lg" disabled={busy} onClick={onAsk}><Send data-icon="inline-start" /><span className="sm:hidden">Ask on Telegram</span><span className="max-sm:hidden">Ask the technician on Telegram</span></Button>
+                )}
+              </>
+            ) : <Button size="lg" onClick={() => onStep(QUOTE)}>Continue</Button>)}
             {step === QUOTE && last === INVOICE && <Button size="lg" onClick={() => onStep(INVOICE)}>See the invoice</Button>}
             {step === INVOICE && <Button size="lg" variant="outline" onClick={onClose}>Close the case</Button>}
           </footer>

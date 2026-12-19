@@ -18,7 +18,7 @@ function Signature({ title, name }: { title: string; name: string | null }) {
 }
 
 // What the customer receives, so it is in French and looks like paper. Printing shows this and nothing else.
-export function CustomerDocument({ kind, job, quote }: { kind: "quote" | "invoice"; job: Job; quote: Quote }) {
+export function CustomerDocument({ kind, job, quote, reported }: { kind: "quote" | "invoice"; job: Job; quote: Quote; reported?: boolean }) {
   const { customer, machine } = job.plan, invoice = kind === "invoice";
   return (
     <article id="paper" lang="fr" className="grid gap-6 rounded-sm bg-white p-6 text-[13px] leading-5 text-neutral-900 shadow-2xl sm:p-10">
@@ -61,7 +61,7 @@ export function CustomerDocument({ kind, job, quote }: { kind: "quote" | "invoic
         <tbody>
           {quote.lines.map((l) => (
             <tr key={l.label} className="border-b border-neutral-200 align-top tabular-nums [&>td]:py-2.5 [&>td]:pl-3 [&>td:first-child]:pl-0">
-              <td>{l.label}</td>
+              <td>{l.label}{reported && l.kind === "part" && <span lang="en" className="block text-[11px] text-neutral-500 print:hidden">reported from Telegram</span>}</td>
               <td className="text-right whitespace-nowrap">{number.format(l.quantity)}{l.kind === "labour" && " h"}</td>
               <td className="text-right whitespace-nowrap max-sm:hidden">{money.format(l.unitPrice)}</td>
               <td className="text-right whitespace-nowrap">{l.included ? "Inclus au contrat" : money.format(l.total)}</td>

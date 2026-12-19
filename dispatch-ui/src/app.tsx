@@ -34,6 +34,7 @@ export function App() {
   const [current, setCurrent] = useState<{ id: string; step: number; times: Times } | null>(null); // the case in the dialog
   const [driving, setDriving] = useState<{ jobId: string; technicianId: string; times: Times } | null>(null); // the van the camera follows
   const [held, setHeld] = useState<{ id: string } | { known: Set<string> } | null>(null); // a new job stays out of the list and the city until its van leaves
+  const [asked, setAsked] = useState<Record<string, string>>({}); // job to the Telegram bot that asked its technician; by creation time, ids start again after a reset
   const drawn = useRef("");
 
   const refresh = useCallback(async () => {
@@ -206,8 +207,12 @@ export function App() {
         </SidebarInset>
       </SidebarProvider>
       {open && current && (
-        <CaseDialog key={open.id} job={open} step={current.step} times={current.times} busy={busy} onStep={step} onClose={closeCase} onDrive={drive}
-          onVisited={(usedPartRefs) => act(async () => { await mcp("complete_visit", { jobId: open.id, usedPartRefs }); await refresh(); step(QUOTE); })}
+        <CaseDialog key={open.id} asked={asked[open.createdAt] ?? null} job={open} step={current.step} times={current.times} busy={busy} onStep={step} onClose={closeCase} onDrive={drive}
+          onVisited={(usedPartRefs) => act(async () => { await mcp("complete_visit", { jobId: open.id, usedPartRefs }); setAsked(({ [open.createdAt]: _, ...others }) => others); await refresh(); step(QUOTE); })}
+          onAsk={() => act(async () => {
+            const { username } = await http<{ username: string }>(`/api/jobs/${open.id}/ask`, {});
+            setAsked((all) => ({ ...all, [open.createdAt]: username }));
+          })}
           onApprove={(by) => act(() => mcp("approve_quote", { jobId: open.id, by }))}
           onSign={(signer) => act(() => mcp("sign_quote", { jobId: open.id, signer }))} />
       )}

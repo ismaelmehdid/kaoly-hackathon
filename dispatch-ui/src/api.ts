@@ -18,7 +18,7 @@ export type Truck = {
 };
 export type Source = "van" | "warehouse" | "order";
 export type Job = {
-  id: string; source: "manual" | "api" | "cron"; text: string; status: "scheduled" | "quoted" | "approved" | "signed";
+  id: string; createdAt: string; source: "manual" | "api" | "cron"; text: string; status: "scheduled" | "quoted" | "approved" | "signed";
   request: { machineId: string; priority: "P1" | "P2" | "P3"; symptom: string; date: string };
   position: Position | null;
   plan: {
@@ -72,6 +72,9 @@ export async function mcp<T>(name: string, args: Record<string, unknown>): Promi
 }
 
 export const openRequests = () => mcp<{ requests: OpenRequest[] }>("list_open_requests", {}).then((out) => out.requests);
+
+// `chats`: how many phones pressed Start in the bot
+export type Telegram = { configured: boolean; username: string | null; chats: number };
 
 export async function* pollLive(): AsyncGenerator<LiveStep> {
   const res = await fetch("/api/poll/live", { method: "POST" });
