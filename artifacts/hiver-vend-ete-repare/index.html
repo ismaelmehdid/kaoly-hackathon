@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'hiver vend, l'été répare</title>
+<meta name="claude:search" content="A bilingual (French and English) one-page visual explainer of a turnaround idea for a commercial refrigeration repair company: fill idle winter technician hours with planned, billable visits so that summer is kept for breakdowns. It shows a monthly technician utilisation line chart, a twelve-month calendar strip, a flow diagram, three revenue levers with euro ranges, and a comparison with a one million euro target. A language switch changes all text and charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one left-aligned column, 1040px max. Hero number, evidence chart,
+     year strip, mechanism diagram, three levers, total vs target, summer, method. */
+  --bg: #eef2f5;
+  --surface: #ffffff;
+  --surface-2: #f4f7f9;
+  --ink: #101a24;
+  --ink-2: #55626e;
+  --line: #dbe2e8;
+  --axis: #b9c3cc;
+  --accent: #1b64be;
+  --accent-mark: #257de0;
+  --accent-wash: #e3effc;
+  --accent-track: #cce3fd;
+  --s1: #257de0;
+  --s2: #f47230;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1015;
+    --surface: #151c23;
+    --surface-2: #1b242d;
+    --ink: #e9eef2;
+    --ink-2: #97a3ae;
+    --line: #27323c;
+    --axis: #40505d;
+    --accent: #6aabf1;
+    --accent-mark: #338ced;
+    --accent-wash: #16293f;
+    --accent-track: #1c3a5e;
+    --s1: #338ced;
+    --s2: #e76624;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1015;
+  --surface: #151c23;
+  --surface-2: #1b242d;
+  --ink: #e9eef2;
+  --ink-2: #97a3ae;
+  --line: #27323c;
+  --axis: #40505d;
+  --accent: #6aabf1;
+  --accent-mark: #338ced;
+  --accent-wash: #16293f;
+  --accent-track: #1c3a5e;
+  --s1: #338ced;
+  --s2: #e76624;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 20px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(38px, 7vw, 68px); line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; font-weight: 650; letter-spacing: -0.01em; }
+h3 { font-size: 19px; line-height: 1.25; font-weight: 650; }
+p { margin: 0; }
+.lede { font-size: 19px; max-width: 62ch; color: var(--ink); }
+.sub { color: var(--ink-2); max-width: 65ch; }
+section { display: flex; flex-direction: column; gap: 20px; }
+
+/* top bar */
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.src { font-size: 13px; color: var(--ink-2); letter-spacing: 0.01em; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.lang button {
+  font: 500 14px/1 var(--font-body);
+  padding: 9px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.intro { gap: 18px; }
+
+/* hero */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: end;
+  padding-top: 8px;
+  border-top: 2px solid var(--ink);
+}
+.hero-label { font-size: 15px; color: var(--ink-2); padding-top: 14px; }
+.hero-value { font-family: var(--font-display); font-weight: 700; font-size: clamp(64px, 14vw, 132px); line-height: 0.95; letter-spacing: -0.03em; }
+.hero-note { color: var(--ink-2); max-width: 46ch; margin-top: 10px; }
+.tiles { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.tile { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tile-label { font-size: 14px; color: var(--ink-2); }
+.tile-value { font-family: var(--font-display); font-weight: 650; font-size: 30px; line-height: 1; white-space: nowrap; }
+
+/* cards & charts */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.chart-title { font-family: var(--font-body); font-weight: 600; font-size: 16px; }
+.chart-sub { font-size: 13.5px; color: var(--ink-2); }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; outline: none; }
+.chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.base { stroke: var(--axis); stroke-width: 1; }
+.tick { fill: var(--ink-2); font: 12px var(--font-body); font-variant-numeric: tabular-nums; }
+.lbl { fill: var(--ink); font: 500 12.5px var(--font-body); }
+.lbl-strong { fill: var(--ink); font: 600 13px var(--font-body); }
+.ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ref-lbl { fill: var(--ink-2); font: 500 12px var(--font-body); }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.l1 { stroke: var(--s1); } .l2 { stroke: var(--s2); }
+.d1 { fill: var(--s1); } .d2 { fill: var(--s2); }
+.dot { stroke: var(--surface); stroke-width: 2; }
+.cross { stroke: var(--axis); stroke-width: 1; }
+.bar { fill: var(--accent-mark); }
+.bar-total { fill: var(--accent); }
+.row { outline: none; cursor: default; }
+.row .hit { fill: transparent; }
+.row:hover .bar, .row:hover .bar-total { opacity: 0.82; }
+.row:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+.sep { stroke: var(--line); stroke-width: 1; }
+.tip {
+  position: absolute; top: 0; left: 0;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(16, 26, 36, 0.14);
+  padding: 9px 11px;
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 250px;
+  z-index: 2;
+}
+.tip-head { color: var(--ink-2); margin-bottom: 4px; }
+.tip-row { display: flex; align-items: center; gap: 8px; }
+.tip-key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
+.tip-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tip-name { color: var(--ink-2); }
+.tip-note { color: var(--ink-2); margin-top: 4px; }
+
+details.data { font-size: 13.5px; }
+details.data summary { cursor: pointer; color: var(--accent); width: fit-content; }
+details.data summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.tbl-wrap { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { text-align: right; padding: 6px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th { font-weight: 600; color: var(--ink-2); }
+td.note { white-space: normal; text-align: left; min-width: 220px; color: var(--ink-2); }
+
+.callout { border-left: 3px solid var(--accent-mark); padding: 2px 0 2px 14px; max-width: 70ch; font-size: 15px; }
+
+/* year strip */
+.year { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; }
+.mo { padding: 14px 4px 12px; text-align: center; font: 600 13px/1.2 var(--font-body); border-radius: 4px; }
+.mo.sell { background: var(--accent-wash); color: var(--accent); }
+.mo.prep { background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.mo.fix { background: var(--ink); color: var(--bg); }
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 28px; }
+.role { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.role-head { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+.sw.sell { background: var(--accent-wash); box-shadow: inset 0 0 0 1px var(--accent-track); }
+.sw.prep { background: var(--surface); box-shadow: inset 0 0 0 1px var(--axis); }
+.sw.fix { background: var(--ink); }
+.role p { color: var(--ink-2); }
+
+/* diagram */
+figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.flow-wrap { overflow-x: auto; }
+.flow { display: block; width: 100%; min-width: 720px; height: auto; color: var(--ink); }
+.flow .box { fill: var(--surface-2); stroke: var(--axis); stroke-width: 1; }
+.flow .box-key { fill: var(--accent-wash); stroke: var(--accent-mark); stroke-width: 1.5; }
+.flow .t-head { font: 600 13px var(--font-body); fill: currentColor; }
+.flow .t-body { font: 12px var(--font-body); fill: var(--ink-2); }
+.flow .t-arrow { font: 500 11.5px var(--font-body); fill: currentColor; }
+.flow .arrow { stroke: currentColor; stroke-width: 1.5; fill: none; }
+figcaption { font-size: 14px; color: var(--ink-2); max-width: 70ch; }
+
+/* levers */
+.levers { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+.lever { gap: 16px; }
+.facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+.facts li { padding-left: 14px; position: relative; }
+.facts li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 2px; background: var(--axis); }
+.gain { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.gain-value { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.1; }
+.gain-note { font-size: 13.5px; color: var(--ink-2); }
+.meter-row { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.meter-head { display: flex; justify-content: space-between; gap: 12px; color: var(--ink-2); }
+.meter-head b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meter { height: 8px; border-radius: 4px; background: var(--accent-track); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent-mark); border-radius: 4px; }
+.fits { font-size: 15px; max-width: 70ch; }
+
+/* summer */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.stat-value { font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1; }
+.stat p { font-size: 15px; color: var(--ink-2); }
+
+/* notes */
+.notes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink-2); max-width: 78ch; }
+
+@media (max-width: 720px) {
+  .hero { grid-template-columns: 1fr; }
+  .year { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .page { gap: 44px; padding: 16px 16px 56px; }
+  .card { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <p class="src" data-en="Brévane Froid &amp; Cuisine · data audit, Dec 2025 to Nov 2026">Brévane Froid &amp; Cuisine · audit des données, déc. 2025 à nov. 2026</p>
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" id="btn-fr" aria-pressed="true">Français</button>
+      <button type="button" id="btn-en" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <section class="intro">
+    <h1 data-en="Winter sells, summer repairs">L'hiver vend, l'été répare</h1>
+    <p class="lede" data-en="Brévane is not short of technicians. It is short of them in July and August, and under-uses them from October to April. The idea is to fill the idle winter hours with planned, billable visits, so that summer is kept for breakdowns.">Brévane ne manque pas de techniciens. Elle en manque en juillet et en août, et les sous-emploie d'octobre à avril. L'idée consiste à remplir les heures vides de l'hiver avec des visites planifiées et facturables, pour que l'été ne serve qu'aux pannes.</p>
+  </section>
+
+  <section class="hero" aria-labelledby="hero-label">
+    <div>
+      <p class="hero-label" id="hero-label" data-en="Paid technician hours left idle, per year">Heures de technicien payées et inoccupées, par an</p>
+      <p class="hero-value" data-en="18,600&nbsp;h">18&nbsp;600&nbsp;h</p>
+      <p class="hero-note" data-en="About 12 full-time technicians. Hours below a 75% utilisation target, across 62 technicians in Île-de-France and Lyon.">L'équivalent d'environ 12 techniciens à temps plein. Heures sous un objectif d'occupation de 75&nbsp;%, sur 62 techniciens en Île-de-France et à Lyon.</p>
+    </div>
+    <div class="tiles">
+      <div class="tile">
+        <span class="tile-label" data-en="Average utilisation, Île-de-France">Occupation moyenne, Île-de-France</span>
+        <span class="tile-value" data-en="63%">63&nbsp;%</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label" data-en="Average utilisation, Lyon">Occupation moyenne, Lyon</span>
+        <span class="tile-value" data-en="47%">47&nbsp;%</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label" data-en="Utilisation in August, Île-de-France">Occupation en août, Île-de-France</span>
+        <span class="tile-value" data-en="114%">114&nbsp;%</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label" data-en="Hires and investment needed">Embauches et investissement nécessaires</span>
+        <span class="tile-value">0</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-en="Capacity sits idle in winter and overflows in August">Une capacité vide l'hiver, saturée en août</h2>
+    <div class="card">
+      <div>
+        <p class="chart-title" data-en="Technician utilisation by month">Taux d'occupation des techniciens par mois</p>
+        <p class="chart-sub" data-en="Travel plus time on site, as % of a 7-hour day. Dec 2025 to Nov 2026.">Trajet et temps chez le client, en % d'une journée de 7 heures. Déc. 2025 à nov. 2026.</p>
+      </div>
+      <div class="chart" id="util"></div>
+      <details class="data">
+        <summary data-en="Show the data">Voir les données</summary>
+        <div class="tbl-wrap" id="util-table"></div>
+      </details>
+    </div>
+    <p class="callout" data-en="In interview, a senior technician says “around 3 service calls per day”. The data shows an average of 2.2 in Île-de-France, 1.5 in winter and 4 in August.">En entretien, un technicien senior parle d'«&nbsp;environ 3 interventions par jour&nbsp;». Les données donnent 2,2 en moyenne en Île-de-France, 1,5 en hiver et 4 en août.</p>
+  </section>
+
+  <section>
+    <h2 data-en="A year in three phases">Une année en trois temps</h2>
+    <div class="year" aria-hidden="true">
+      <div class="mo sell" data-en="Jan">Janv.</div>
+      <div class="mo sell" data-en="Feb">Févr.</div>
+      <div class="mo sell" data-en="Mar">Mars</div>
+      <div class="mo sell" data-en="Apr">Avr.</div>
+      <div class="mo prep" data-en="May">Mai</div>
+      <div class="mo prep" data-en="Jun">Juin</div>
+      <div class="mo fix" data-en="Jul">Juil.</div>
+      <div class="mo fix" data-en="Aug">Août</div>
+      <div class="mo prep" data-en="Sep">Sept.</div>
+      <div class="mo sell" data-en="Oct">Oct.</div>
+      <div class="mo sell" data-en="Nov">Nov.</div>
+      <div class="mo sell" data-en="Dec">Déc.</div>
+    </div>
+    <div class="roles">
+      <div class="role">
+        <div class="role-head"><span class="sw sell"></span><span data-en="Sell, October to April">Vendre, d'octobre à avril</span></div>
+        <p data-en="Leak inspections, replacement audits, preventive visits. Every visit that can be planned goes here.">Contrôles d'étanchéité, audits de remplacement, visites préventives. Toutes les visites planifiables passent ici.</p>
+      </div>
+      <div class="role">
+        <div class="role-head"><span class="sw prep"></span><span data-en="Prepare, May, June and September">Préparer, en mai, juin et septembre</span></div>
+        <p data-en="Preventive work finished before the heat. The parts most likely to be needed are loaded in the vans.">Fin du préventif avant les chaleurs. Les pièces les plus probables sont chargées dans les camions.</p>
+      </div>
+      <div class="role">
+        <div class="role-head"><span class="sw fix"></span><span data-en="Repair, July and August">Réparer, en juillet et août</span></div>
+        <p data-en="Breakdowns only. No visit that could have been planned earlier.">Pannes uniquement. Aucune visite qui aurait pu être planifiée plus tôt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-en="How idle hours become visits">Comment les heures vides deviennent des visites</h2>
+    <figure>
+      <div class="flow-wrap">
+        <svg class="flow" id="flow" viewBox="0 0 970 250" role="img" aria-label="Le parc installé alimente un moteur de score, qui remplit le planning d'hiver avec des visites chez le client. Chaque visite met à jour l'historique des machines.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+
+          <rect class="box" x="0.5" y="40.5" width="160" height="120" rx="6"/>
+          <text class="t-head" x="14" y="66" data-en="Installed base">Parc installé</text>
+          <text class="t-body" x="14" y="92" data-en="28,580 machines">28 580 machines</text>
+          <text class="t-body" x="14" y="112" data-en="54,000 past visits">54 000 interventions</text>
+          <text class="t-body" x="14" y="132" data-en="refrigerant, age, brand">fluide, âge, marque</text>
+
+          <rect class="box-key" x="270.5" y="40.5" width="160" height="120" rx="6"/>
+          <text class="t-head" x="284" y="66" data-en="Scoring engine">Moteur de score</text>
+          <text class="t-body" x="284" y="92" data-en="breakdown risk">risque de panne</text>
+          <text class="t-body" x="284" y="112" data-en="F-gas obligation">obligation F-gas</text>
+          <text class="t-body" x="284" y="132" data-en="replacement payback">intérêt du remplacement</text>
+
+          <rect class="box" x="540.5" y="40.5" width="160" height="120" rx="6"/>
+          <text class="t-head" x="554" y="66" data-en="Winter schedule">Planning d'hiver</text>
+          <text class="t-body" x="554" y="92" data-en="October to April">octobre à avril</text>
+          <text class="t-body" x="554" y="112" data-en="visits grouped by area">visites par secteur</text>
+          <text class="t-body" x="554" y="132" data-en="18,600 h to fill">18 600 h à remplir</text>
+
+          <rect class="box" x="809.5" y="40.5" width="160" height="120" rx="6"/>
+          <text class="t-head" x="823" y="66" data-en="Customer">Client</text>
+          <text class="t-body" x="823" y="92" data-en="inspection invoiced">contrôle facturé</text>
+          <text class="t-body" x="823" y="112" data-en="quote signed">devis signé</text>
+          <text class="t-body" x="823" y="132" data-en="maintenance contract">contrat de maintenance</text>
+
+          <line class="arrow" x1="166" y1="100" x2="264" y2="100" marker-end="url(#ah)"/>
+          <text class="t-arrow" x="215" y="78" text-anchor="middle" data-en="scores every">note chaque</text>
+          <text class="t-arrow" x="215" y="92" text-anchor="middle" data-en="machine">machine</text>
+
+          <line class="arrow" x1="436" y1="100" x2="534" y2="100" marker-end="url(#ah)"/>
+          <text class="t-arrow" x="485" y="78" text-anchor="middle" data-en="fills the">remplit les</text>
+          <text class="t-arrow" x="485" y="92" text-anchor="middle" data-en="idle hours">heures vides</text>
+
+          <line class="arrow" x1="706" y1="100" x2="803" y2="100" marker-end="url(#ah)"/>
+          <text class="t-arrow" x="755" y="78" text-anchor="middle" data-en="check + quote">contrôle + devis</text>
+          <text class="t-arrow" x="755" y="92" text-anchor="middle" data-en="on site">sur place</text>
+
+          <path class="arrow" d="M889 166 V214 H80 V167" marker-end="url(#ah)"/>
+          <text class="t-arrow" x="485" y="236" text-anchor="middle" data-en="every visit updates the machine history">chaque visite met à jour l'historique des machines</text>
+        </svg>
+      </div>
+      <figcaption data-en="A scoring engine ranks the 28,580 machines in the installed base. For each idle winter slot it proposes the most valuable visit in the same area, and the technician leaves with the inspection done and a quote written on site.">Un moteur de score classe les 28&nbsp;580 machines du parc. Pour chaque créneau vide de l'hiver, il propose la visite la plus rentable dans le même secteur, et le technicien repart avec le contrôle fait et un devis rédigé sur place.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 data-en="Three ways to fill the winter">Trois façons de remplir l'hiver</h2>
+    <div class="levers">
+
+      <article class="card lever">
+        <h3 data-en="Mandatory leak inspections">Contrôles d'étanchéité obligatoires</h3>
+        <ul class="facts">
+          <li data-en="4,112 machines outside any contract must be inspected every year (charge of 5 t CO₂ eq. or more).">4&nbsp;112 machines hors contrat doivent être contrôlées chaque année (charge d'au moins 5&nbsp;t éq. CO₂).</li>
+          <li data-en="3,495 are overdue. 1,902 have never been inspected.">3&nbsp;495 sont en retard. 1&nbsp;902 n'ont jamais été contrôlées.</li>
+        </ul>
+        <div class="meter-row">
+          <div class="meter-head"><span data-en="Invoiced today, out of €659k possible">Facturé aujourd'hui, sur 659&nbsp;k€ possibles</span><b data-en="€86k">86&nbsp;k€</b></div>
+          <div class="meter" role="img" aria-label="13 %"><i style="width:13%"></i></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-head"><span data-en="Winter hours used, out of 18,600">Heures d'hiver utilisées, sur 18&nbsp;600</span><b data-en="5,000 h">5&nbsp;000&nbsp;h</b></div>
+          <div class="meter" role="img" aria-label="27 %"><i style="width:27%"></i></div>
+        </div>
+        <div class="gain">
+          <span class="gain-value" data-en="+€285k to €400k">+285 à 400&nbsp;k€</span>
+          <span class="gain-note" data-en="per year, if 50 to 70% of customers accept">par an, si 50 à 70&nbsp;% des clients acceptent</span>
+        </div>
+      </article>
+
+      <article class="card lever">
+        <h3 data-en="Replacing machines that keep failing">Remplacer les machines qui retombent en panne</h3>
+        <ul class="facts">
+          <li data-en="2,795 machines broke down 3 times or more in 24 months.">2&nbsp;795 machines ont eu 3 pannes ou plus en 24 mois.</li>
+          <li data-en="The owners of 1,708 of them have never received a replacement quote. The average one is worth €9,500.">Les propriétaires de 1&nbsp;708 d'entre elles n'ont jamais reçu de devis de remplacement. Le devis moyen vaut 9&nbsp;500&nbsp;€.</li>
+        </ul>
+        <div class="meter-row">
+          <div class="meter-head"><span data-en="Winter hours used, out of 18,600">Heures d'hiver utilisées, sur 18&nbsp;600</span><b data-en="1,400 h">1&nbsp;400&nbsp;h</b></div>
+          <div class="meter" role="img" aria-label="8 %"><i style="width:8%"></i></div>
+        </div>
+        <div class="gain">
+          <span class="gain-value" data-en="+€0.5M to €1.0M">+0,5 à 1,0&nbsp;M€</span>
+          <span class="gain-note" data-en="margin per year, with 1 quote in 3 accepted">de marge par an, avec 1 devis sur 3 accepté</span>
+        </div>
+      </article>
+
+      <article class="card lever">
+        <h3 data-en="Converting frequent-breakdown customers to contracts">Passer sous contrat les clients à pannes fréquentes</h3>
+        <ul class="facts">
+          <li data-en="1,911 customers without a contract have 3 breakdowns or more per year.">1&nbsp;911 clients sans contrat ont 3 pannes ou plus par an.</li>
+          <li data-en="For the same number of breakdowns, a contract customer brings in €400 to €1,000 more per year.">À nombre de pannes égal, un client sous contrat rapporte 400 à 1&nbsp;000&nbsp;€ de plus par an.</li>
+        </ul>
+        <div class="meter-row">
+          <div class="meter-head"><span data-en="Winter hours used, out of 18,600">Heures d'hiver utilisées, sur 18&nbsp;600</span><b data-en="4,200 h">4&nbsp;200&nbsp;h</b></div>
+          <div class="meter" role="img" aria-label="23 %"><i style="width:23%"></i></div>
+        </div>
+        <div class="gain">
+          <span class="gain-value" data-en="+€310k to €640k">+310 à 640&nbsp;k€</span>
+          <span class="gain-note" data-en="per year, if 1 customer in 4 signs">par an, si 1 client sur 4 signe</span>
+        </div>
+      </article>
+
+    </div>
+    <p class="fits" data-en="Together the three levers use about 10,600 of the 18,600 idle hours. That leaves 8,000 hours of slack.">Ensemble, les trois leviers utilisent environ 10&nbsp;600 des 18&nbsp;600 heures inoccupées. Il reste 8&nbsp;000 heures de marge.</p>
+  </section>
+
+  <section>
+    <h2 data-en="The total against the safeguard-plan target">Le total face à l'objectif du plan de sauvegarde</h2>
+    <div class="card">
+      <div>
+        <p class="chart-title" data-en="Annual gain per lever, low to high estimate">Gain annuel par levier, estimation basse à haute</p>
+        <p class="chart-sub" data-en="Euros per year. The safeguard plan needs about €1M more net result per year.">En euros par an. Le plan de sauvegarde demande environ 1&nbsp;M€ de résultat en plus par an.</p>
+      </div>
+      <div class="chart" id="gain"></div>
+      <details class="data">
+        <summary data-en="Show the data">Voir les données</summary>
+        <div class="tbl-wrap" id="gain-table"></div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-en="Summer keeps only breakdowns">L'été ne garde que les pannes</h2>
+    <div class="stats">
+      <div class="card stat">
+        <span class="stat-value" data-en="75 h">75&nbsp;h</span>
+        <p data-en="Median wait for a P1 emergency in July and August in Île-de-France. The rest of the year it is 6 hours.">Attente médiane d'une urgence P1 en juillet et août en Île-de-France. Le reste de l'année, elle est de 6 heures.</p>
+      </div>
+      <div class="card stat">
+        <span class="stat-value" data-en="41%">41&nbsp;%</span>
+        <p data-en="Share of technician days taken as leave in August in Île-de-France, at the peak of demand.">Part des jours de technicien pris en congé en août en Île-de-France, au pic de la demande.</p>
+      </div>
+      <div class="card stat">
+        <span class="stat-value" data-en="75%">75&nbsp;%</span>
+        <p data-en="Share of cases where machine type, brand and fault code point to the right part among 3 candidates. It goes in the van before the visit.">Part des cas où le type de machine, la marque et le code panne désignent la bonne pièce parmi 3 candidates. Elle part dans le camion avant la visite.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="meter-row">
+        <div class="meter-head"><span data-en="July and August overload removed in Île-de-France, out of 2,434 h">Surcharge de juillet et août effacée en Île-de-France, sur 2&nbsp;434&nbsp;h</span><b data-en="2,180 h">2&nbsp;180&nbsp;h</b></div>
+        <div class="meter" role="img" aria-label="90 %"><i style="width:90%"></i></div>
+      </div>
+      <p class="sub" data-en="1,414 hours of plannable visits move to winter (preventive visits, leak inspections, quote visits). Another 766 hours disappear when half of the return visits for a missing part are avoided.">1&nbsp;414 heures de visites planifiables passent en hiver (préventif, contrôles d'étanchéité, visites de devis). 766 heures de plus disparaissent quand la moitié des retours pour pièce manquante sont évités.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-en="Method and assumptions">Méthode et hypothèses</h2>
+    <ul class="notes">
+      <li data-en="Source: Brévane export of 1 December 2026 (visits, technician roster, installed base, quotes, invoices, contracts).">Source&nbsp;: export Brévane du 1er décembre 2026 (interventions, planning des techniciens, parc, devis, factures, contrats).</li>
+      <li data-en="Utilisation is travel plus on-site minutes divided by 7 hours per worked day. Travel time is not recorded in Lyon, so the Île-de-France average of 48 minutes per visit is applied.">L'occupation est la somme des minutes de trajet et sur site, divisée par 7 heures par jour travaillé. Le trajet n'est pas enregistré à Lyon&nbsp;; la moyenne d'Île-de-France, 48 minutes par visite, est appliquée.</li>
+      <li data-en="Idle hours are the gap to a 75% target in the months below that target.">Les heures inoccupées sont l'écart à un objectif de 75&nbsp;%, les mois où il n'est pas atteint.</li>
+      <li data-en="Leak inspections are priced at the 2026 rate card: €145 in Île-de-France, €135 in Lyon.">Les contrôles d'étanchéité sont au tarif 2026&nbsp;: 145&nbsp;€ en Île-de-France, 135&nbsp;€ à Lyon.</li>
+      <li data-en="Replacement: 33% of quotes accepted (the rate observed on prospecting quotes), a 40% margin estimated from the company accounts, sales spread over 2 years. The low estimate keeps half of that.">Remplacement&nbsp;: 33&nbsp;% de devis acceptés (taux observé sur les devis de prospection), marge de 40&nbsp;% estimée à partir des comptes, ventes étalées sur 2 ans. L'estimation basse en retient la moitié.</li>
+      <li data-en="Contracts: 25% of customers without a contract sign, which gives 480 to 850 new contracts.">Contrats&nbsp;: 25&nbsp;% des clients sans contrat signent, soit 480 à 850 nouveaux contrats.</li>
+      <li data-en="Acceptance rates and the margin are assumptions. Machine, customer and hour counts are measured in the data.">Les taux d'acceptation et la marge sont des hypothèses. Les nombres de machines, de clients et d'heures sont mesurés dans les données.</li>
+    </ul>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var lang = "fr";
+
+  /* ---------- data (measured, Dec 2025 to Nov 2026) ---------- */
+  var MONTHS = {
+    fr: ["Déc. 25", "Janv. 26", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov."],
+    en: ["Dec 25", "Jan 26", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
+  };
+  var UTIL = {
+    idf: [48, 47, 43, 58, 58, 83, 67, 95, 114, 60, 58, 53],
+    lyon: [40, 35, 31, 40, 46, 56, 52, 69, 92, 43, 39, 42]
+  };
+  var TARGET = 75;
+  var LEVERS = [
+    { lo: 285, hi: 400,
+      name: { fr: "Contrôles d'étanchéité", en: "Leak inspections" },
+      range: { fr: "285–400 k€", en: "€285–400k" },
+      lo_t: { fr: "285 k€", en: "€285k" }, hi_t: { fr: "400 k€", en: "€400k" },
+      note: { fr: "Chiffre d'affaires en plus, sur des heures déjà payées. 50 à 70 % des clients acceptent.",
+              en: "Extra revenue on hours already paid. 50 to 70% of customers accept." } },
+    { lo: 500, hi: 1000,
+      name: { fr: "Remplacement des machines", en: "Machine replacement" },
+      range: { fr: "0,5–1,0 M€", en: "€0.5–1.0M" },
+      lo_t: { fr: "0,5 M€", en: "€0.5M" }, hi_t: { fr: "1,0 M€", en: "€1.0M" },
+      note: { fr: "Marge à 40 %. 1 devis sur 3 accepté pour l'estimation haute, la moitié pour la basse.",
+              en: "Margin at 40%. 1 quote in 3 accepted for the high estimate, half of that for the low." } },
+    { lo: 310, hi: 640,
+      name: { fr: "Nouveaux contrats", en: "New contracts" },
+      range: { fr: "310–640 k€", en: "€310–640k" },
+      lo_t: { fr: "310 k€", en: "€310k" }, hi_t: { fr: "640 k€", en: "€640k" },
+      note: { fr: "Chiffre d'affaires en plus. 480 à 850 contrats signés.",
+              en: "Extra revenue. 480 to 850 contracts signed." } },
+    { lo: 1095, hi: 2040, total: true,
+      name: { fr: "Total", en: "Total" },
+      range: { fr: "1,1–2,0 M€", en: "€1.1–2.0M" },
+      lo_t: { fr: "1,1 M€", en: "€1.1M" }, hi_t: { fr: "2,0 M€", en: "€2.0M" },
+      note: { fr: "Somme des trois leviers.", en: "Sum of the three levers." } }
+  ];
+  var TXT = {
+    fr: { idf: "Île-de-France", lyon: "Lyon", target: "Objectif 75 %", lever: "Levier", low: "Bas", high: "Haut",
+          month: "Mois", hyp: "Hypothèse", plan: "Objectif du plan : 1 M€", axis: ["0", "0,5 M€", "1 M€", "1,5 M€", "2 M€"],
+          utilAria: "Taux d'occupation mensuel. Île-de-France passe de 43 % en février à 114 % en août. Lyon passe de 31 % à 92 %.",
+          gainAria: "Gain annuel par levier. Le total, de 1,1 à 2,0 millions d'euros, dépasse l'objectif de 1 million.",
+          flowAria: "Le parc installé alimente un moteur de score, qui remplit le planning d'hiver avec des visites chez le client. Chaque visite met à jour l'historique des machines." },
+    en: { idf: "Île-de-France", lyon: "Lyon", target: "Target 75%", lever: "Lever", low: "Low", high: "High",
+          month: "Month", hyp: "Assumption", plan: "Plan target: €1M", axis: ["0", "€0.5M", "€1M", "€1.5M", "€2M"],
+          utilAria: "Monthly utilisation. Île-de-France goes from 43% in February to 114% in August. Lyon goes from 31% to 92%.",
+          gainAria: "Annual gain per lever. The total, €1.1M to €2.0M, is above the €1M target.",
+          flowAria: "The installed base feeds a scoring engine, which fills the winter schedule with customer visits. Every visit updates the machine history." }
+  };
+
+  function pct(v) { return lang === "fr" ? v + "\u00a0%" : v + "%"; }
+  function s(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function placeTip(tip, box, x, y) {
+    tip.hidden = false;
+    var w = tip.offsetWidth, W = box.clientWidth;
+    var left = x + 14;
+    if (left + w > W) left = x - 14 - w;
+    tip.style.left = Math.max(0, left) + "px";
+    tip.style.top = y + "px";
+  }
+
+  /* ---------- chart 1: utilisation lines ---------- */
+  function renderUtil() {
+    var box = document.getElementById("util");
+    var W = Math.max(280, box.clientWidth), H = 320;
+    var m = { l: 46, r: 96, t: 28, b: 30 };
+    if (W < 520) m.r = 86;
+    var pw = W - m.l - m.r, ph = H - m.t - m.b, MAX = 125;
+    var x = function (i) { return m.l + i * pw / 11; };
+    var y = function (v) { return m.t + (MAX - v) / MAX * ph; };
+    var t = TXT[lang];
+    box.textContent = "";
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", tabindex: "0", "aria-label": t.utilAria });
+
+    [0, 25, 50, 75, 100, 125].forEach(function (v) {
+      svg.appendChild(s("line", { class: v === 0 ? "base" : "grid", x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v) }));
+      svg.appendChild(s("text", { class: "tick", x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, pct(v)));
+    });
+    var every = W < 560 ? 2 : 1;
+    MONTHS[lang].forEach(function (name, i) {
+      if (i % every) return;
+      svg.appendChild(s("text", { class: "tick", x: x(i), y: H - 8, "text-anchor": "middle" }, name));
+    });
+
+    svg.appendChild(s("line", { class: "ref", x1: m.l, x2: m.l + pw, y1: y(TARGET), y2: y(TARGET) }));
+    svg.appendChild(s("text", { class: "ref-lbl", x: m.l + pw, y: y(TARGET) - 7, "text-anchor": "end" }, t.target));
+
+    var cross = s("line", { class: "cross", y1: m.t, y2: m.t + ph, visibility: "hidden" });
+    svg.appendChild(cross);
+
+    [["idf", "l1", "d1"], ["lyon", "l2", "d2"]].forEach(function (d) {
+      var pts = UTIL[d[0]].map(function (v, i) { return x(i) + "," + y(v); }).join(" ");
+      svg.appendChild(s("polyline", { class: "line " + d[1], points: pts }));
+      var last = UTIL[d[0]][11];
+      svg.appendChild(s("circle", { class: "dot " + d[2], cx: x(11), cy: y(last), r: 4.5 }));
+      svg.appendChild(s("text", { class: "lbl", x: x(11) + 10, y: y(last) + 4 }, t[d[0]]));
+    });
+    /* selective labels: the August peak and the February low */
+    svg.appendChild(s("circle", { class: "dot d1", cx: x(8), cy: y(114), r: 4.5 }));
+    svg.appendChild(s("text", { class: "lbl-strong", x: x(8), y: y(114) - 10, "text-anchor": "middle" }, pct(114)));
+    svg.appendChild(s("circle", { class: "dot d2", cx: x(2), cy: y(31), r: 4.5 }));
+    svg.appendChild(s("text", { class: "lbl-strong", x: x(2), y: y(31) + 20, "text-anchor": "middle" }, pct(31)));
+
+    var h1 = s("circle", { class: "dot d1", r: 5, visibility: "hidden" });
+    var h2 = s("circle", { class: "dot d2", r: 5, visibility: "hidden" });
+    svg.appendChild(h1); svg.appendChild(h2);
+    box.appendChild(svg);
+
+    var tip = h("div", "tip"); tip.hidden = true; box.appendChild(tip);
+    var idx = null;
+    function show(i) {
+      idx = i;
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+      h1.setAttribute("cx", x(i)); h1.setAttribute("cy", y(UTIL.idf[i])); h1.setAttribute("visibility", "visible");
+      h2.setAttribute("cx", x(i)); h2.setAttribute("cy", y(UTIL.lyon[i])); h2.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      tip.appendChild(h("div", "tip-head", MONTHS[lang][i]));
+      [["idf", "--s1"], ["lyon", "--s2"]].forEach(function (d) {
+        var row = h("div", "tip-row");
+        var key = h("span", "tip-key"); key.style.background = "var(" + d[1] + ")";
+        row.appendChild(key);
+        row.appendChild(h("span", "tip-val", pct(UTIL[d[0]][i])));
+        row.appendChild(h("span", "tip-name", t[d[0]]));
+        tip.appendChild(row);
+      });
+      placeTip(tip, box, x(i), m.t);
+    }
+    function hide() {
+      tip.hidden = true;
+      [cross, h1, h2].forEach(function (e) { e.setAttribute("visibility", "hidden"); });
+    }
+    svg.addEventListener("pointermove", function (e) {
+      var r = svg.getBoundingClientRect();
+      var px = (e.clientX - r.left) * (W / r.width);
+      show(Math.max(0, Math.min(11, Math.round((px - m.l) / (pw / 11)))));
+    });
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("focus", function () { show(idx == null ? 8 : idx); });
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      var i = idx == null ? 8 : idx;
+      show(Math.max(0, Math.min(11, i + (e.key === "ArrowRight" ? 1 : -1))));
+    });
+
+    var tw = document.getElementById("util-table"); tw.textContent = "";
+    var tb = h("table"), tr = h("tr");
+    [t.month, t.idf, t.lyon].forEach(function (c) { tr.appendChild(h("th", null, c)); });
+    tb.appendChild(tr);
+    MONTHS[lang].forEach(function (name, i) {
+      var r = h("tr");
+      r.appendChild(h("td", null, name));
+      r.appendChild(h("td", null, pct(UTIL.idf[i])));
+      r.appendChild(h("td", null, pct(UTIL.lyon[i])));
+      tb.appendChild(r);
+    });
+    tw.appendChild(tb);
+  }
+
+  /* ---------- chart 2: gain ranges vs target ---------- */
+  function renderGain() {
+    var box = document.getElementById("gain");
+    var W = Math.max(280, box.clientWidth);
+    var m = { l: 4, r: 12, t: 30, b: 34 }, rowH = 54, gapTotal = 14;
+    var H = m.t + LEVERS.length * rowH + gapTotal + m.b;
+    var pw = W - m.l - m.r, MAX = 2400;
+    var x = function (v) { return m.l + v / MAX * pw; };
+    var t = TXT[lang];
+    box.textContent = "";
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "group", "aria-label": t.gainAria });
+    var plotBottom = H - m.b;
+
+    [0, 500, 1000, 1500, 2000].forEach(function (v, i) {
+      svg.appendChild(s("line", { class: v === 0 ? "base" : "grid", x1: x(v), x2: x(v), y1: m.t, y2: plotBottom }));
+      if (W < 480 && (i === 1 || i === 3)) return;
+      svg.appendChild(s("text", { class: "tick", x: x(v), y: H - 12, "text-anchor": i === 0 ? "start" : "middle" }, t.axis[i]));
+    });
+
+    var tip = h("div", "tip"); tip.hidden = true;
+    LEVERS.forEach(function (d, i) {
+      var y0 = m.t + i * rowH + (d.total ? gapTotal : 0);
+      if (d.total) svg.appendChild(s("line", { class: "sep", x1: m.l, x2: m.l + pw, y1: y0 + 2, y2: y0 + 2 }));
+      var g = s("g", { class: "row", tabindex: "0", role: "img",
+        "aria-label": d.name[lang] + ", " + d.lo_t[lang] + " – " + d.hi_t[lang] });
+      g.appendChild(s("rect", { class: "hit", x: m.l, y: y0 + 6, width: pw, height: rowH - 8, rx: 4 }));
+      g.appendChild(s("text", { class: d.total ? "lbl-strong" : "lbl", x: m.l + 6, y: y0 + 22 }, d.name[lang]));
+      var by = y0 + 31, bh = 14;
+      g.appendChild(s("rect", { class: d.total ? "bar-total" : "bar", x: x(d.lo), y: by, width: x(d.hi) - x(d.lo), height: bh, rx: 4 }));
+      var label = d.range[lang], lw = label.length * 7.4;
+      var right = x(d.hi) + 8 + lw <= m.l + pw;
+      /* no room after the bar (narrow screens): the label moves to the name line, above the bar end */
+      g.appendChild(s("text", { class: "lbl-strong", x: right ? x(d.hi) + 8 : x(d.hi), y: right ? by + 11.5 : y0 + 22, "text-anchor": right ? "start" : "end" }, label));
+      function show() {
+        tip.textContent = "";
+        tip.appendChild(h("div", "tip-head", d.name[lang]));
+        var row = h("div", "tip-row");
+        row.appendChild(h("span", "tip-val", d.lo_t[lang] + " – " + d.hi_t[lang]));
+        tip.appendChild(row);
+        tip.appendChild(h("div", "tip-note", d.note[lang]));
+        placeTip(tip, box, Math.min(x(d.lo), pw - 120), y0 + rowH);
+      }
+      function hide() { tip.hidden = true; }
+      g.addEventListener("pointerenter", show);
+      g.addEventListener("pointerleave", hide);
+      g.addEventListener("focus", show);
+      g.addEventListener("blur", hide);
+      svg.appendChild(g);
+    });
+
+    /* reference line over the bars */
+    svg.appendChild(s("line", { class: "ref", x1: x(1000), x2: x(1000), y1: m.t - 8, y2: plotBottom }));
+    var planW = t.plan.length * 6.8;
+    var planRight = x(1000) + 6 + planW <= m.l + pw;
+    svg.appendChild(s("text", { class: "ref-lbl", x: planRight ? x(1000) + 6 : x(1000) - 6, y: m.t - 12, "text-anchor": planRight ? "start" : "end" }, t.plan));
+
+    box.appendChild(svg);
+    box.appendChild(tip);
+
+    var tw = document.getElementById("gain-table"); tw.textContent = "";
+    var tb = h("table"), tr = h("tr");
+    [t.lever, t.low, t.high].forEach(function (c) { tr.appendChild(h("th", null, c)); });
+    var th = h("th", null, t.hyp); th.style.textAlign = "left"; tr.appendChild(th);
+    tb.appendChild(tr);
+    LEVERS.forEach(function (d) {
+      var r = h("tr");
+      r.appendChild(h("td", null, d.name[lang]));
+      r.appendChild(h("td", null, d.lo_t[lang]));
+      r.appendChild(h("td", null, d.hi_t[lang]));
+      r.appendChild(h("td", "note", d.note[lang]));
+      tb.appendChild(r);
+    });
+    tw.appendChild(tb);
+  }
+
+  /* ---------- language ---------- */
+  var nodes = Array.prototype.slice.call(document.querySelectorAll("[data-en]"));
+  var frText = nodes.map(function (n) { return n.textContent; });
+  function setLang(l) {
+    lang = l === "en" ? "en" : "fr";
+    document.documentElement.lang = lang;
+    nodes.forEach(function (n, i) { n.textContent = lang === "en" ? n.getAttribute("data-en") : frText[i]; });
+    document.getElementById("btn-fr").setAttribute("aria-pressed", String(lang === "fr"));
+    document.getElementById("btn-en").setAttribute("aria-pressed", String(lang === "en"));
+    document.getElementById("flow").setAttribute("aria-label", TXT[lang].flowAria);
+    renderUtil();
+    renderGain();
+  }
+  function fromHash() { return location.hash === "#en" ? "en" : "fr"; }
+  document.getElementById("btn-fr").addEventListener("click", function () { location.hash = "fr"; setLang("fr"); });
+  document.getElementById("btn-en").addEventListener("click", function () { location.hash = "en"; setLang("en"); });
+  window.addEventListener("hashchange", function () { if (fromHash() !== lang) setLang(fromHash()); });
+
+  var lastW = 0;
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(function () {
+      var w = document.getElementById("util").clientWidth;
+      if (w && Math.abs(w - lastW) > 1) { lastW = w; renderUtil(); renderGain(); }
+    }).observe(document.getElementById("util"));
+  }
+  setLang(fromHash());
+})();
+</script>
+</body>
+</html>

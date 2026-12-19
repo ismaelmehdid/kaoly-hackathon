@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La journée pleine</title>
+<meta name="claude:search" content="A bilingual (French and English) one-page visual explainer of a product idea for a commercial refrigeration repair company: an agent that fills empty technician days with billable work, starting with customers the technician already visits. It shows a technician-by-day grid of one real scheduled week, a list of second jobs waiting at planned customers, one technician's day before and after, a flow diagram and the value of the week. A language switch changes all text and charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one left-aligned column, 1040px max. Hero number, week grid,
+     second jobs, one day before and after, mechanism diagram, week value, method. */
+  --bg: #eef2f5;
+  --surface: #ffffff;
+  --surface-2: #f4f7f9;
+  --ink: #101a24;
+  --ink-2: #55626e;
+  --line: #dbe2e8;
+  --axis: #b9c3cc;
+  --accent: #1b64be;
+  --accent-mark: #257de0;
+  --accent-wash: #e3effc;
+  --accent-track: #cce3fd;
+  --q1: #84b9f3;
+  --q2: #338ced;
+  --q3: #1b64be;
+  --q4: #0e3d7e;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1015;
+    --surface: #151c23;
+    --surface-2: #1b242d;
+    --ink: #e9eef2;
+    --ink-2: #97a3ae;
+    --line: #27323c;
+    --axis: #40505d;
+    --accent: #6aabf1;
+    --accent-mark: #338ced;
+    --accent-wash: #16293f;
+    --accent-track: #1c3a5e;
+    --q1: #1757ac;
+    --q2: #257de0;
+    --q3: #6aabf1;
+    --q4: #b6d5f8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1015;
+  --surface: #151c23;
+  --surface-2: #1b242d;
+  --ink: #e9eef2;
+  --ink-2: #97a3ae;
+  --line: #27323c;
+  --axis: #40505d;
+  --accent: #6aabf1;
+  --accent-mark: #338ced;
+  --accent-wash: #16293f;
+  --accent-track: #1c3a5e;
+  --q1: #1757ac;
+  --q2: #257de0;
+  --q3: #6aabf1;
+  --q4: #b6d5f8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 20px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(38px, 7vw, 68px); line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; font-weight: 650; letter-spacing: -0.01em; }
+h3 { font-size: 19px; line-height: 1.25; font-weight: 650; }
+p { margin: 0; }
+.lede { font-size: 19px; max-width: 62ch; }
+.sub { color: var(--ink-2); max-width: 68ch; }
+section { display: flex; flex-direction: column; gap: 20px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.src { font-size: 13px; color: var(--ink-2); letter-spacing: 0.01em; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.lang button { font: 500 14px/1 var(--font-body); padding: 9px 14px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.intro { gap: 18px; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 28px 40px;
+  align-items: end;
+  padding-top: 8px;
+  border-top: 2px solid var(--ink);
+}
+.hero-label { font-size: 15px; color: var(--ink-2); padding-top: 14px; max-width: 36ch; }
+.hero-value { font-family: var(--font-display); font-weight: 700; font-size: clamp(88px, 18vw, 168px); line-height: 0.92; letter-spacing: -0.03em; }
+.hero-note { color: var(--ink-2); max-width: 40ch; margin-top: 10px; }
+.tiles { display: grid; border-top: 1px solid var(--line); }
+.tile { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tile-label { font-size: 14px; color: var(--ink-2); }
+.tile-value { font-family: var(--font-display); font-weight: 650; font-size: 30px; line-height: 1; white-space: nowrap; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.chart-title { font-weight: 600; font-size: 16px; }
+.chart-sub { font-size: 13.5px; color: var(--ink-2); }
+.chart { position: relative; width: 100%; }
+.chart.scroll { overflow-x: auto; }
+.chart svg { display: block; outline: none; }
+.chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.tick { fill: var(--ink-2); font: 12px var(--font-body); font-variant-numeric: tabular-nums; }
+.grp { fill: var(--ink); font: 600 12.5px var(--font-body); }
+.c0 { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+.c1 { fill: var(--q1); } .c2 { fill: var(--q2); } .c3 { fill: var(--q3); } .c4 { fill: var(--q4); }
+.abs { fill: var(--axis); }
+.cursor { fill: none; stroke: var(--ink); stroke-width: 2; }
+.tip {
+  position: absolute; top: 0; left: 0;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(16, 26, 36, 0.14);
+  padding: 9px 11px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  z-index: 2;
+}
+.tip-head { color: var(--ink-2); margin-bottom: 2px; }
+.tip-val { font-weight: 600; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.legend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.k { width: 13px; height: 13px; border-radius: 2px; flex: none; }
+.k0 { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.k1 { background: var(--q1); } .k2 { background: var(--q2); } .k3 { background: var(--q3); } .k4 { background: var(--q4); }
+.kabs { width: 13px; height: 13px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.kabs::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--axis); }
+
+details.data { font-size: 13.5px; }
+details.data summary { cursor: pointer; color: var(--accent); width: fit-content; }
+details.data summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.tbl-wrap { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th { font-weight: 600; color: var(--ink-2); }
+
+.callout { border-left: 3px solid var(--accent-mark); padding: 2px 0 2px 14px; max-width: 70ch; font-size: 15px; }
+
+/* meter list */
+.mlist { display: flex; flex-direction: column; gap: 18px; }
+.mrow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; }
+.mname { font-weight: 600; font-size: 15px; }
+.mnote { grid-column: 1 / -1; font-size: 13.5px; color: var(--ink-2); }
+.mfig { font-family: var(--font-display); font-weight: 650; font-size: 22px; white-space: nowrap; }
+.mfig small { font: 400 13px var(--font-body); color: var(--ink-2); }
+.meter { height: 8px; border-radius: 4px; background: var(--accent-track); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent-mark); border-radius: 4px; }
+
+/* one day, before and after */
+.days { display: flex; flex-direction: column; gap: 18px; }
+.dayrow { display: flex; flex-direction: column; gap: 8px; }
+.daylabel { font-weight: 600; font-size: 15px; }
+.slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 14px repeat(2, minmax(0, 1fr)); gap: 6px; }
+.slot { border-radius: 6px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; min-height: 132px; font-size: 14px; }
+.slot-time { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.slot-title { font-weight: 600; line-height: 1.3; }
+.slot-detail { color: var(--ink-2); line-height: 1.4; }
+.slot-money { margin-top: auto; padding-top: 6px; font-weight: 600; }
+.slot.planned { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--axis); }
+.slot.empty { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.slot.empty .slot-title { font-weight: 400; color: var(--ink-2); }
+.slot.added { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--accent-mark); }
+.slot.added .slot-detail { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 15px; }
+.facts li { padding-left: 14px; position: relative; }
+.facts li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 2px; background: var(--axis); }
+.sms { background: var(--accent-wash); border-radius: 14px 14px 14px 4px; padding: 14px 16px; font-size: 15px; line-height: 1.5; max-width: 46ch; }
+.sms-meta { font-size: 13px; color: var(--ink-2); }
+.reply { align-self: flex-end; background: var(--ink); color: var(--bg); border-radius: 14px 14px 4px 14px; padding: 8px 16px; font-weight: 600; font-size: 15px; }
+
+/* diagram */
+figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.flow-wrap { overflow-x: auto; }
+.flow { display: block; width: 100%; min-width: 720px; height: auto; color: var(--ink); }
+.flow .box { fill: var(--surface-2); stroke: var(--axis); stroke-width: 1; }
+.flow .box-key { fill: var(--accent-wash); stroke: var(--accent-mark); stroke-width: 1.5; }
+.flow .t-head { font: 600 13px var(--font-body); fill: currentColor; }
+.flow .t-body { font: 12px var(--font-body); fill: var(--ink-2); }
+.flow .t-arrow { font: 500 11.5px var(--font-body); fill: currentColor; }
+.flow .arrow { stroke: currentColor; stroke-width: 1.5; fill: none; }
+figcaption { font-size: 14px; color: var(--ink-2); max-width: 70ch; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.stat-value { font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1; white-space: nowrap; }
+.stat p { font-size: 15px; color: var(--ink-2); }
+.notes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink-2); max-width: 78ch; }
+
+@media (max-width: 720px) {
+  .hero { grid-template-columns: 1fr; }
+  .page { gap: 44px; padding: 16px 16px 56px; }
+  .card { padding: 16px; }
+  .slots { grid-template-columns: 1fr; }
+  .slots .lunch { display: none; }
+  .slot { min-height: 0; }
+  .mrow { grid-template-columns: minmax(0, 1fr) auto; }
+  .mrow .meter { grid-column: 1 / -1; grid-row: 2; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <p class="src" data-en="Brévane Froid &amp; Cuisine · live schedule, 1 to 5 December 2026">Brévane Froid &amp; Cuisine · planning en cours, du 1er au 5 décembre 2026</p>
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" id="btn-fr" aria-pressed="true">Français</button>
+      <button type="button" id="btn-en" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <section class="intro">
+    <h1 data-en="The full day">La journée pleine</h1>
+    <p class="lede" data-en="Everyone at Brévane says the company is short of technicians. This week's schedule says something else. Nearly one technician day in two has no visit planned. The full day is an agent that fills those days with billable work, starting with the customers the technician already visits.">Tout le monde chez Brévane dit que l'entreprise manque de techniciens. Le planning de cette semaine dit autre chose. Près d'une journée de technicien sur deux n'a aucune intervention prévue. La journée pleine est un agent qui remplit ces journées avec du travail facturable, en commençant par les clients que le technicien voit déjà.</p>
+  </section>
+
+  <section class="hero" aria-labelledby="hero-label">
+    <div>
+      <p class="hero-label" id="hero-label" data-en="Technician days with no visit planned, 1 to 5 December 2026">Journées de technicien sans aucune intervention planifiée, du 1er au 5 décembre 2026</p>
+      <p class="hero-value">107</p>
+      <p class="hero-note" data-en="Out of 235 technician days worked that week, across Île-de-France and Lyon.">Sur 235 journées de technicien travaillées cette semaine-là, en Île-de-France et à Lyon.</p>
+    </div>
+    <div class="tiles">
+      <div class="tile">
+        <span class="tile-label" data-en="Visits planned for the week">Interventions planifiées dans la semaine</span>
+        <span class="tile-value">190</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label" data-en="Days with a single visit">Journées avec une seule intervention</span>
+        <span class="tile-value">84</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label" data-en="Planned visits where a second job is waiting on site">Visites planifiées où un second travail attend sur place</span>
+        <span class="tile-value" data-en="115 of 190">115 sur 190</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label" data-en="Hires and investment needed">Embauches et investissement nécessaires</span>
+        <span class="tile-value">0</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-en="The week, technician by technician">La semaine, technicien par technicien</h2>
+    <div class="card">
+      <div>
+        <p class="chart-title" data-en="Visits planned per technician and per day">Interventions planifiées par technicien et par jour</p>
+        <p class="chart-sub" data-en="One column per technician, one row per day. Within each branch, technicians are sorted from the emptiest week to the fullest.">Une colonne par technicien, une ligne par jour. Dans chaque agence, les techniciens sont triés de la semaine la plus vide à la plus remplie.</p>
+      </div>
+      <div class="chart scroll" id="week"></div>
+      <div class="legend" id="week-legend"></div>
+      <details class="data">
+        <summary data-en="Show the data">Voir les données</summary>
+        <div class="tbl-wrap" id="week-table"></div>
+      </details>
+    </div>
+    <p class="callout" data-en="In interview, a senior technician talks about “around 3 service calls per day”. This week's schedule holds 190 visits for 235 technician days, which is 0.8 per day before the week's breakdowns come in.">En entretien, un technicien senior parle d'«&nbsp;environ 3 interventions par jour&nbsp;». Le planning de cette semaine contient 190 visites pour 235 journées de technicien, soit 0,8 par jour avant l'arrivée des pannes de la semaine.</p>
+  </section>
+
+  <section>
+    <h2 data-en="What is already waiting at this week's customers">Ce qui attend déjà chez les clients de la semaine</h2>
+    <p class="sub" data-en="The technician is going there anyway. No extra travel. Each line counts planned visits out of 190.">Le technicien y va de toute façon. Aucun trajet en plus. Chaque ligne compte des visites planifiées, sur 190.</p>
+    <div class="card">
+      <div class="mlist">
+        <div class="mrow">
+          <span class="mname" data-en="An overdue mandatory leak inspection">Un contrôle d'étanchéité obligatoire en retard</span>
+          <div class="meter" role="img" aria-label="67 / 190"><i style="width:35.3%"></i></div>
+          <span class="mfig">67</span>
+          <span class="mnote" data-en="105 machines to inspect, €15,035 at the 2026 rate card.">105 machines à contrôler, soit 15&nbsp;035&nbsp;€ au tarif 2026.</span>
+        </div>
+        <div class="mrow">
+          <span class="mname" data-en="A machine that keeps failing and was never quoted for replacement">Une machine à pannes répétées, jamais chiffrée en remplacement</span>
+          <div class="meter" role="img" aria-label="61 / 190"><i style="width:32.1%"></i></div>
+          <span class="mfig">61</span>
+          <span class="mnote" data-en="81 machines with 3 breakdowns or more in 24 months.">81 machines avec 3 pannes ou plus en 24 mois.</span>
+        </div>
+        <div class="mrow">
+          <span class="mname" data-en="A customer with no contract and 3 breakdowns or more this year">Un client sans contrat avec 3 pannes ou plus dans l'année</span>
+          <div class="meter" role="img" aria-label="78 / 190"><i style="width:41.1%"></i></div>
+          <span class="mfig">78</span>
+          <span class="mnote" data-en="75 distinct customers. None has an active contract.">75 clients distincts. Aucun n'a de contrat actif.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-en="One real day, before and after">Une journée réelle, avant et après</h2>
+    <p class="sub" data-en="Technician E068, refrigeration technician in Île-de-France, Wednesday 2 December. The company schedules in four two-hour slots.">Technicien E068, frigoriste en Île-de-France, mercredi 2 décembre. L'entreprise planifie en quatre créneaux de deux heures.</p>
+    <div class="card days">
+      <div class="dayrow">
+        <p class="daylabel"><span data-en="In the schedule today">Dans le planning aujourd'hui</span></p>
+        <div class="slots">
+          <div class="slot planned">
+            <span class="slot-time">08:00 – 10:00</span>
+            <span class="slot-title" data-en="Return visit, central kitchen in Saint-Ouen">Retour, cuisine centrale à Saint-Ouen</span>
+            <span class="slot-detail" data-en="Dishwasher. The pump has arrived.">Lave-vaisselle. La pompe est arrivée.</span>
+          </div>
+          <div class="slot empty">
+            <span class="slot-time">10:00 – 12:00</span>
+            <span class="slot-title" data-en="Nothing planned">Rien de prévu</span>
+          </div>
+          <span class="lunch" aria-hidden="true"></span>
+          <div class="slot empty">
+            <span class="slot-time">13:30 – 15:30</span>
+            <span class="slot-title" data-en="Nothing planned">Rien de prévu</span>
+          </div>
+          <div class="slot empty">
+            <span class="slot-time">15:30 – 17:30</span>
+            <span class="slot-title" data-en="Nothing planned">Rien de prévu</span>
+          </div>
+        </div>
+      </div>
+      <div class="dayrow">
+        <p class="daylabel"><span data-en="Proposed by the agent">Proposé par l'agent</span></p>
+        <div class="slots">
+          <div class="slot planned">
+            <span class="slot-time">08:00 – 10:00</span>
+            <span class="slot-title" data-en="Return visit, central kitchen in Saint-Ouen">Retour, cuisine centrale à Saint-Ouen</span>
+            <span class="slot-detail" data-en="Unchanged.">Inchangé.</span>
+          </div>
+          <div class="slot added">
+            <span class="slot-time">10:00 – 12:00</span>
+            <span class="slot-title" data-en="Same customer, no travel">Même client, sans trajet</span>
+            <span class="slot-detail" data-en="2 leak inspections. Replacement quote for the ice machine and contract offer handed over on site.">2 contrôles d'étanchéité. Devis de remplacement de la machine à glaçons et offre de contrat remis sur place.</span>
+            <span class="slot-money" data-en="+€290">+290&nbsp;€</span>
+          </div>
+          <span class="lunch" aria-hidden="true"></span>
+          <div class="slot added">
+            <span class="slot-time">13:30 – 15:30</span>
+            <span class="slot-title" data-en="Le Bistrot Olivier, same town">Le Bistrot Olivier, même commune</span>
+            <span class="slot-detail" data-en="2 overdue leak inspections. Booked once the customer replies.">2 contrôles d'étanchéité en retard. Confirmé quand le client répond.</span>
+            <span class="slot-money" data-en="+€290">+290&nbsp;€</span>
+          </div>
+          <div class="slot empty">
+            <span class="slot-time">15:30 – 17:30</span>
+            <span class="slot-title" data-en="Kept free for the day's breakdowns">Gardé libre pour les pannes du jour</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3 data-en="What the agent knows about the morning customer">Ce que l'agent sait du client du matin</h3>
+        <ul class="facts">
+          <li data-en="12 machines, no contract.">12 machines, aucun contrat.</li>
+          <li data-en="10 breakdowns in 12 months, €2,365 invoiced visit by visit.">10 pannes en 12 mois, 2&nbsp;365&nbsp;€ facturés à l'intervention.</li>
+          <li data-en="Positive cold room from 2014, 16.7 t CO₂ eq. Last leak inspection on 9 April 2022.">Chambre froide positive de 2014, 16,7&nbsp;t éq. CO₂. Dernier contrôle d'étanchéité le 9 avril 2022.</li>
+          <li data-en="Blast chiller from 2023, 6.4 t CO₂ eq. Never inspected.">Cellule de refroidissement de 2023, 6,4&nbsp;t éq. CO₂. Jamais contrôlée.</li>
+          <li data-en="Ice machine from 2009: 4 breakdowns in 24 months, €1,222 of repairs.">Machine à glaçons de 2009&nbsp;: 4 pannes en 24 mois, 1&nbsp;222&nbsp;€ de réparations.</li>
+          <li data-en="No quote of any kind in 24 months of history. A Confort contract for 12 machines costs €2,210 a year at the 2026 list price.">Aucun devis, de remplacement ou de contrat, en 24 mois d'historique. Un contrat Confort pour 12 machines coûte 2&nbsp;210&nbsp;€ par an au tarif 2026.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 data-en="The message the agent drafts for the afternoon customer">Le message que l'agent rédige pour le client de l'après-midi</h3>
+        <p class="sms" data-en="Hello, this is Brévane Froid &amp; Cuisine. The mandatory leak inspection of your positive cold room and your blast chiller is due. Our technician is in Saint-Ouen on Wednesday 2 December and can come between 1:30 pm and 3:30 pm. Price: €145 excl. VAT per unit. Reply YES to confirm.">Bonjour, ici Brévane Froid &amp; Cuisine. Le contrôle d'étanchéité obligatoire de votre chambre froide positive et de votre cellule de refroidissement est à faire. Notre technicien est à Saint-Ouen mercredi 2 décembre et peut passer entre 13&nbsp;h&nbsp;30 et 15&nbsp;h&nbsp;30. Tarif&nbsp;: 145&nbsp;€ HT par appareil. Répondez OUI pour confirmer.</p>
+        <span class="reply" data-en="YES">OUI</span>
+        <p class="sms-meta" data-en="Sent in French by SMS or WhatsApp once the dispatcher approves. Shown here in translation. The slot enters the schedule when the customer replies.">Envoyé par SMS ou WhatsApp après validation du planificateur. Le créneau entre dans le planning quand le client répond.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-en="How it works">Comment ça marche</h2>
+    <figure>
+      <div class="flow-wrap">
+        <svg class="flow" id="flow" viewBox="0 0 971 250" role="img" aria-label="Chaque matin, l'agent lit le planning et le parc, propose une journée au planificateur, qui valide. Les messages partent aux clients et la journée arrive sur le téléphone du technicien.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+
+          <rect class="box" x="0.5" y="40.5" width="175" height="120" rx="6"/>
+          <text class="t-head" x="14" y="66" data-en="Schedule and base">Planning et parc</text>
+          <text class="t-body" x="14" y="92" data-en="190 planned visits">190 visites prévues</text>
+          <text class="t-body" x="14" y="112" data-en="28,580 machines">28 580 machines</text>
+          <text class="t-body" x="14" y="132" data-en="54,000 past visits">54 000 interventions</text>
+
+          <rect class="box-key" x="265.5" y="40.5" width="175" height="120" rx="6"/>
+          <text class="t-head" x="279" y="66">Agent</text>
+          <text class="t-body" x="279" y="92" data-en="second job on site">second travail sur place</text>
+          <text class="t-body" x="279" y="112" data-en="idle slots, same town">créneaux vides, même ville</text>
+          <text class="t-body" x="279" y="132" data-en="slack for breakdowns">réserve pour les pannes</text>
+
+          <rect class="box" x="530.5" y="40.5" width="175" height="120" rx="6"/>
+          <text class="t-head" x="544" y="66" data-en="Dispatcher">Planificateur</text>
+          <text class="t-body" x="544" y="92" data-en="sees the proposal">voit la proposition</text>
+          <text class="t-body" x="544" y="112" data-en="approves in one click">valide en un clic</text>
+          <text class="t-body" x="544" y="132" data-en="can change anything">peut tout modifier</text>
+
+          <rect class="box" x="795.5" y="40.5" width="175" height="120" rx="6"/>
+          <text class="t-head" x="809" y="66" data-en="Customer, technician">Client et technicien</text>
+          <text class="t-body" x="809" y="92" data-en="SMS, reply YES">SMS, répondre OUI</text>
+          <text class="t-body" x="809" y="112" data-en="day on the phone">journée sur téléphone</text>
+          <text class="t-body" x="809" y="132" data-en="in French">en français</text>
+
+          <line class="arrow" x1="181" y1="100" x2="259" y2="100" marker-end="url(#ah)"/>
+          <text class="t-arrow" x="220" y="78" text-anchor="middle" data-en="every morning,">chaque matin,</text>
+          <text class="t-arrow" x="220" y="92" text-anchor="middle" data-en="reads the plan">lit le plan</text>
+
+          <line class="arrow" x1="446" y1="100" x2="524" y2="100" marker-end="url(#ah)"/>
+          <text class="t-arrow" x="485" y="78" text-anchor="middle" data-en="proposes">propose</text>
+          <text class="t-arrow" x="485" y="92" text-anchor="middle" data-en="the day">la journée</text>
+
+          <line class="arrow" x1="711" y1="100" x2="789" y2="100" marker-end="url(#ah)"/>
+          <text class="t-arrow" x="750" y="78" text-anchor="middle" data-en="sends">envoie</text>
+          <text class="t-arrow" x="750" y="92" text-anchor="middle" data-en="the messages">les messages</text>
+
+          <path class="arrow" d="M883 166 V214 H353 V167" marker-end="url(#ah)"/>
+          <text class="t-arrow" x="618" y="236" text-anchor="middle" data-en="at each new breakdown or refusal, the agent recomputes the day">à chaque nouvelle panne ou refus, l'agent recalcule la journée</text>
+        </svg>
+      </div>
+      <figcaption data-en="The agent never books anything by itself. It proposes, the dispatcher approves, the customer confirms. A slot is always kept free for the day's emergencies.">L'agent ne réserve jamais rien seul. Il propose, le planificateur valide, le client confirme. Un créneau reste toujours libre pour les urgences du jour.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2 data-en="What this one week is worth">Ce que vaut cette seule semaine</h2>
+    <div class="stats">
+      <div class="card stat">
+        <span class="stat-value" data-en="€15,035">15&nbsp;035&nbsp;€</span>
+        <p data-en="105 leak inspections at customers already on the week's schedule. No extra travel.">105 contrôles d'étanchéité chez des clients déjà au planning de la semaine. Aucun trajet en plus.</p>
+      </div>
+      <div class="card stat">
+        <span class="stat-value" data-en="480 h">480&nbsp;h</span>
+        <p data-en="Hours still free once the week's breakdowns are counted, using the real utilisation of December 2025.">Heures encore libres une fois comptées les pannes de la semaine, avec l'occupation réelle de décembre 2025.</p>
+      </div>
+      <div class="card stat">
+        <span class="stat-value" data-en="€43,000">43&nbsp;000&nbsp;€</span>
+        <p data-en="About 300 more inspections if those hours go to overdue leak checks. 3,495 machines are overdue today.">Environ 300 contrôles de plus si ces heures servent aux contrôles en retard. 3&nbsp;495 machines sont en retard aujourd'hui.</p>
+      </div>
+    </div>
+    <p class="sub" data-en="December is the quietest month. Over a year, the same gap adds up to 18,600 paid hours with no visit.">Décembre est le mois le plus calme. Sur un an, le même écart représente 18&nbsp;600 heures payées sans intervention.</p>
+  </section>
+
+  <section>
+    <h2 data-en="Method and assumptions">Méthode et hypothèses</h2>
+    <ul class="notes">
+      <li data-en="Source: Brévane export of 1 December 2026. The week comes from the live schedule (190 lines) and the technician roster. Saturday is on-call duty for 14 technicians.">Source&nbsp;: export Brévane du 1er décembre 2026. La semaine vient du planning en cours (190 lignes) et du planning des techniciens. Le samedi est une astreinte de 14 techniciens.</li>
+      <li data-en="The schedule is a snapshot taken on 1 December. Breakdowns will be added during the week. The 480 hours allow for that: December 2025 utilisation was 48% in Île-de-France and 40% in Lyon, against a 75% target.">Le planning est une photo prise le 1er décembre. Des pannes s'ajouteront dans la semaine. Les 480 heures en tiennent compte&nbsp;: l'occupation de décembre 2025 était de 48&nbsp;% en Île-de-France et 40&nbsp;% à Lyon, pour un objectif de 75&nbsp;%.</li>
+      <li data-en="Overdue inspection: machine outside any active contract, charge of 5 t CO₂ eq. or more, last inspection missing or older than 12 months. Price: €145 in Île-de-France, €135 in Lyon.">Contrôle en retard&nbsp;: machine hors contrat actif, charge d'au moins 5&nbsp;t éq. CO₂, dernier contrôle absent ou vieux de plus de 12 mois. Tarif&nbsp;: 145&nbsp;€ en Île-de-France, 135&nbsp;€ à Lyon.</li>
+      <li data-en="An inspection takes 46 minutes on site plus 48 minutes of travel, the averages measured in Île-de-France.">Un contrôle prend 46 minutes sur site et 48 minutes de trajet, moyennes mesurées en Île-de-France.</li>
+      <li data-en="The day shown is a proposal. The two added slots depend on the customers agreeing. Proximity means the same town, because real distances are not in the data.">La journée montrée est une proposition. Les deux créneaux ajoutés dépendent de l'accord des clients. La proximité se limite à la même commune, car les distances réelles ne sont pas dans les données.</li>
+      <li data-en="Customer and technician names come from a fully synthetic data set.">Les noms de clients et de techniciens viennent d'un jeu de données entièrement synthétique.</li>
+    </ul>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var lang = "fr";
+
+  /* Live week, 1 to 5 December 2026: [technician, branch, cells Tue..Sat].
+     Number = visits planned that day. c = leave, m = sick, f = training, x = not rostered. */
+  var WEEK = [["E060","IDF",[0,0,"c",0,"x"]],["E074","IDF",[0,0,0,0,"x"]],["E088","IDF",[0,0,"c","c","x"]],["E053","IDF",[0,0,1,0,"x"]],["E069","IDF",["c",1,"f",0,"x"]],["E083","IDF",[0,0,1,"c","x"]],["E054","IDF",[0,0,0,0,2]],["E056","IDF",[0,0,0,2,0]],["E062","IDF",[0,0,1,1,"x"]],["E063","IDF",[2,0,0,0,"x"]],["E066","IDF",[1,1,0,0,"x"]],["E067","IDF",["f",0,1,1,"x"]],["E068","IDF",[0,1,1,0,"x"]],["E075","IDF",[1,0,0,1,"x"]],["E076","IDF",[0,1,"c",1,"x"]],["E081","IDF",[1,0,1,0,"x"]],["E084","IDF",[0,0,1,1,"x"]],["E049","IDF",["c",1,0,2,"x"]],["E050","IDF",[1,0,"c",2,"x"]],["E052","IDF",[0,0,0,3,"x"]],["E061","IDF",[1,1,0,0,1]],["E070","IDF",[0,0,0,3,"x"]],["E082","IDF",[1,0,1,1,"x"]],["E086","IDF",[1,1,0,1,"x"]],["E087","IDF",[0,1,1,1,"x"]],["E090","IDF",[1,1,0,1,"x"]],["E091","IDF",[1,0,1,1,"x"]],["E079","IDF",[0,2,"f",2,"x"]],["E080","IDF",[0,2,"c",1,1]],["E089","IDF",[2,1,1,"m",0]],["E051","IDF",[1,0,1,0,3]],["E055","IDF",[3,1,0,1,"x"]],["E057","IDF",[4,1,0,0,"x"]],["E059","IDF",[3,0,"m",2,"x"]],["E064","IDF",[1,2,0,1,1]],["E065","IDF",[1,1,0,1,2]],["E071","IDF",[3,2,0,0,"x"]],["E072","IDF",[4,0,0,1,"x"]],["E077","IDF",[1,1,0,"c",3]],["E078","IDF",["c",1,0,1,3]],["E048","IDF",[1,3,0,2,"x"]],["E058","IDF",[3,1,2,0,"x"]],["E073","IDF",[1,3,0,2,"x"]],["E085","IDF",[4,0,3,1,"x"]],["E095","LYON",["c",0,1,0,"x"]],["E100","LYON",[0,0,0,1,"x"]],["E103","LYON",[0,0,1,0,"x"]],["E108","LYON",[0,0,0,1,"x"]],["E094","LYON",[0,0,2,0,"x"]],["E099","LYON",[0,"c",0,2,"x"]],["E102","LYON",[0,2,0,0,"x"]],["E107","LYON",[0,"m",1,"c",1]],["E109","LYON",[0,0,"f",2,"x"]],["E092","LYON",[0,2,"c",1,"x"]],["E096","LYON",["c",0,1,2,"x"]],["E097","LYON",[2,1,0,0,0]],["E104","LYON",[2,"c",1,"f","x"]],["E105","LYON",[0,2,0,1,"x"]],["E093","LYON",[1,0,2,1,"x"]],["E101","LYON",[2,0,1,1,"x"]],["E098","LYON",["c",1,1,1,2]],["E106","LYON",[1,1,1,"c",2]]];
+  var N_IDF = WEEK.filter(function (t) { return t[1] === "IDF"; }).length;
+
+  var TXT = {
+    fr: { days: ["Mar. 1", "Mer. 2", "Jeu. 3", "Ven. 4", "Sam. 5"],
+          daysLong: ["mardi 1er décembre", "mercredi 2 décembre", "jeudi 3 décembre", "vendredi 4 décembre", "samedi 5 décembre"],
+          idf: "Île-de-France", lyon: "Lyon", techs: " techniciens",
+          n: function (v) { return v === 0 ? "Aucune intervention planifiée" : v === 1 ? "1 intervention planifiée" : v + " interventions planifiées"; },
+          c: "En congé", m: "En arrêt maladie", f: "En formation", x: "Pas au planning ce jour-là",
+          lg: ["Aucune intervention", "1 intervention", "2", "3", "4", "Absent"], daysUnit: " journées",
+          th: ["Interventions planifiées", "Île-de-France", "Lyon", "Total"], worked: "Journées travaillées", visits: "Interventions planifiées",
+          weekAria: "Grille de la semaine. 107 des 235 journées de technicien n'ont aucune intervention planifiée, 84 en ont une seule.",
+          flowAria: "Chaque matin, l'agent lit le planning et le parc, propose une journée au planificateur, qui valide. Les messages partent aux clients et la journée arrive sur le téléphone du technicien." },
+    en: { days: ["Tue 1", "Wed 2", "Thu 3", "Fri 4", "Sat 5"],
+          daysLong: ["Tuesday 1 December", "Wednesday 2 December", "Thursday 3 December", "Friday 4 December", "Saturday 5 December"],
+          idf: "Île-de-France", lyon: "Lyon", techs: " technicians",
+          n: function (v) { return v === 0 ? "No visit planned" : v === 1 ? "1 visit planned" : v + " visits planned"; },
+          c: "On leave", m: "On sick leave", f: "In training", x: "Not rostered that day",
+          lg: ["No visit", "1 visit", "2", "3", "4", "Absent"], daysUnit: " days",
+          th: ["Visits planned", "Île-de-France", "Lyon", "Total"], worked: "Days worked", visits: "Visits planned",
+          weekAria: "Grid of the week. 107 of the 235 technician days have no visit planned, 84 have a single one.",
+          flowAria: "Every morning the agent reads the schedule and the installed base and proposes a day to the dispatcher, who approves. Messages go to customers and the day reaches the technician's phone." }
+  };
+
+  function s(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function count(branch, test) {
+    var n = 0;
+    WEEK.forEach(function (t) { if (!branch || t[1] === branch) t[2].forEach(function (v) { if (test(v)) n++; }); });
+    return n;
+  }
+  function isNum(v) { return typeof v === "number"; }
+
+  /* ---------- week grid ---------- */
+  function renderWeek() {
+    var box = document.getElementById("week");
+    var t = TXT[lang];
+    var W = Math.max(760, box.clientWidth);
+    var left = 58, gapG = 26, top = 26, n = WEEK.length;
+    var cell = Math.floor((W - left - gapG - 2) / n), size = cell - 2;
+    var H = top + 5 * cell + 6;
+    var x = function (c) { return left + c * cell + (c >= N_IDF ? gapG : 0); };
+    var y = function (r) { return top + r * cell; };
+    box.textContent = "";
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", tabindex: "0", "aria-label": t.weekAria });
+
+    svg.appendChild(s("text", { class: "grp", x: x(0), y: 13 }, t.idf + " · " + N_IDF + t.techs));
+    svg.appendChild(s("text", { class: "grp", x: x(N_IDF), y: 13 }, t.lyon + " · " + (n - N_IDF) + t.techs));
+    t.days.forEach(function (d, r) {
+      svg.appendChild(s("text", { class: "tick", x: 0, y: y(r) + size / 2 + 4 }, d));
+    });
+    WEEK.forEach(function (tech, c) {
+      tech[2].forEach(function (v, r) {
+        if (v === "x") return;
+        if (isNum(v)) {
+          var inset = v === 0 ? 0.75 : 0;
+          svg.appendChild(s("rect", { class: "c" + v, x: x(c) + inset, y: y(r) + inset, width: size - 2 * inset, height: size - 2 * inset, rx: 2 }));
+        } else {
+          svg.appendChild(s("circle", { class: "abs", cx: x(c) + size / 2, cy: y(r) + size / 2, r: 2 }));
+        }
+      });
+    });
+    var cur = s("rect", { class: "cursor", width: size + 4, height: size + 4, rx: 3, visibility: "hidden" });
+    svg.appendChild(cur);
+    box.appendChild(svg);
+
+    var tip = h("div", "tip"); tip.hidden = true; box.appendChild(tip);
+    var pos = null;
+    function show(c, r) {
+      pos = [c, r];
+      var tech = WEEK[c], v = tech[2][r];
+      cur.setAttribute("x", x(c) - 2); cur.setAttribute("y", y(r) - 2); cur.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      tip.appendChild(h("div", "tip-head", tech[0] + " · " + (tech[1] === "IDF" ? t.idf : t.lyon) + " · " + t.daysLong[r]));
+      tip.appendChild(h("div", "tip-val", isNum(v) ? t.n(v) : t[v]));
+      tip.hidden = false;
+      var tw = tip.offsetWidth, lx = x(c) + cell + 8;
+      if (lx + tw > W) lx = x(c) - 8 - tw;
+      tip.style.left = Math.max(0, lx) + "px";
+      tip.style.top = Math.max(0, Math.min(y(r) - 6, H - tip.offsetHeight)) + "px";
+    }
+    function hide() { tip.hidden = true; cur.setAttribute("visibility", "hidden"); }
+    svg.addEventListener("pointermove", function (e) {
+      var b = svg.getBoundingClientRect();
+      var px = (e.clientX - b.left) * (W / b.width), py = (e.clientY - b.top) * (H / b.height);
+      var c = px >= x(N_IDF) ? N_IDF + Math.floor((px - x(N_IDF)) / cell) : Math.floor((px - left) / cell);
+      var r = Math.floor((py - top) / cell);
+      if (c < 0 || c >= n || r < 0 || r > 4 || (px >= x(N_IDF - 1) + cell && px < x(N_IDF))) { hide(); return; }
+      show(c, r);
+    });
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("focus", function () { if (pos) show(pos[0], pos[1]); else show(12, 1); });
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", function (e) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      var p = pos || [12, 1];
+      show(Math.max(0, Math.min(n - 1, p[0] + d[0])), Math.max(0, Math.min(4, p[1] + d[1])));
+    });
+
+    /* legend with counts */
+    var lg = document.getElementById("week-legend"); lg.textContent = "";
+    [0, 1, 2, 3, 4].forEach(function (v) {
+      var item = h("span");
+      item.appendChild(h("i", "k k" + v));
+      item.appendChild(document.createTextNode(t.lg[v] + " · "));
+      item.appendChild(h("b", null, String(count(null, function (z) { return z === v; }))));
+      lg.appendChild(item);
+    });
+    var ab = h("span");
+    ab.appendChild(h("i", "kabs"));
+    ab.appendChild(document.createTextNode(t.lg[5] + " · "));
+    ab.appendChild(h("b", null, String(count(null, function (z) { return z === "c" || z === "m" || z === "f"; }))));
+    lg.appendChild(ab);
+
+    /* table twin */
+    var tw2 = document.getElementById("week-table"); tw2.textContent = "";
+    var tb = h("table"), tr = h("tr");
+    t.th.forEach(function (c) { tr.appendChild(h("th", null, c)); });
+    tb.appendChild(tr);
+    function row(label, f) {
+      var r = h("tr");
+      r.appendChild(h("td", null, label));
+      r.appendChild(h("td", null, String(f("IDF"))));
+      r.appendChild(h("td", null, String(f("LYON"))));
+      r.appendChild(h("td", null, String(f(null))));
+      tb.appendChild(r);
+    }
+    [0, 1, 2, 3, 4].forEach(function (v) {
+      row(v + (lang === "fr" ? " · journées" : " · days"), function (b) { return count(b, function (z) { return z === v; }); });
+    });
+    row(t.worked, function (b) { return count(b, isNum); });
+    row(t.visits, function (b) {
+      var sum = 0;
+      WEEK.forEach(function (tech) { if (!b || tech[1] === b) tech[2].forEach(function (v) { if (isNum(v)) sum += v; }); });
+      return sum;
+    });
+    tw2.appendChild(tb);
+  }
+
+  /* ---------- language ---------- */
+  var nodes = Array.prototype.slice.call(document.querySelectorAll("[data-en]"));
+  var frText = nodes.map(function (n) { return n.textContent; });
+  function setLang(l) {
+    lang = l === "en" ? "en" : "fr";
+    document.documentElement.lang = lang;
+    nodes.forEach(function (n, i) { n.textContent = lang === "en" ? n.getAttribute("data-en") : frText[i]; });
+    document.getElementById("btn-fr").setAttribute("aria-pressed", String(lang === "fr"));
+    document.getElementById("btn-en").setAttribute("aria-pressed", String(lang === "en"));
+    document.getElementById("flow").setAttribute("aria-label", TXT[lang].flowAria);
+    renderWeek();
+  }
+  function fromHash() { return location.hash === "#en" ? "en" : "fr"; }
+  document.getElementById("btn-fr").addEventListener("click", function () { location.hash = "fr"; setLang("fr"); });
+  document.getElementById("btn-en").addEventListener("click", function () { location.hash = "en"; setLang("en"); });
+  window.addEventListener("hashchange", function () { if (fromHash() !== lang) setLang(fromHash()); });
+
+  var lastW = 0;
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(function () {
+      var w = document.getElementById("week").clientWidth;
+      if (w && Math.abs(w - lastW) > 1) { lastW = w; renderWeek(); }
+    }).observe(document.getElementById("week"));
+  }
+  setLang(fromHash());
+})();
+</script>
+</body>
+</html>
