@@ -5,8 +5,8 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 | | |
 |---|---|
 | **Builders (2)** | Andrii Syvash · Ismael Mehdid |
-| **Live app** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** (no login): the live simulation, trucks, van stock and jobs |
-| **Demo link** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** — press **Next request** |
+| **Live app** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** (no login): the live dispatch page with a 3D city, vans, van stock and jobs |
+| **Demo link** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** — press **Next request** and follow one case from the customer's words to the invoice |
 | **MCP server** | `https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp` (streamable HTTP, no auth, 13 tools) |
 | **Connect your agent** | https://andrsyv--brevane-dispatch-web.us-east.modal.run/install — one text to paste into Claude: it adds the MCP server, a skill and a scheduled poll |
 | **Earlier web app** | https://kaoly-hackathon-ruddy.vercel.app (dispatcher screen and the morning's evidence pages, still live) |
@@ -15,11 +15,12 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 
 ## Test it in 60 seconds
 
-1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request**. A real breakdown from Brévane's 1–5 December schedule arrives and opens as a case you go through at your own pace: the customer's words, the three predicted parts, the technicians compared, where the part comes from (van, warehouse or supplier order) and the appointment. Each step says how Brévane does it today, with the source.
-2. Press **Send the van**: the camera follows it to the customer, then the case opens again. Tick the parts that were fitted and press **Create the quote**: it is drafted from the 2026 rate card and the machine's contract.
-3. **Approve the quote**, **Sign the quote**, then **See the invoice**: a French invoice to print or save as PDF. The loop is closed. Click any van in the city to see its stock.
-4. From your own agent: open [https://andrsyv--brevane-dispatch-web.us-east.modal.run/install](https://andrsyv--brevane-dispatch-web.us-east.modal.run/install) and paste the text into Claude, or run `claude mcp add --transport http brevane-dispatch https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp`. Then say: *"The extraction hood at Grand Hôtel Lumière Gare 21 no longer heats. Send someone."* The job appears on the live page.
-5. From any system, as an HTTP event:
+1. Open the [live app](https://andrsyv--brevane-dispatch-web.us-east.modal.run) and press **Next request**. A real breakdown from Brévane's 1–5 December schedule opens as a case in eight steps: Request, Diagnosis, Technician, Part, Visit, On site, Quote, Invoice. Each step shows what Brévane does today, quoted from the interviews, beside what the server did.
+2. **Diagnosis** shows the three most likely parts with a 3D model of each. **Technician** shows everyone at work that day compared by the same written rule. **Part** shows where the part comes from: the van, the agency warehouse or a supplier order.
+3. Press **Send the van**: in the 3D city the technician's van drives to the customer's store with the part above it. Hover or click any van to see its stock.
+4. **On site**: tick the parts that were fitted. The French quote is written from that, priced from the 2026 rate card and the machine's contract. Type a name to approve it, a name to sign it, then open the invoice.
+5. From your own agent: use **Connect** at the bottom left of the page (Claude, ChatGPT, Gemini, Mistral, Perplexity), or open [https://andrsyv--brevane-dispatch-web.us-east.modal.run/install](https://andrsyv--brevane-dispatch-web.us-east.modal.run/install) and paste the text into Claude, or run `claude mcp add --transport http brevane-dispatch https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp`. Then say: *"The extraction hood at Grand Hôtel Lumière Gare 21 no longer heats. Send someone."* The job appears on the live page.
+6. From any system, as an HTTP event:
 
 ```bash
 curl -X POST https://andrsyv--brevane-dispatch-web.us-east.modal.run/api/events -H 'content-type: application/json' -d '{"customerId":"CLI-15949","text":"la hotte ne chauffe plus","priority":"P1"}'
@@ -160,20 +161,25 @@ flowchart TD
         BOSS["Boss session, Claude Fable 5.2<br/>CONTEXT.md v3: Python contracts, routes, MCP tools"]
         DC["Core: Python port, job state<br/>Opus 5.5"]
         DS["Server: MCP, HTTP API, Modal<br/>Opus 5.5"]
-        DU["Simulation page over MCP<br/>Sonnet 5.5"]
+        DU["First simulation page over MCP<br/>Sonnet 5.5"]
+        DCI["3D city: vans, stock on hover,<br/>10 part models · Opus 5.5"]
+        DDE["Page in React + shadcn/ui,<br/>case in eight steps · Opus 5.5"]
+        DCO["Plain wording of server text<br/>Opus 5.5"]
         DM["Parts predictor: e5-small + LoRA,<br/>measured on unseen jobs · Opus 5.5"]
         BOSS --> DC & DS & DU & DM
-        DC --> DS --> DU
+        BOSS --> DCI & DDE & DCO
+        DC --> DS --> DU --> DDE
+        DCI --> DDE
         DM -. used when it measures better .-> DC
     end
     SHIP --> BOSS
     CORE -. rules ported .-> DC
-    DU --> MODAL["Modal: one container<br/>125 route and tool checks, live page clicked through"]
+    DDE --> MODAL["Modal: one container<br/>26 core tests, 156 route and tool checks,<br/>live page walked from request to signed quote"]
 ```
 
 - **One contract, many builders.** The orchestrator wrote `CONTEXT.md` first: who owns which files, the JSON format every problem session must publish for the simulation, and which claims are allowed. Nine sessions then worked in parallel without touching each other's files.
 - **We threw away the demo and kept the engine.** At 14:00 we judged that a simulation is not a product. The orchestrator wrote one type contract (`lib/core/types.ts`), and three sessions built the core, the API with the MCP server, and the screen in parallel against it. The classifier and the bot from the morning were reused as they were.
-- **A supervisor that became the orchestrator.** A "boss" session first only watched the others every five minutes and answered their questions from the repo rules. At 14:55 we pivoted to an MCP dispatch tool with one hour left: the boss wrote the contracts, started one session per task, checked their pushes and deployed.
+- **A supervisor that became the orchestrator.** A "boss" session first only watched the others every five minutes and answered their questions from the repo rules. At 14:55 we pivoted to an MCP dispatch tool with one hour left: the boss wrote the contracts, started one session per task (core, server, page, model, then 3D city, redesign and wording), checked every push with the test scripts and a browser, and deployed. A real test of the MCP server from Claude found two bugs (a wrong machine guessed, a visit moved to a Saturday); the core session fixed both within minutes.
 - **Model per task.** Sonnet for the pages built on an existing audit; Opus for the analyses that had to be rebuilt from definitions; the largest model only for orchestration.
 - **No tuning to fit.** Each session had to recompute the plan's figures from raw data and report its own numbers when they differed. Three did (64% instead of 69%, 527 instead of 530, 542 visits instead of 541); the app shows the measured ones.
 - **The LLM never invents a part.** The bot may ask Claude to choose among catalogue candidates; any reference outside `data/stock/catalogue_pieces.csv` is rejected.
