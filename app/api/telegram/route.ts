@@ -1,6 +1,6 @@
-// The bot stays in api/telegram.js; this only gives it the Node-style req/res it expects.
+// The bot stays in lib/bot/telegram.js; this only gives it the Node-style req/res it expects.
 // @ts-ignore: untyped CommonJS module
-import handler from "../../../api/telegram.js";
+import handler from "../../../lib/bot/telegram.js";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lyon live schedule (1-5 Dec 2026) + catalogue for the Telegram bot.
 
-Writes identical JSON to api/_bot/jobs.json and public/data/bot/jobs.json.
+Writes identical JSON to lib/bot/_bot/jobs.json and public/data/bot/jobs.json.
 """
 import json
 import sys
@@ -50,7 +50,7 @@ assert jobs and len({j["id"] for j in jobs}) == len(jobs)
 
 out = json.dumps({"source": "pipeline/bot_jobs.py", "jobs": jobs, "catalogue": catalogue},
                  ensure_ascii=False, separators=(",", ":"))
-for p in ("api/_bot/jobs.json", "public/data/bot/jobs.json"):
+for p in ("lib/bot/_bot/jobs.json", "public/data/bot/jobs.json"):
     (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
     (ROOT / p).write_text(out + "\n", encoding="utf-8")
 print(len(jobs), "jobs,", sum(1 for j in jobs if j["expected_part"]), "with expected part,",

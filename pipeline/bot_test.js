@@ -1,7 +1,7 @@
 // node pipeline/bot_test.js  (no network: fetch is stubbed)
 const assert = require("node:assert");
-const handler = require("../api/telegram.js");
-const { jobs, catalogue } = require("../api/_bot/jobs.json");
+const handler = require("../lib/bot/telegram.js");
+const { jobs, catalogue } = require("../lib/bot/_bot/jobs.json");
 const refs = new Set(catalogue.map((p) => p.ref));
 
 async function call(method, query, body, headers = {}) {

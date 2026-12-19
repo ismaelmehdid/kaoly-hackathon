@@ -201,7 +201,7 @@ def billing_case():
               {"do": "work", "min": minutes, "visit": r["job_sheet"], "text": "Replace the part"},
               say("info", f"Fitted: {ref}")]
     before = common + [{"do": "invoice", "lines": lines, "total": invoiced}, say("bad", "Part never invoiced")]
-    # Same wording as the bot (api/telegram.js). The film waits here until the viewer answers.
+    # Same wording as the bot (lib/bot/telegram.js). The film waits here until the viewer answers.
     ask = {"do": "ask", "text": "Telegram: waiting for the technician", "fr": f"{NAMES[ref]} : posé ?"}
     after = common + [ask, {"do": "invoice", "lines": lines + [[f"{en(NAMES[ref])} {ref}", e["eur"]]],
                        "total": round(invoiced + e["eur"], 2)}, say("good", "Part invoiced")]
