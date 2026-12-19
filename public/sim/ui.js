@@ -36,7 +36,7 @@ const RESULTS = [
   { field: "trips", label: "trips avoided", format: (value) => whole.format(-value) },
   { field: "minutes", label: "recorded hours they took", format: (value) => `${whole.format(-value / 60)} h` },
   { field: "eur", label: "found, fitted but not billed", format: euros },
-  { field: "peakMinutes", label: "planned, can leave July-August", format: (value) => `${whole.format(-value / 60)} h` },
+  { field: "peakMinutes", only: "winter", label: "planned, can leave July-August", format: (value) => `${whole.format(-value / 60)} h` },
 ];
 
 export function createClock(days) {
@@ -207,7 +207,7 @@ export function createUI(root, engine, overlays, clock, onSolutions = () => {}) 
   // Everything that depends on the ticks only, not on the clock.
   function showSolutions() {
     const change = difference(engine.totals(0), engine.totals(1));
-    const figures = RESULTS.filter(({ field }) => claimFor(field)).map(({ field, label, format }) => {
+    const figures = RESULTS.filter(({ field, only }) => claimFor(field) && (!only || engine.active.has(only))).map(({ field, label, format }) => {
       const figure = element("div", "sim-result");
       const claim = claimFor(field);
       figure.append(element("span", "sim-result-value", format(change[field])), element("span", "sim-result-label", label), element("span", `claim ${claim}`, claim));
