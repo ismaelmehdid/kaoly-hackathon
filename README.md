@@ -7,7 +7,7 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 | **Builders (2)** | Andrii Syvash · Ismael Mehdid |
 | **Live app** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** (no login): the live dispatch page with a 3D city, vans, van stock and jobs |
 | **Demo link** | **https://andrsyv--brevane-dispatch-web.us-east.modal.run** — press **Next request** and follow one case from the customer's words to the invoice |
-| **MCP server** | `https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp` (streamable HTTP, no auth, 13 tools) |
+| **MCP server** | `https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp` (streamable HTTP, no auth, 14 tools) |
 | **Connect your agent** | https://andrsyv--brevane-dispatch-web.us-east.modal.run/install — one text to paste into Claude: it adds the MCP server, a skill and a scheduled poll |
 | **Earlier web app** | https://kaoly-hackathon-ruddy.vercel.app (dispatcher screen and the morning's evidence pages, still live) |
 | **AI orchestration chart** | [Below](#how-we-built-it-with-ai-agents), and as an image: [docs/orchestration-chart.png](docs/orchestration-chart.png) |
@@ -28,7 +28,7 @@ curl -X POST https://andrsyv--brevane-dispatch-web.us-east.modal.run/api/events 
 
 ## What the dispatch server does
 
-A company keeps its own agent. This server gives that agent Brévane's dispatch as tools. For every request it runs the same six steps on the real dataset:
+A company keeps its own agent. This server gives that agent Brévane's dispatch as tools. For every request it runs the same seven steps on the real dataset:
 
 | Step | What happens | MCP tool |
 |---|---|---|
@@ -37,7 +37,8 @@ A company keeps its own agent. This server gives that agent Brévane's dispatch 
 | 3. Technician | Ranked on parts already in the van, visits on this machine type, distance and load. Each score shows its reasons | `rank_technicians` |
 | 4. Missing parts | Taken from the van, else from the agency warehouse, else ordered from the supplier | `order_parts` |
 | 5. Appointment | First free slot of the chosen technician; later if a part is on order | `dispatch_request` does steps 1 to 5 in one call |
-| 6. Quote | Drafted after the visit from the parts used; a human approves, the customer signs | `complete_visit`, `approve_quote`, `sign_quote` |
+| 6. Part used | When the job is finished the technician gets a Telegram message with one button per likely part. His tap puts the part on the quote, and the bot sends the quote back in the chat | `ask_technician` |
+| 7. Quote | Drafted from the parts used; a human approves, the customer signs | `complete_visit`, `approve_quote`, `sign_quote` |
 
 Other tools: `search_customers`, `get_customer`, `list_open_requests`, `get_job`, `list_jobs`.
 
@@ -50,6 +51,7 @@ What is real and what is not:
 - The supplier order is simulated: there is no supplier system in the dataset. It is labelled "simulated" wherever it shows, with an assumed delivery two days later.
 - The invoice is drawn by the page from the signed quote and numbered with the job id. Brévane's SIRET, VAT number and payment term are not in the dataset, and the invoice says so.
 - Jobs, reservations and appointments live in the memory of one container. A restart resets them.
+- Telegram: the bot is [@kaoly_hack_bot](https://t.me/kaoly_hack_bot). A technician's phone is whoever pressed Start in the bot since the last restart; there is no login. This step exists because of the morning's finding: €89,157 of parts fitted in Lyon never reached an invoice, since the part was written on paper and not in the quote.
 - Part prediction: `intfloat/multilingual-e5-small`, an open-source model, fine-tuned with a LoRA adapter on Brévane's job history; it runs on CPU in the same container. Measured on 2,119 Paris jobs it never saw: the exact catalogue reference is in the top three for 75.8% (naive Bayes: 70.0%), first for 44.5% (41.8%), in the top five for 83.5%, in the top fifteen for 95.3%; the right kind of part is among the three shown for 94.3%. What it misses is the size of the part: no table in the data room fixes it before the visit, and the same machine's earlier parts match no better than chance. If the model cannot load, the naive Bayes answers; `GET /api/state` names the model in use and its measured figures.
 
 ## Earlier today: the dispatcher web app
