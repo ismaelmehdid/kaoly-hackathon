@@ -123,8 +123,27 @@ def hex_cells(hex_km, served, land, customers):
         for col in range(math.floor((min(xs) - reach) / hex_km) - 1, math.ceil((max(xs) + reach) / hex_km) + 1):
             p = (col * hex_km + shift, row * row_h)
             near_served = any(math.dist(p, q) <= reach for q in served)
-            if near_served or (hull_distance(p, outline) <= hex_km / 2 and any(math.dist(p, q) <= reach for q in land)):
+            if near_served or (hull_distance(p, outline) <= hex_km and any(math.dist(p, q) <= reach for q in land)):
                 cells[p] = 0
+    # Join outlying islands (Givors) to the mainland so the landmass is continuous.
+    while True:
+        island, rest = [next(iter(cells))], set(cells)
+        rest.discard(island[0])
+        for a in island:
+            touching = sorted(q for q in rest if math.dist(a, q) < hex_km * 1.1)
+            rest.difference_update(touching)
+            island += touching
+        if not rest:
+            break
+        a, b = min(((a, b) for a in island for b in sorted(rest)), key=lambda ab: (math.dist(*ab), ab))
+        # Step one neighbouring cell from a towards b.
+        angle = math.radians(round(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) / 60) * 60)
+        row = round((a[1] + hex_km * math.sin(angle)) / row_h)
+        shift = hex_km / 2 if row % 2 else 0.0
+        col = round((a[0] + hex_km * math.cos(angle) - shift) / hex_km)
+        step = (col * hex_km + shift, row * row_h)
+        assert step not in cells, "bridge does not progress"
+        cells[step] = 0
     for point, n in customers:
         cell = min(cells, key=lambda c: math.dist(c, point))
         assert math.dist(cell, point) <= hex_km, (cell, point)
