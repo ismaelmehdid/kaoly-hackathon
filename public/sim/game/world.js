@@ -173,14 +173,22 @@ export function createWorld(canvas) {
     samples.push({ p, d, r: new THREE.Vector3(-d.z, 0, d.x) });
   }
   const roadLength = ROAD.getLength();
+  // The road goes on past the depot and the customer, so the town has no edge.
+  const along = (s) => {
+    const u = Math.min(1, Math.max(0, s / roadLength)), p = ROAD.getPointAt(u), d = ROAD.getTangentAt(u);
+    if (s < 0) { d.set(1, 0, 0); p.x += s; }
+    if (s > roadLength) { d.set(1, 0, 0); p.x += s - roadLength; }
+    return { p, d, r: new THREE.Vector3(-d.z, 0, d.x) };
+  };
+  for (let k = 1; k <= 22; k++) { samples.unshift(along(-k * 4)); samples.push(along(roadLength + k * 4)); }
   const roadDistance = (x, z) => samples.reduce((best, { p }) => Math.min(best, (p.x - x) ** 2 + (p.z - z) ** 2), 1e9) ** 0.5;
   add(scene, ribbon(7.4, 0.05, samples), lambert("#e9e3d6", { side: THREE.DoubleSide }), 0, 0, 0, false);
   add(scene, ribbon(5, 0.09, samples), lambert("#5b626d", { side: THREE.DoubleSide }), 0, 0, 0, false);
-  const dashes = new THREE.InstancedMesh(box(1.3, 0.02, 0.14), lambert("#ffffff"), Math.floor(roadLength / 3));
+  const dashes = new THREE.InstancedMesh(box(1.3, 0.02, 0.14), lambert("#ffffff"), Math.floor((roadLength + 160) / 3));
   const o = new THREE.Object3D();
   for (let i = 0; i < dashes.count; i++) {
-    const u = (i + 0.5) / dashes.count, d = ROAD.getTangentAt(u);
-    o.position.copy(ROAD.getPointAt(u)).setY(0.11);
+    const { p, d } = along(i * 3 - 80);
+    o.position.copy(p).setY(0.11);
     o.rotation.set(0, Math.atan2(-d.z, d.x), 0); o.scale.set(1, 1, 1); o.updateMatrix();
     dashes.setMatrixAt(i, o.matrix);
   }
@@ -235,8 +243,8 @@ export function createWorld(canvas) {
     blocks.push({ x, z, yaw, w, d, h });
   };
   for (const [offset, low, high, gap] of [[-6.9, 4, 7.5, 5], [-13.5, 6, 10.5, 5.5], [7.8, 1.8, 3, 7], [-20.5, 5, 12, 6]]) {
-    for (let s = 2; s < roadLength - 2; s += gap * 0.34) {
-      const u = s / roadLength, p = ROAD.getPointAt(u), d = ROAD.getTangentAt(u);
+    for (let s = -50; s < roadLength + 50; s += gap * 0.34) {
+      const { p, d } = along(s);
       const off = offset + between(-0.4, 0.4);
       tryBlock(p.x - d.z * off, p.z + d.x * off, Math.atan2(-d.z, d.x), between(3.6, 5), between(3.6, 4.6), between(low, high));
     }
@@ -315,6 +323,40 @@ export function createWorld(canvas) {
   forest(looks.green, pine, pines, ["#3f7f5a", "#4a8c62"]);
   forest(looks.snow, leaf, round, ["#f4f8fb", "#e3ecf3", "#d8e5ee"]);
   forest(looks.snow, pine, pines, ["#cfe0e6", "#e9f1f5", "#b9d2d4"]);
+
+  // ---------- street lamps and passers-by ----------
+  const lampSpots = [];
+  for (let s = -48; s < roadLength + 48; s += 9) {
+    const { p, r } = along(s), side = Math.round(s / 9) % 2 ? 3.35 : -3.35;
+    if (Math.abs(p.x - riverX(p.z)) > 9 && Math.abs(p.x - 60) > 6 && Math.abs(p.x + 60) > 10) lampSpots.push(p.clone().addScaledVector(r, side));
+  }
+  const bulbMaterial = lambert("#fff6d8", { emissive: new THREE.Color("#ffd98a"), emissiveIntensity: 0 });
+  const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.08, 2.5, 5).translate(0, 1.25, 0), lambert("#3b434d"), lampSpots.length);
+  const bulbs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.24, 0).translate(0, 2.6, 0), bulbMaterial, lampSpots.length);
+  lampSpots.forEach((p, i) => { o.position.copy(p); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrix(); poles.setMatrixAt(i, o.matrix); bulbs.setMatrixAt(i, o.matrix); });
+  poles.castShadow = true;
+  scene.add(poles, bulbs);
+  const PEOPLE = 34;
+  const coats = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13, 0.24, 0.85, 6).translate(0, 0.5, 0), lambert("#ffffff"), PEOPLE);
+  const heads = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.17, 1).translate(0, 1.08, 0), lambert("#ffffff"), PEOPLE);
+  const walkers = Array.from({ length: PEOPLE }, (_, i) => {
+    coats.setColorAt(i, tint.set(pick(["#c2504a", "#3d6fb5", "#e0a93b", "#4d8f6c", "#7a5ea8", "#37414d"])));
+    heads.setColorAt(i, tint.set(pick(["#f0c6a0", "#c98f66", "#8a5a3c"])));
+    return { s: between(-40, roadLength + 40), side: pick([-3.15, 3.15]), pace: between(0.7, 1.4) * pick([-1, 1]) };
+  });
+  coats.castShadow = heads.castShadow = true;
+  coats.frustumCulled = heads.frustumCulled = false;
+  scene.add(coats, heads);
+  function walkPeople() {
+    const span = roadLength + 80;
+    walkers.forEach((w, i) => {
+      const { p, r } = along(((w.s + w.pace * time + 40) % span + span) % span - 40);
+      o.position.copy(p).addScaledVector(r, w.side); o.position.y = 0.08 + Math.abs(Math.sin(time * 6 * Math.abs(w.pace) + i)) * 0.07;
+      o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrix();
+      coats.setMatrixAt(i, o.matrix); heads.setMatrixAt(i, o.matrix);
+    });
+    coats.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;
+  }
 
   // ---------- depot and customer ----------
   const ink = `#${INK.getHexString()}`;
@@ -409,10 +451,9 @@ export function createWorld(canvas) {
     };
   });
 
+  let time = 0, spin = 0, tilt = 0, zoomFactor = 1, width = 0, height = 0;
   const right = new THREE.Vector3(), here = new THREE.Vector3(), dir = new THREE.Vector3();
   const DOOR = new THREE.Vector3(60, 0, -9.6);
-  let time = 0, spin = 0, tilt = 0, zoomFactor = 1, width = 0, height = 0;
-
   function burst(s, at, colours, n, up) {
     for (let i = 0; i < n && s.bitList.length < 160; i++) {
       s.bitList.push({ x: at.x, y: at.y, z: at.z, vx: between(-5, 5), vy: between(up * 0.6, up), vz: between(-4, 5), a: random() * 6, born: time, colour: new THREE.Color(pick(colours)) });
@@ -468,9 +509,9 @@ export function createWorld(canvas) {
 
     const solved = state.solved;
     s.alarm.visible = !solved; s.tick.visible = solved;
-    s.alarm.position.y = 6.6 + Math.sin(time * 4) * 0.3; s.alarm.rotation.y = time * 2.4;
-    s.alarm.scale.setScalar(1.15 + 0.15 * Math.sin(time * 8));
-    s.tick.position.y = 6.7 + Math.sin(time * 2) * 0.2; s.tick.rotation.y = Math.sin(time * 1.4) * 0.6;
+    s.alarm.position.y = 7.2 + Math.sin(time * 4) * 0.3; s.alarm.rotation.y = time * 2.4;
+    s.alarm.scale.setScalar(1.5 + 0.2 * Math.sin(time * 8));
+    s.tick.position.y = 6.9 + Math.sin(time * 2) * 0.2; s.tick.rotation.y = Math.sin(time * 1.4) * 0.6;
 
     if (state.index !== s.stepIndex || state.done !== s.wasDone) {
       const at = new THREE.Vector3(60, 5.5, -8);
@@ -499,19 +540,19 @@ export function createWorld(canvas) {
     // Camera follows the truck and looks ahead; it comes closer when something happens at a stop.
     const ahead = driving ? 4.5 * heading * speed : 0;
     const goal = new THREE.Vector3(here.x + dir.x * ahead, 1.5, here.z + dir.z * ahead);
-    let zoom = driving ? 27 + 5 * speed : 25;
-    if (!driving) { goal.x = toCustomer ? 60 : -59; goal.z = toCustomer ? -8 : 12; goal.y = 2.6; }
+    const zoom = driving ? 27 + 6 * speed : 30;
+    if (!driving) { goal.x = toCustomer ? 60 : -59; goal.z = toCustomer ? -9 : 12; goal.y = 2.8; }
     const ease = dt === 0 ? 1 : 1 - Math.exp(-3.2 * dt);
     s.focus.lerp(goal, ease);
     s.zoom += (zoom - s.zoom) * ease;
-    s.bubble.copy(toCustomer && !driving ? new THREE.Vector3(60, 8.8, -10) : new THREE.Vector3(here.x, 3.4, here.z));
+    s.bubble.copy(toCustomer && !driving ? new THREE.Vector3(60, 9.6, -12) : new THREE.Vector3(here.x, 3.4, here.z));
   }
 
   function look(s, aspect, menu) {
-    const distance = (menu ? 74 : s.zoom) * zoomFactor * Math.max(1, 1.05 / aspect);
+    const distance = (menu ? 92 : s.zoom) * zoomFactor * Math.max(1, 1.05 / aspect);
     const azimuth = spin + (menu ? 0.25 * Math.sin(time * 0.12) : 0.16 * Math.sin(time * 0.2 + s.index * 0.01));
-    const elevation = Math.min(1.35, Math.max(0.2, (menu ? 0.52 : 0.62) + tilt));
-    const f = menu ? new THREE.Vector3(2, 0, -4) : s.focus;
+    const elevation = Math.min(1.35, Math.max(0.2, (menu ? 0.4 : 0.56) + tilt));
+    const f = menu ? new THREE.Vector3(aspect > 1 ? -16 : 0, 0, -8) : s.focus;
     s.camera.position.set(f.x + Math.sin(azimuth) * Math.cos(elevation) * distance, f.y + Math.sin(elevation) * distance, f.z + Math.cos(azimuth) * Math.cos(elevation) * distance);
     s.camera.lookAt(f);
     if (s.camera.aspect !== aspect) { s.camera.aspect = aspect; s.camera.updateProjectionMatrix(); }
@@ -525,12 +566,12 @@ export function createWorld(canvas) {
     if (menu) s.alarm.visible = true;
     skyColour.set(mood.sky).lerp(NIGHT, n * 0.92);
     scene.background.copy(skyColour); scene.fog.color.copy(skyColour);
-    const far = menu ? 105 : 45;
+    const far = menu ? 115 : 48;
     scene.fog.near = far; scene.fog.far = far + 110;
     hemi.color.set(mood.sky2).lerp(tint.set("#5a6fae"), n); hemi.groundColor.set(mood.ground2).lerp(tint.set("#2a3358"), n); hemi.intensity = 1.75 - 0.9 * n;
     sun.color.set(mood.sun); sun.intensity = mood.sunPower * (1 - 0.9 * n);
-    paneMaterial.emissiveIntensity = 1.1 * n;
-    const f = menu ? skyColour && new THREE.Vector3(0, 0, 0) : s.focus, reach = menu ? 78 : 36;
+    paneMaterial.emissiveIntensity = bulbMaterial.emissiveIntensity = 1.1 * n;
+    const f = menu ? new THREE.Vector3(0, 0, 0) : s.focus, reach = menu ? 78 : 36;
     if (sun.shadow.camera.right !== reach) { Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach }); sun.shadow.camera.updateProjectionMatrix(); }
     sun.target.position.copy(f);
     sun.position.set(f.x - 26, f.y + 52, f.z + 24);
@@ -587,6 +628,7 @@ export function createWorld(canvas) {
     for (let i = 0; i < wp.count; i++) wp.setY(i, waterBase[i * 3 + 1] + 0.1 * Math.sin(time * 1.6 + i * 1.7));
     wp.needsUpdate = true;
     const bz = ((time * 3.2 + 40) % 180) - 90;
+    walkPeople();
     boat.position.set(riverX(bz) + 2.4, -0.45, bz);
     boat.rotation.y = Math.atan(3.2 * 0.07 * Math.cos(bz * 0.07));
     balloon.position.set(-30 + 12 * Math.sin(time * 0.05), 22 + Math.sin(time * 0.6), -34);
