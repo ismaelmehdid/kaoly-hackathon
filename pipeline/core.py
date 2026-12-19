@@ -99,8 +99,19 @@ for s in staff:
 save("technicians.json", technicians)
 
 # --- open requests ----------------------------------------------------------------------------------
+# The CRM holds duplicate records of one customer (CLI-30051 is CLI-12443). The machine and its contract
+# are linked to one of them, so the request points to that one when name and city agree.
+record = {c[0]: (c[1].casefold(), c[2].casefold()) for c in customers}
+
+
+def owner(p):
+    ref = machines[p["equipement_id"]]["client_ref"]
+    assert record[ref] == record[p["client_ref"]], f"{p['planif_id']}: machine of another customer"
+    return ref
+
+
 save("requests.json", [
-    {"id": p["planif_id"], "date": p["date_prevue"], "slot": p["creneau_prevu"], "agency": AGENCY[p["agence"]], "customerId": p["client_ref"],
+    {"id": p["planif_id"], "date": p["date_prevue"], "slot": p["creneau_prevu"], "agency": AGENCY[p["agence"]], "customerId": owner(p),
      "customerName": p["client_nom"], "machineId": p["equipement_id"], "priority": p["priorite"], "assignedTechnicianId": p["technicien"]}
     for p in sorted(planned, key=lambda p: (p["date_prevue"], p["creneau_prevu"], p["planif_id"]))
     if p["type"] == "depannage" and p["statut"] == "planifiee"])

@@ -116,13 +116,13 @@ function technicianById(id: string): Technician {
   return technician;
 }
 
-/** Every word of the query must appear in the name, city or id. Names starting with the query come first. */
+/** Every word of the query must appear in the name, city or id. Names starting with the query come first, duplicate CRM records without machines last. */
 export function searchCustomers(query: string, limit = 10): CustomerHit[] {
   const text = fold(query);
   if (!text) return [];
   const words = text.split(" ");
   const found = [...customers.values()].filter((c) => words.every((w) => c.haystack.includes(w)));
-  const rank = (c: CustomerRow) => (c.haystack.startsWith(text) ? 0 : c.haystack.includes(text) ? 1 : 2);
+  const rank = (c: CustomerRow) => (machinesOf.has(c.id) ? 0 : 3) + (c.haystack.startsWith(text) ? 0 : c.haystack.includes(text) ? 1 : 2);
   return found.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "fr")).slice(0, limit).map((c) => toHit(c, FIRST_DAY));
 }
 

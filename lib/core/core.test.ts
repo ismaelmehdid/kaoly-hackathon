@@ -59,7 +59,8 @@ test("search ignores accents and case, and finds ids", () => {
   assert.equal(searchCustomers("PAUSA CAFE rungis")[0].id, "CLI-10000");
   assert.equal(searchCustomers("411ly0100")[0].agency, "lyon");
   assert.deepEqual(searchCustomers("  "), []);
-  assert.equal(searchCustomers("restaurant", 3).length <= 3, true);
+  assert.equal(searchCustomers("pizz", 3).length, 3);
+  assert.equal(searchCustomers("chez des amis colombes")[0].id, "CLI-12443"); // CLI-30051 is its duplicate, without machines
 });
 
 test("every open request plans end to end in both agencies", () => {
