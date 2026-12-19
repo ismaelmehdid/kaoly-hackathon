@@ -34,3 +34,32 @@
   .sim-transport { position: sticky; bottom: 0; flex-wrap: wrap; z-index: 3; }
   .sim-track { order: 5; flex-basis: 100%; }
 }
+
+/* Panel content built by ui.js */
+#result { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+.sim-result { display: grid; align-content: start; justify-items: start; gap: 2px; min-width: 0; }
+.sim-result-value { font-size: 30px; line-height: 1.1; font-weight: 700; color: var(--after); font-variant-numeric: tabular-nums; }
+.sim-result-label { font-size: 13px; line-height: 1.3; }
+.sim-result-empty { grid-column: 1 / -1; font-size: 22px; font-weight: 650; color: var(--muted); }
+
+.sim-solution { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 10px; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.sim-solution input { width: 18px; height: 18px; grid-row: 1 / span 2; accent-color: var(--after); }
+.sim-solution-name { font-weight: 600; }
+.sim-solution-figure { grid-column: 2; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sim-solution .claim { grid-column: 3; grid-row: 1 / span 2; }
+.sim-solution-off { cursor: not-allowed; opacity: .5; }
+
+#metrics table { font-size: 13px; }
+#metrics th, #metrics td { padding: 6px 0 6px 8px; }
+#metrics th:first-child { padding-left: 0; }
+#metrics tbody th { color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 13px; line-height: 1.25; }
+.sim-diff-value { display: block; font-weight: 650; color: var(--after); }
+.sim-diff .claim { font-size: 9px; padding: 1px 4px; }
+
+.sim-months { display: flex; gap: 1px; height: 44px; margin-bottom: 2px; }
+.sim-month { position: relative; flex-basis: 0; }
+.sim-month-future { opacity: .3; }
+.sim-bar { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 2px 2px 0 0; }
+.sim-bar-before { background: var(--before); }
+.sim-bar-after { background: var(--after); transition: height .4s; }
+.sim-note { display: block; font-size: 12px; }
