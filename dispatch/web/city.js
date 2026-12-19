@@ -238,7 +238,7 @@ export function createTraffic(random = Math.random) {
   return {
     vans, add, send,
     remove: (id) => vans.delete(id),
-    update(dt) { for (const v of vans.values()) move(v, dt); },
+    update(dt) { for (let left = dt; left > 1e-6; left -= 0.05) for (const v of vans.values()) move(v, Math.min(left, 0.05)); },
   };
 }
 
@@ -1105,7 +1105,8 @@ export function createCity(container, { onSelect, onHover } = {}) {
   };
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    // Real time, not frames: in a slow or background tab the vans still arrive. A minute is enough for any trip.
+    const dt = clamp((now - last) / 1000, 0, 60);
     last = now;
     if (!width || !height) return;
     time += dt;
