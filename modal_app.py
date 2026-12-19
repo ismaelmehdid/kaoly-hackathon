@@ -27,7 +27,8 @@ app = modal.App("brevane-dispatch", image=image)
 
 
 # One container holds the in-memory state. The 5-minute poll keeps it inside the 20-minute idle window.
-@app.function(max_containers=1, scaledown_window=1200, cpu=2, memory=4096)
+@app.function(max_containers=1, scaledown_window=1200, cpu=2, memory=4096,
+              secrets=[modal.Secret.from_name("brevane-telegram")])
 @modal.concurrent(max_inputs=50)
 @modal.asgi_app()
 def web():

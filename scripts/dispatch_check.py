@@ -2,6 +2,7 @@
 
 Run from the repo root: uv run --with fastapi --with httpx python scripts/dispatch_check.py
 """
+import os
 import sys
 from pathlib import Path
 
@@ -9,9 +10,11 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from dispatch import telegram  # noqa: E402
 from dispatch.app import app  # noqa: E402
 from dispatch.mcp import TOOLS  # noqa: E402
 
+os.environ.pop("TELEGRAM_BOT_TOKEN", None)  # never reach the real bot from here
 client = TestClient(app, raise_server_exceptions=False)
 passed, failed, called = 0, [], set()
 
@@ -66,7 +69,7 @@ http("GET", "/mcp", status=405)
 check("initialize", rpc("initialize", {"protocolVersion": "2025-06-18"})["result"]["protocolVersion"] == "2025-06-18")
 check("initialized is accepted", client.post("/mcp", json={"jsonrpc": "2.0", "method": "notifications/initialized"}).status_code == 202)
 check("ping", rpc("ping")["result"] == {})
-check("13 tools", len(rpc("tools/list")["result"]["tools"]) == 13)
+check("14 tools", len(rpc("tools/list")["result"]["tools"]) == 14)
 check("unknown method", rpc("nope")["error"]["code"] == -32601)
 check("parse error", client.post("/mcp", content=b"{").json()["error"]["code"] == -32700)
 meta = {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}}
@@ -130,6 +133,66 @@ check("sign_quote", tool("sign_quote", {"jobId": job["id"], "signer": "Check"})[
 tool("get_customer", {"customerId": "CLI-nope"}, error=True)
 tool("order_parts", {"jobId": job["id"], "refs": ["NOT-A-REF"]}, error=True)
 tool("dispatch_request", {"text": "x"}, error=True)
+
+# Telegram: not connected, then a fake token with the network call replaced
+job = http("POST", "/api/events", event, 201).json()
+check("telegram not configured", http("GET", "/api/telegram").json() == {"configured": False, "username": None, "chats": 0})
+check("ask without a token", "not connected" in http("POST", f"/api/jobs/{job['id']}/ask", status=400).json()["error"])
+http("GET", "/api/telegram?setup=1", status=400)
+http("POST", "/api/telegram", {}, 401)
+sent = []
+
+
+def fake_call(method, params):
+    sent.append((method, params))
+    return {"ok": True, "result": {"username": "check_bot"} if method == "getMe" else {"message_id": len(sent)}}
+
+
+os.environ["TELEGRAM_BOT_TOKEN"] = "check"
+telegram.call = fake_call
+
+
+def update(body):
+    sent.clear()
+    r = client.post("/api/telegram", json=body, headers={"x-telegram-bot-api-secret-token": telegram._secret()})
+    check("webhook answers 200", r.status_code == 200, r.text)
+    return list(sent)
+
+
+http("POST", "/api/telegram", {}, 401)
+check("ask before Start", "@check_bot" in http("POST", f"/api/jobs/{job['id']}/ask", status=400).json()["error"])
+check("/start replies", [m for m, _ in update({"message": {"chat": {"id": 7}, "text": "/start"}})] == ["sendMessage"])
+check("telegram status", http("GET", "/api/telegram").json() == {"configured": True, "username": "check_bot", "chats": 1})
+sent.clear()
+client.get("/api/telegram?setup=1", headers={"x-forwarded-proto": "https", "x-forwarded-host": "dispatch.example.com"})
+check("setup sets the webhook", sent[0][0] == "setWebhook" and sent[0][1]["url"] == "https://dispatch.example.com/api/telegram")
+sent.clear()
+check("ask", http("POST", f"/api/jobs/{job['id']}/ask").json() == {"sent": 1, "username": "check_bot"})
+buttons = [row[0] for row in sent[0][1]["reply_markup"]["inline_keyboard"]]
+check("one question with the part buttons", len(sent) == 1 and [b["text"] for b in buttons] == [p["name"] for p in job["plan"]["parts"]] + ["Aucune pièce"])
+check("button data fits Telegram's 64 bytes", all(len(b["callback_data"].encode()) <= 64 for b in buttons))
+
+
+def press(data, message_id):
+    return update({"callback_query": {"id": "1", "data": data, "message": {"message_id": message_id, "chat": {"id": 7}, "text": "?"}}})
+
+
+check("a button we never sent does nothing", len(press(buttons[1]["callback_data"], 999)) == 1)
+answers = press(buttons[1]["callback_data"], 1)
+check("choice: callback, edit, quote", [m for m, _ in answers] == ["answerCallbackQuery", "editMessageText", "sendMessage"], answers)
+quote = answers[-1][1]["text"]
+check("quote has the fitted part and the total", buttons[1]["text"] in quote and "Total TTC" in quote, quote)
+job = http("GET", f"/api/jobs/{job['id']}").json()
+check("visit completed with that part", job["status"] == "quoted" and any(x["label"] == buttons[1]["text"] for x in job["quote"]["lines"]))
+check("second press gets a notice", "clôturée" in press(buttons[0]["callback_data"], 1)[0][1]["text"])
+http("POST", f"/api/jobs/{job['id']}/ask", status=400)
+check("amount format", telegram._euro(1158.52) == "1 158,52 €")
+job = http("POST", "/api/events", event, 201).json()
+sent.clear()
+check("ask_technician", tool("ask_technician", {"jobId": job["id"]})["sent"] == 1)
+answers = press(f"p|{job['id']}|none", 1)
+check("no part used", "Aucune pièce posée" in answers[-1][1]["text"], answers)
+print(quote)
 
 check("every tool called", called == set(TOOLS), set(TOOLS) - called)
 http("POST", "/api/reset")

@@ -27,7 +27,8 @@ If several fit, ask the user. `list_open_requests` shows the breakdowns still wa
    the visit, so you can start here. Add extra parts with `order_parts`.
 5. Report: technician, visit time, parts and price. Look jobs up with `get_job` or `list_jobs`.
    Always say that supplier orders and delivery dates are simulated.
-6. After the visit: `complete_visit` drafts the quote. Show it to the user.
+6. After the visit: `ask_technician` asks on Telegram which part was used, and the answer
+   drafts the quote. Without Telegram, use `complete_visit` with the parts. Show the quote to the user.
    Call `approve_quote` only after a named person says yes.
    Call `sign_quote` only after the customer signs.
 

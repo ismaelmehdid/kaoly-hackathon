@@ -7,7 +7,7 @@ import json
 import logging
 import re
 
-from dispatch import core, state
+from dispatch import core, state, telegram
 
 log = logging.getLogger(__name__)
 
@@ -171,6 +171,9 @@ TOOLS = {
     "list_jobs": (
         "Call this to see all jobs in short; a server restart clears them.",
         schema({}), _list_jobs),
+    "ask_technician": (
+        "Call this when the visit is done, to ask the technician on Telegram which part was used; the answer drafts the quote.",
+        schema({"jobId": JOB}, ["jobId"]), lambda a: telegram.ask(a["jobId"])),
     "complete_visit": (
         "Call this when the visit is done, to draft the quote from the parts used.",
         with_job(VISIT), lambda a: state.complete_visit(a["jobId"], a.get("usedPartRefs"))),

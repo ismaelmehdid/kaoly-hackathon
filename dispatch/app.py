@@ -7,7 +7,7 @@ from threading import Thread
 from time import perf_counter
 from pathlib import Path
 
-from fastapi import Body, FastAPI, Request
+from fastapi import BackgroundTasks, Body, FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
-from dispatch import mcp, state
+from dispatch import mcp, state, telegram
 from dispatch.onboarding import install_text
 
 log = logging.getLogger(__name__)
@@ -122,6 +122,24 @@ def approve(job_id: str, body: dict = Body()):
 @app.post("/api/jobs/{job_id}/sign")
 def sign(job_id: str, body: dict = Body()):
     return state.sign_quote(job_id, mcp.validate(mcp.SIGN, body)["signer"])
+
+
+@app.post("/api/jobs/{job_id}/ask")
+def ask(job_id: str):
+    return telegram.ask(job_id)
+
+
+@app.get("/api/telegram")
+def telegram_status(request: Request, setup: str = ""):
+    return telegram.setup(base_url(request)) if setup else telegram.status()
+
+
+@app.post("/api/telegram")
+def telegram_webhook(request: Request, tasks: BackgroundTasks, body: dict = Body()):
+    if not telegram.authorized(request.headers.get("x-telegram-bot-api-secret-token")):
+        return JSONResponse({"error": "bad secret"}, 401)
+    tasks.add_task(telegram.handle, body)
+    return {"ok": True}
 
 
 @app.post("/api/reset")
