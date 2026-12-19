@@ -119,7 +119,7 @@ def create_job(event: dict) -> dict:
         customer, machine, best = plan["customer"], plan["machine"], plan["technicians"][0]
         job = {
             "id": f"JOB-{len(_jobs) + 1:04d}", "createdAt": datetime.now(timezone.utc).isoformat(), "source": source, "text": text,
-            "request": request, "plan": plan, "orders": [], "appointment": None, "status": "scheduled", "quote": None,
+            "request": request, "position": core.postcode_position(customer["postcode"]), "plan": plan, "orders": [], "appointment": None, "status": "scheduled", "quote": None,
             "approvedBy": None, "signedBy": None, "timeline": [],
         }
         _log(job, "received", f"{customer['name']}, {machine['type']} {machine['brand']} {machine['model']}: {text}")

@@ -417,5 +417,11 @@ def plan_job(request: dict, technician_id: str | None = None, part_refs: list[st
     }
 
 
+def postcode_position(postcode: str) -> dict | None:
+    """Centre of the postcode area, not the street address. None when the bundle has no centroid for it."""
+    centroid = _facts["centroids"].get(postcode)
+    return centroid and {"lat": centroid[1], "lon": centroid[0]}
+
+
 def part_name(ref: str) -> str:
     return _lookup(_catalogue, ref, "part")[0]

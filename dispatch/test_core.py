@@ -151,6 +151,8 @@ class State(Base):
     def test_real_request_from_call_to_signature(self):
         job = state.poll_feed()[0]
         self.assertEqual((job["id"], job["source"], job["status"], job["quote"]), ("JOB-0001", "cron", "scheduled", None))
+        lon, lat = core._facts["centroids"][job["plan"]["customer"]["postcode"]]
+        self.assertEqual(job["position"], {"lat": lat, "lon": lon})
         with self.assertRaises(ValueError):
             state.approve_quote(job["id"], "Claire")
         done = state.complete_visit(job["id"])
