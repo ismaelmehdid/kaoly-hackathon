@@ -1,1 +1,6 @@
-# Filled when the trained artefact lands
+# Part predictor. CPU only: install torch with --extra-index-url https://download.pytorch.org/whl/cpu to skip the CUDA libraries.
+# Then run `python -c "from dispatch import predictor; assert predictor.READY"` in the image build: it downloads the base model (470 MB).
+torch==2.16.0
+transformers==5.27.1
+peft==0.22.0
+safetensors==0.8.0

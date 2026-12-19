@@ -1,0 +1,39 @@
+{
+ "measuredOn": "Paris jobs called on or after 2026-06-01, never used in training",
+ "split": "2026-06-01",
+ "testJobs": 2164,
+ "model": {
+  "exactReference": {
+   "top1": 0.4459,
+   "top3": 0.7574
+  },
+  "partFamily": {
+   "top1": 0.5813,
+   "top3": 0.9432
+  }
+ },
+ "naiveBayes": {
+  "exactReference": {
+   "top1": 0.4154,
+   "top3": 0.6996
+  },
+  "partFamily": {
+   "top1": 0.5448,
+   "top3": 0.9099
+  }
+ },
+ "familyClassifier": {
+  "top1": 0.5786,
+  "top3": 0.9607
+ },
+ "exactReferenceIfFamilyKnown": {
+  "top1": 0.7634,
+  "top3": 0.8572
+ },
+ "meaning": {
+  "exactReference": "the catalogue reference fitted is the first suggestion (top1) or one of the three (top3)",
+  "partFamily": "the kind of part fitted (for example regulator, pump, door seal) is the first suggestion or one of the three",
+  "familyClassifier": "the fine-tuned model's own ranking of part families, before a size is chosen",
+  "exactReferenceIfFamilyKnown": "limit set by the data: the right family is given and only the size is guessed"
+ }
+}
