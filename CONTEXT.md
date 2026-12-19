@@ -1,55 +1,105 @@
-# Build context: One visit, everything done, everything billed
+# Build context v2: one product, one path
 
-Single source of truth for every session building this. Read this file, then your brief. Do not re-read the whole repo.
+Read this file, then your brief. Do not re-read the whole repo. Everything built before 14:00 (static pages under `public/`, the simulation) is no longer the product; leave it alone.
 
-Deadline: everything live by **14:34 on 19 Dec 2026**. Ship the smallest thing that is real, then improve.
+Deadline: live and verified by **15:30 on 19 Dec 2026**. Submission closes 17:30.
 
 ## Product
 
-Spec: `Ideas/one-visit-all-done.md` (250 lines, read it once). Four problems, one tool that follows a job from the call to the invoice.
+A dispatcher's tool for Brévane (refrigeration and kitchen repair, agencies Paris/IDF and Lyon) that closes one path on the real dataset:
 
-| key | Problem | Solution | Claim allowed |
-|---|---|---|---|
-| `parts` | Part is not in the van, technician returns | Predict the 3 most likely parts before the visit, check van and warehouse stock | Accuracy measured by `pipeline/parts.py`: 64% top-3 on unseen missing-part jobs (spec said 69%). Avoided returns are simulated, never proven |
-| `billing` | Part fitted in Lyon but not billed | Read the technician note, find the part, apply the contract, prepare the invoice line | **Proven: €89,157 on 429 invoices** |
-| `combine` | Nearby visits not combined (Paris) | When scheduling, add planned work due at the same customer within 30 days | Measured by `pipeline/combine.py`: 2,096 pattern proven, 527 simulated, 413 h driving recorded (spec said 1,967 / 530 / 423 h; not proven savings) |
-| `winter` | Planned work done in the summer peak | Move plannable work to October–April | Measured by `pipeline/winter.py`: 1,312 h on 542 visits in Jul–Aug 2026 proven (spec said 1,306 h / 541), benefit not proven |
+**request → technician → parts (van, warehouse or supplier order) → quote**
 
-Plus `bot`: Telegram bot for Lyon technicians (captures the fitted part right after the visit), and `sim`: 3D low-poly before/after simulation on the home page.
+Delivered two ways over the same code: a SaaS web app (one screen, no login) and an MCP server.
 
-## Hard rules
+Today at Brévane (source: `data/context-en/documents/procedure_depannage_2019.md` and interviews 05, 06, 08, 13): the call taker spends 1–2 minutes finding out whether the customer has a contract; the dispatcher assigns "by eye: who is closest, who knows the brand, there is no written rule"; the technician leaves with a van kit defined in 2019 and learns which part is needed only on site, so 1 breakdown in 4 ends with "part to be ordered" and a return visit; quotes are typed by hand from scraps of paper.
 
-1. **Real data only.** Every number on screen comes from `data/` through a committed script in `pipeline/`. No invented values, no placeholder rows, no fake spinners, no dead buttons. If a figure differs from the spec, show yours and say why in one line.
-2. **Never overclaim.** Use the "Claim allowed" column and the "What we can and cannot claim" section of the spec. Label each figure as proven, measured or simulated.
-3. **Both agencies.** Paris/IDF and Lyon. Lyon CSVs use `;`, `utf-8-sig`, French decimals (`1 140,00`), mixed `dd/mm/yy` and `dd/mm/yyyy`. Where Lyon lacks a field (driving time, start time), say so instead of guessing.
-4. **A part reference must exist** in `data/stock/catalogue_pieces.csv`. An LLM never invents one.
-5. **No localhost URLs** in shipped code. Use relative paths (`/data/...`, `/api/...`).
-6. **UI text: short.** A label, a number, a unit. No paragraphs. English UI, French for messages sent to technicians.
-7. **Own your files only** (table below). Never edit another owner's path.
+## Stack (decided)
 
-## Stack (decided, do not change)
-
-- Static site in `public/`, plain HTML + ES modules, no build step, no framework. Deployed on Vercel: `public/` is the web root, `api/*.js` are Node serverless functions.
-- Data pipeline: Python 3 standard library only, in `pipeline/`. Reuse `examples/load_data.py` (`load_csv`, `parse_french_number`, `parse_lyon_duration_minutes`) and `scripts/audit_unbilled_parts.py`. Scripts write JSON under `public/data/`. Commit the JSON.
-- Every page includes `<link rel="stylesheet" href="/shared.css">` and `<script type="module" src="/nav.js"></script>` (injects the top navigation). Use the CSS variables in `public/shared.css`; do not redefine colours.
-- Local preview: `python3 -m http.server 8000 -d public` (pick another port if taken).
-- Raw `data/` is not deployed. Pages and functions read only the JSON under `public/data/` (functions may also bundle JSON next to themselves under `api/_<key>/`).
+- Next.js (App Router, TypeScript) at the repo root, Tailwind, shadcn/ui components. Deployed on Vercel.
+- `lib/core/`: pure TypeScript library over JSON bundled in `lib/core/data/`. No database, no network. Contract: `lib/core/types.ts` (read it; do not change it).
+- `pipeline/core.py` (Python standard library) builds `lib/core/data/*.json` from raw `data/`. Raw `data/` is not deployed.
+- `app/api/**`: HTTP route handlers and the MCP endpoint, thin wrappers over `lib/core`.
+- UI text in English, short. The quote document itself is in French (it goes to a French customer).
 
 ## File ownership
 
-| key | Owns |
+| Session | Owns |
 |---|---|
-| `parts` | `pipeline/parts*.py`, `public/parts/**`, `public/data/parts/**`, `public/data/sim/parts.json`, `api/predict.js` if needed |
-| `billing` | `pipeline/billing*.py`, `public/billing/**`, `public/data/billing/**`, `public/data/sim/billing.json` |
-| `combine` | `pipeline/combine*.py`, `public/combine/**`, `public/data/combine/**`, `public/data/sim/combine.json` |
-| `winter` | `pipeline/winter*.py`, `public/winter/**`, `public/data/winter/**`, `public/data/sim/winter.json` |
-| `bot` | `api/telegram.js`, `api/_bot/**`, `pipeline/bot*.py`, `public/bot/**`, `public/data/bot/**` |
-| `sim` | `pipeline/sim*.py`, `pipeline/geo/**`, `public/index.html`, `public/sim/**`, `public/data/sim/base*.json`, `public/data/sim/geo*.json` |
-| orchestrator | `CONTEXT.md`, `vercel.json`, `.vercelignore`, `public/shared.css`, `public/nav.js`, `README.md`, deployment |
+| `core` | `pipeline/core.py`, `lib/core/index.ts`, `lib/core/*.ts` except `types.ts`, `lib/core/data/**`, `lib/core/*.test.ts` |
+| `api` | `app/api/**`, `lib/mcp/**`, `scripts/mcp-check.mjs` |
+| `ui` | Next.js scaffold and config (`package.json`, `tsconfig.json`, `next.config.*`, `components.json`, `postcss`/Tailwind config), `app/**` except `app/api/**`, `components/**`, `lib/utils.ts`, `lib/api.ts` |
+| orchestrator | `CONTEXT.md`, `lib/core/types.ts`, `vercel.json`, `.vercelignore`, `README.md`, deployment |
+
+## HTTP API (implemented by `api`, consumed by `ui`)
+
+| Route | Returns |
+|---|---|
+| `GET /api/customers?q=text` | `CustomerHit[]` (max 10) |
+| `GET /api/customers/[id]?date=YYYY-MM-DD` | `Customer` or 404 |
+| `GET /api/requests` | `OpenRequest[]` |
+| `POST /api/plan` with `{ request: JobRequest, technicianId?: string, partRefs?: string[] }` | `JobPlan` |
+| `POST /api/mcp` | MCP over streamable HTTP, stateless JSON-RPC |
+
+Errors: JSON `{ "error": "message" }` with status 400 or 404.
+
+MCP tools (same functions): `search_customers`, `get_customer`, `list_open_requests`, `suggest_parts`, `rank_technicians`, `build_quote`, `plan_job`.
+
+## Business rules (all from the data room)
+
+Rate card 2026 (`grille_tarifaire_2026.md`), excl. VAT:
+
+| | Paris/IDF | Lyon |
+|---|---|---|
+| Travel, flat fee | €79 | €69 |
+| Labour per hour | €92 | €86 |
+
+Labour is billed per half-hour started, one-hour minimum. Parts at catalogue selling price. VAT 20%.
+
+Contract (`conditions_contrats_2026.md`), breakdown repair:
+
+| | No contract | Essentiel | Confort | Premium |
+|---|---|---|---|---|
+| Travel | billed | included | included | included |
+| Labour | billed | billed | included | included |
+| Parts | billed | billed | billed | included |
+
+A contract covers only the machines linked to it (`contrat_id` in `parc_equipements.csv`), and only if its `statut` is `actif` and the job date is within `date_debut`..`date_fin`.
+
+Technician ranking. Candidates: technicians of the customer's agency whose roster status is `travail` on the job date. Score 0–100, each component rank-normalised among candidates and reported in `reasons`:
+- 30: share of the kept parts already in their van;
+- 30: completed visits on this machine type (Lyon: completed breakdown visits, because Lyon history has no machine id);
+- 25: distance in km from the nearest of their jobs that day, or from the depot if they have none (postcode centroids);
+- 15: fewer jobs already scheduled that day.
+
+Parts: top 3 from the classifier already in the repo. Source per part: `van` if the chosen technician carries it, else `warehouse` if the agency warehouse has it, else `order`.
+
+## Data facts already established
+
+- History window 2024-12-01 to 2026-11-30. Roster and live schedule cover 2026-12-01 to 2026-12-05.
+- Loading helpers: `examples/load_data.py` (`load_csv`, `parse_french_number`, `parse_lyon_duration_minutes`). Column map: `data/SCHEMA.json`.
+- Lyon CSVs: `;`, `utf-8-sig`, French decimals, mixed `dd/mm/yy` and `dd/mm/yyyy`.
+- `interventions_idf.csv` has 326 exact repeated rows: deduplicate by `intervention_id`.
+- Customers: `data/crm/clients_idf_sellsy.csv` (id_client, raison_sociale, ville, code_postal) and `data/crm/clients_lyon_ebp.csv` (Code, Nom, Ville, CP).
+- Machines: `data/parc/parc_equipements.csv` (equipement_id, client_ref, agence `Gennevilliers`|`Vénissieux`, type, marque, modele, contrat_id, localisation). Lyon customers' machines are in it too.
+- Contracts: `data/contrats/contrats_maintenance.csv` (contrat_id, formule, date_debut, date_fin, statut: `actif` | `échu non renouvelé` | `résilié`).
+- Technicians: `data/rh/salaries.csv` where `poste` starts with `Technicien` (72, of which 10 have left; `site`, `niveau_technique`: junior | confirmé | senior). Roster: `data/rh/planning_techniciens.csv` (date, matricule, statut: travail | conge | maladie | formation).
+- Schedule: `data/interventions/interventions_planifiees.csv` (190 rows; `technicien` is a matricule in both agencies; `type` depannage | revisite | preventive; `creneau_prevu` like `08:00-10:00`).
+- Paris history: `technicien` is a matricule; machine via `equipement_id`; `duree_sur_site_min`; `symptome_client`. Lyon history: `Tech` is 3-letter initials (`LMA` and `DDE` are each shared by two Lyon technicians: do not attribute those), no machine id, `Durée`.
+- Classifier: `public/data/parts/model.json` and the 20-line `predict()` in `public/parts/model.js` (reference outputs in `public/data/parts/check.json`). Features: machine type, brand, symptom words. Measured: right part in the top three for 64% of unseen missing-part jobs, Paris only.
+- Stock: `public/data/parts/stock.json` has `parts` (ref → [name, price, stock Gennevilliers, stock Vénissieux]) and `vans` (matricule → { name, site, stock: { ref: [quantity, kit target] } }). `seuil_reappro` is in `data/stock/stock_magasins.csv`.
+- Postcode centroids: `pipeline/geo/*.json` (`codesPostaux`, `centre.coordinates` as [lon, lat]). Depots: Gennevilliers 92230, Vénissieux 69200.
+
+## Hard rules
+
+1. Real data only. No invented values, no placeholder rows, no fake delays, no dead buttons.
+2. A part reference must exist in the catalogue.
+3. No localhost URLs in shipped code.
+4. Own your files only.
 
 ## Git
 
-You work in your own worktree. The project rule is: commit and push straight to `main`, no branches, no pull requests.
+You work in your own worktree. Commit and push straight to `main`, no branches, no pull requests:
 
 ```bash
 git add <your paths only>
@@ -58,76 +108,8 @@ git pull --rebase origin main
 git push origin HEAD:main
 ```
 
-If the push is rejected, repeat the last two commands. Never force-push. Push early and often: other sessions read your JSON from `origin/main` (`git fetch origin && git show origin/main:public/data/sim/<key>.json`).
-
-## Simulation overlay contract
-
-The simulation replays every real visit from December 2024 to November 2026 as a truck leaving the depot (Gennevilliers for Paris, Vénissieux for Lyon) for the customer's postcode. "Before" is the recorded history. "After" applies the ticked solutions. Each problem session publishes one overlay file. **Push it first, before building your page**: the simulation is blocked on it.
-
-`public/data/sim/<key>.json`:
-
-```json
-{
-  "key": "billing",
-  "label": "Bill every part",
-  "claim": "proven",
-  "claim_note": "Catalogue value of parts fitted in Lyon and never invoiced.",
-  "totals": {"events": 429, "eur": 89157.0, "minutes": 0},
-  "source": "pipeline/billing.py",
-  "events": [
-    {"visit_id": "LY24-0204", "effect": "bill_part", "eur": 933.38, "minutes": 0, "into_visit_id": null, "why": "COMP-FRI-149 fitted, not invoiced"}
-  ]
-}
-```
-
-- `visit_id`: the real ID of the visit the event changes. Paris: `intervention_id` (`INT-IDF-...`). Lyon: `N° bon` (`LYyy-....`).
-- `effect`:
-  - `bill_part`: the visit stays, `eur` is added to billed revenue.
-  - `remove_trip`: the truck trip disappears in "After". `into_visit_id` is the earlier visit that absorbs the work (combined visit, or the first visit of a missing-part return). `minutes` is the recorded time no longer spent.
-  - `move_trip`: the trip leaves the summer peak. Optional `to_date` (`YYYY-MM-DD`) only if a rule from the data gives it; otherwise omit it.
-- `eur`: euros excluding VAT, 0 if none. `minutes`: recorded minutes, 0 if none. Only values taken from records.
-- `why`: at most 60 characters, shown on hover.
-- `claim`: `proven`, `measured` or `simulated`. `claim_note`: at most 120 characters, states what the number is and is not.
-- `label`: at most 4 words, used on the tick box.
-- `totals` must equal the sums over `events`. The script must be deterministic.
-
-Fixed keys the simulation loads: `parts`, `billing`, `combine`, `winter`. A missing file shows that tick box as unavailable.
-
-## Data map
-
-Schema with French to English column names: `data/SCHEMA.json` (15 KB). English memos and interviews: `data/context-en/`. Rate card: `data/context-en/documents/grille_tarifaire_2026.md`. Contract terms: `conditions_contrats_2026.md`. Van kit: `kit_vehicule_2019.md`.
-
-History window: 2024-12-01 to 2026-11-30. Live schedule: 2026-12-01 to 2026-12-05.
-
-CSV headers:
-
-- `data/interventions/interventions_idf.csv` (41,277 rows): intervention_id,date_demande,canal,client_ref,equipement_id,type,priorite,symptome_client,technicien,debut_intervention,trajet_min,duree_sur_site_min,statut,resultat,code_panne,compte_rendu,rapport,contrat_id,intervention_origine,nb_equipements
-- `data/interventions/interventions_lyon.csv` (12,942 rows, `;`, BOM): N° bon;Date demande;Canal;Code client;Client;Matériel;Type;Prio;Panne signalée;Tech;Date interv;Durée;Etat;Résultat;Observations;Saisi le
-- `data/interventions/interventions_planifiees.csv` (190 rows): planif_id,date_prevue,creneau_prevu,agence,client_ref,client_nom,equipement_id,type,priorite,technicien,statut,piece_attendue,intervention_origine,notes_dispatch
-- `data/interventions/pieces_utilisees.csv` (9,128 rows): intervention_id,ref_piece,quantite,origine
-- `data/contrats/contrats_maintenance.csv`: contrat_id,client_ref,formule,date_debut,reconduction,prix_annuel_ht,nb_equipements,date_fin,statut,dernier_renouvellement
-- `data/stock/catalogue_pieces.csv` (571 parts): ref,libelle,famille,marque,prix_achat_ht,prix_vente_ht
-- `data/stock/stock_magasins.csv`: ref,stock_gennevilliers,stock_venissieux,seuil_reappro
-- `data/stock/stock_vehicules.csv`: technicien,ref,quantite,quantite_cible_kit
-- `data/parc/parc_equipements.csv` (28,580 machines): equipement_id,client_ref,agence,type,marque,modele,numero_serie,date_mise_en_service,vendu_par_brevane,fluide,charge_kg,contrat_id,dernier_controle_etancheite,localisation
-- `data/rh/planning_techniciens.csv`: date,matricule,statut,astreinte
-- `data/rh/salaries.csv`: matricule,prenom,nom,initiales,poste,service,site,manager,date_entree,date_sortie,contrat,temps_travail_pct,niveau_technique,cout_annuel_charge_tranche,email
-- `data/finance/factures_idf_sage.csv`: numero,date_facture,client_ref,client_libelle,nature,intervention_id,contrat_id,montant_ht,tva,montant_ttc,date_echeance,date_reglement,nb_relances
-- `data/finance/factures_lyon_ebp.csv` (`;`, BOM): N° pièce;Date;Code client;Nature;Réf. bon;Total HT;Total TTC;Echéance;Réglée le;Relances
-- `data/crm/clients_idf_sellsy.csv`: id_client,raison_sociale,enseigne_groupe,segment,adresse,code_postal,ville,siret,contact_principal,telephone,email,commercial_id,date_creation,statut
-- `data/crm/clients_lyon_ebp.csv` (`;`, BOM): Code;Nom;Adresse 1;CP;Ville;Tél;Siret;Catégorie;Date création;Encours autorisé;Actif;Représentant
-
-Known facts:
-
-- There are no coordinates in the data. Only postcode and city. The simulation places customers from postcode centroids (public reference data, not Brévane data).
-- Lyon records no driving time and no start time. Lyon technician initials are not unique across staff.
-- A return visit in Paris points to its first visit through `intervention_origine`.
-- `interventions_idf.csv` has 326 exact repeated rows: deduplicate by `intervention_id` before counting or summing.
-- `scripts/audit_unbilled_parts.py` already rebuilds the 429 unbilled cases into `Ideas/unbilled-parts-lyon.csv` (columns: job_sheet, visit_date, typed_in_date, customer_id, contract, technician_note, part_ref, part_name, catalogue_price_eur, invoice, invoiced_eur, recorded_minutes, expected_labour_eur, travel_charged_eur, invoice_paid, part_requested_in_previous_60_days).
+If the push is rejected, repeat the last two commands. Never force-push. Push early: other sessions need your files.
 
 ## Done means
 
-- Your script runs from the repo root with `python3 pipeline/<name>.py` and rewrites your JSON.
-- Your page loads from `/your-key/` with no console errors, every control does something real, and each headline figure shows its claim label.
-- Your work is pushed to `origin/main`.
-- Your final report says: what is live, the headline numbers with their claim, what you did not verify, and any secret or setup the orchestrator must provide.
+Your part works, has one small self-check that runs from the repo root, and is pushed to `origin/main`. Your final report: what works, what you did not verify, anything the orchestrator must do.
