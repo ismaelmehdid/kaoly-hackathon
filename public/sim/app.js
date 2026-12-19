@@ -57,6 +57,8 @@ async function main() {
   watchPointer(canvas, scene, base, engine);
   new ResizeObserver(() => scene.resize()).observe(canvas.parentElement);
 
+  $("restart").addEventListener("click", () => { clock.seek(0); clock.play(); });
+
   $("loading").remove();
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) clock.play();
 
