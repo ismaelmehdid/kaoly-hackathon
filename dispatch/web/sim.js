@@ -41,9 +41,7 @@ async function mcp(name, args) {
     const result = msg.result;
     if (result.isError) throw new Error(result.content?.map((c) => c.text).join(" ") || "Tool error");
     log(name, start, true);
-    const out = result.structuredContent ?? JSON.parse(result.content[0].text);
-    // non-object returns are wrapped as { result }
-    return out && Object.keys(out).length === 1 && "result" in out ? out.result : out;
+    return result.structuredContent;
   } catch (e) {
     log(name, start, false);
     throw e;
@@ -226,8 +224,7 @@ $("q").oninput = () => {
     try {
       const out = await mcp("search_customers", { query, limit: 8 });
       if (query !== $("q").value.trim()) return;
-      const hits = Array.isArray(out) ? out : out.customers;
-      $("hits").innerHTML = hits.map((c) => `<li><button type="button" data-id="${esc(c.id)}">${esc(c.name)} · ${esc(c.city)} (${esc(c.id)})</button></li>`).join("") || "<li class='muted'>No match.</li>";
+      $("hits").innerHTML = out.customers.map((c) => `<li><button type="button" data-id="${esc(c.id)}">${esc(c.name)} · ${esc(c.city)} (${esc(c.id)})</button></li>`).join("") || "<li class='muted'>No match.</li>";
     } catch (e) { fail(e.message); }
   }, 300);
 };

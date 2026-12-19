@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the page is served at / and /web/: keep relative URLs rooted at the app -->
+<script>if (/\/web\/[^/]*$/.test(location.pathname)) document.write('<base href="../">');</script>
 <title>Brévane dispatch simulation</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="web/sim.css">
