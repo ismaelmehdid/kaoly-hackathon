@@ -83,6 +83,8 @@ function drawMap() {
     let i = (seen[key] = (seen[key] ?? -1) + 1), ring = 0, size = 1;
     while (i >= size) { i -= size; ring++; size = ring * 8; }
     const angle = (2 * Math.PI * i) / size;
+    // the selected truck sits on its true position, where the route line starts
+    if (t.technicianId === selTruck) ring = 0;
     const icon = L.divIcon({
       className: "",
       html: `<div class="truck${t.working ? "" : " off"}${t.technicianId === selTruck ? " sel" : ""}"></div>`,
@@ -154,11 +156,7 @@ $("jobs").addEventListener("click", async (e) => {
   const jobId = card.dataset.id;
   const button = e.target.closest("[data-do]");
   if (!button) {
-    selJob = jobId;
-    const job = state.jobs.find((j) => j.id === jobId);
-    selTruck = jobTech(job);
-    const agency = state.trucks.find((t) => t.technicianId === selTruck)?.agency;
-    if (agency) $(`v-${agency}`).click();
+    select(state.jobs.find((j) => j.id === jobId));
     return render();
   }
   if (button.dataset.do === "visit") return act(button, () => mcp("complete_visit", { jobId }));
@@ -166,6 +164,14 @@ $("jobs").addEventListener("click", async (e) => {
   const name = await askName(approving ? "Approved by" : "Customer's signature (name)");
   if (name) act(button, () => (approving ? mcp("approve_quote", { jobId, by: name }) : mcp("sign_quote", { jobId, signer: name })));
 });
+
+function select(job) {
+  if (!job) return;
+  selJob = job.id;
+  selTruck = jobTech(job);
+  $(`v-${job.plan.customer.agency}`).click();
+  drawn = "";
+}
 
 /* render and refresh */
 function render() {
@@ -201,15 +207,14 @@ $("poll").onclick = () => act($("poll"), async () => {
   try {
     const { ingested } = await http("api/poll", { limit: 1 });
     log("POST api/poll (HTTP)", start, true);
-    selJob = ingested[0]?.id ?? selJob;
-    drawn = "";
+    select(ingested[0]);
   } catch (e) {
     log("POST api/poll (HTTP)", start, false);
     throw e;
   }
 });
 
-$("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = null; drawn = ""; });
+$("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = selTruck = null; drawn = ""; });
 
 /* new request */
 let searchTimer;
@@ -249,9 +254,7 @@ $("form").onsubmit = (e) => {
   if (!customerId || !text) return;
   act($("send"), async () => {
     const job = await mcp("dispatch_request", { source: "manual", customerId, machineId: $("machine").value, text, priority: $("priority").value });
-    selJob = job.id;
-    selTruck = jobTech(job);
-    drawn = "";
+    select(job);
     $("text").value = "";
   });
 };
