@@ -5,9 +5,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
 import { V } from "./engine.js";
 
-const ISLAND = [ // per agency: radius in world units and centre on the table
-  { radius: 10, x: -4.6, z: -3.2 },
-  { radius: 6.2, x: 7.6, z: 6.6 },
+const ISLAND = [ // per agency: radius in world units, centre on the table, place of the name (in radii)
+  { radius: 10, x: 1.9, z: -4.2, name: [0.1, 0.98] },
+  { radius: 7, x: -5.6, z: 7.2, name: [0.2, 0.75] },
 ];
 const MAX_TRUCKS = 4000, MAX_PULSES = 256, MAX_DROPS = 128;
 const TOWER_MAX = 8.5, COIN_MAX = 2.4;      // height of the highest stack at the end of the window
@@ -48,13 +48,18 @@ function truckGeometry() {
   ]);
 }
 
-function textSprite(text, height, color, weight) {
+function textSprite(text, height, color, weight, paper) {
   const px = 96, c = document.createElement("canvas"), g = c.getContext("2d");
   const font = `${weight} ${px}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
   g.font = font;
   c.width = Math.ceil(g.measureText(text).width) + 24;
   c.height = Math.round(px * 1.3);
   g.font = font;
+  if (paper) {
+    g.fillStyle = paper; g.globalAlpha = 0.82;
+    g.beginPath(); g.roundRect(0, 0, c.width, c.height, 24); g.fill();
+    g.globalAlpha = 1;
+  }
   g.textBaseline = "middle";
   g.fillStyle = color;
   g.fillText(text, 12, c.height / 2);
@@ -72,8 +77,8 @@ export function createScene(canvas, base, geo, engine) {
   const C = {
     bg: color("--bg"), red: color("--before"), green: color("--after"), blue: color("--accent"),
     gold: color("--warn").lerp(new THREE.Color("#ffd34d"), 0.45),
-    truck: new THREE.Color("#b9c0c9"),
-    land: color("--line").lerp(new THREE.Color("#dfe6d6"), 0.55),
+    truck: new THREE.Color("#cdd3da"),
+    land: color("--line").lerp(new THREE.Color("#d3dfcd"), 0.8),
     divider: color("--ink").lerp(color("--bg"), 0.6),
   };
   const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
@@ -103,7 +108,7 @@ export function createScene(canvas, base, geo, engine) {
   const places = base.places, nPlaces = places.length;
   const pX = new Float32Array(nPlaces), pY = new Float32Array(nPlaces), pZ = new Float32Array(nPlaces);
   const depots = [];
-  const kmScale = [];
+  const frame = []; // points the home view must contain
   base.agencies.forEach((agency, a) => {
     const { hex_km, cells } = geo[agency.key], spot = ISLAND[a];
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -112,7 +117,6 @@ export function createScene(canvas, base, geo, engine) {
     let reach = 0;
     for (const [x, z] of cells) reach = Math.max(reach, Math.hypot(x - cx, z - cz));
     const k = spot.radius / (reach + hex_km / 2);
-    kmScale.push(k);
     const toX = (x) => spot.x + (x - cx) * k, toZ = (z) => spot.z + (z - cz) * k;
 
     const r = hex_km * k / Math.sqrt(3);
@@ -123,6 +127,7 @@ export function createScene(canvas, base, geo, engine) {
     cells.forEach(([x, z], i) => {
       m4.compose(pos.set(toX(x), tops[i], toZ(z)), quat.identity(), scl.set(1, 0.9 + tops[i], 1));
       hexes.setMatrixAt(i, m4);
+      frame.push(new THREE.Vector3(toX(x), 0, toZ(z)));
       hexes.setColorAt(i, tint.copy(C.land).multiplyScalar(0.96 + 0.07 * hash(i, 8)));
     });
     hexes.castShadow = hexes.receiveShadow = true;
@@ -138,30 +143,32 @@ export function createScene(canvas, base, geo, engine) {
       pX[i] = toX(p[3]); pZ[i] = toZ(p[4]); pY[i] = groundAt(p[3], p[4]);
     });
 
-    const depot = { x: toX(0), y: groundAt(0, 0), z: toZ(0) };
+    // Drawn just behind its true point, so the tower of its own postcode does not stand in the building.
+    const depot = { x: toX(0), y: groundAt(0, 0), z: toZ(0) - 0.75 };
     depots.push(depot);
     const wall = new THREE.MeshLambertMaterial({ color: "#ffffff", flatShading: true });
     const dark = new THREE.MeshLambertMaterial({ color: cssVar("--ink"), flatShading: true });
+    const roof = new THREE.MeshLambertMaterial({ color: "#8b96a5", flatShading: true });
     const building = new THREE.Group();
     const part = (geometry, material, x, y, z) => {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(x, y, z); mesh.castShadow = true; building.add(mesh);
     };
     part(new THREE.BoxGeometry(1.05, 0.5, 0.75), wall, 0, 0.25, 0);
-    part(new THREE.BoxGeometry(1.15, 0.1, 0.85), dark, 0, 0.55, 0);
+    part(new THREE.BoxGeometry(1.15, 0.1, 0.85), roof, 0, 0.55, 0);
     part(new THREE.BoxGeometry(0.4, 0.32, 0.04), dark, 0, 0.17, 0.38);
     part(new THREE.BoxGeometry(0.05, 1.5, 0.05), dark, -0.4, 1.3, 0);
     part(new THREE.BoxGeometry(0.55, 0.32, 0.04), new THREE.MeshLambertMaterial({ color: C.blue }), -0.12, 1.86, 0);
     building.position.set(depot.x, depot.y, depot.z);
     scene.add(building);
-    const tag = textSprite(agency.depot, 0.62, cssVar("--ink"), 600);
+    const tag = textSprite(agency.depot, 0.66, cssVar("--ink"), 600, cssVar("--bg"));
     tag.position.set(depot.x, depot.y + 2.45, depot.z);
     tag.renderOrder = 3;
     tag.material.depthTest = false;
     scene.add(tag);
 
-    const name = textSprite(agency.name, 1.5, cssVar("--ink"), 700);
-    name.position.set(spot.x - spot.radius * 0.72, 0.2, spot.z + spot.radius * 0.98);
+    const name = textSprite(agency.name, 1.25, cssVar("--ink"), 700);
+    name.position.set(spot.x + spot.radius * spot.name[0], 0, spot.z + spot.radius * spot.name[1]);
     scene.add(name);
   });
 
@@ -248,6 +255,7 @@ export function createScene(canvas, base, geo, engine) {
     for (let i = 0; i < n; i++) if (visual[i] === V.WASTE && visitPlace[visit[i]] >= 0) count[visitPlace[visit[i]]]++;
     let top = 1;
     for (const c of count) top = Math.max(top, c);
+    for (let i = 0; i < nPlaces; i++) frame.push(new THREE.Vector3(pX[i], pY[i] + count[i] * Math.min(0.3, TOWER_MAX / top), pZ[i]));
     blockH = unitHeight.waste.value = Math.min(0.3, TOWER_MAX / top);
     const bills = new Uint32Array(nPlaces);
     for (let i = 0; i < visitPlace.length; i++) {
@@ -329,7 +337,7 @@ export function createScene(canvas, base, geo, engine) {
       const dx = tx - depot.x, dz = tz - depot.z, dist = Math.hypot(dx, dz);
       const lift = Math.min(0.9, dist * 0.12) * 4 * q * (1 - q);
       const special = kind !== V.NORMAL;
-      let size = special ? 0.62 : 0.34;
+      let size = special ? 0.7 : 0.36;
       size *= Math.min(1, q * 8);
       if (p > 1) size *= Math.max(0, 1 - (t - time[i]) / popDays);
       pos.set(depot.x + dx * q, depot.y + (pY[place] - depot.y) * q + lift + 0.02, depot.z + dz * q);
@@ -381,10 +389,24 @@ export function createScene(canvas, base, geo, engine) {
   controls.maxPolarAngle = 1.3;
   controls.minAzimuthAngle = -1.1;
   controls.maxAzimuthAngle = 1.1;
-  controls.target.set(0.6, 1.2, 0.8);
-  const HOME = new THREE.Vector3(0, Math.sin(0.72), Math.cos(0.72));
+  const TILT = 0.78; // radians above the table in the home view
+  const HOME = new THREE.Vector3(0, Math.sin(TILT), Math.cos(TILT)), HOME_UP = new THREE.Vector3(0, Math.cos(TILT), -Math.sin(TILT));
   let fit = 0, width = 0, height = 0, stacked = false;
   const view = [{ x: 0, y: 0, w: 1, h: 1 }, { x: 0, y: 0, w: 1, h: 1 }]; // CSS px, y from the top
+
+  // Centre and distance at which every frame point (land and the highest towers) fits one half, with a margin.
+  function frameHome(tan) {
+    const tanY = tan * 0.92, tanX = tan * camera.aspect * 0.94;
+    let top = -1e9, bottom = -1e9, left = -1e9, right = -1e9; // reach of each edge, measured at the target plane
+    for (const p of frame) {
+      const x = p.x, y = p.dot(HOME_UP), near = p.dot(HOME);
+      right = Math.max(right, x / tanX + near); left = Math.max(left, -x / tanX + near);
+      top = Math.max(top, y / tanY + near); bottom = Math.max(bottom, -y / tanY + near);
+    }
+    const cx = (right - left) / 2 * tanX, cy = (top - bottom) / 2 * tanY;
+    controls.target.set(cx, 0, 0).addScaledVector(HOME_UP, cy);
+    return Math.max((right + left) / 2, (top + bottom) / 2);
+  }
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -392,6 +414,7 @@ export function createScene(canvas, base, geo, engine) {
     width = w; height = h; stacked = w < STACK_UNDER;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
+    canvas.style.touchAction = stacked ? "pan-y" : "none"; // on a phone a vertical swipe must still scroll the page
     const gap = 2;
     if (stacked) {
       const half = (h - gap) / 2;
@@ -404,11 +427,10 @@ export function createScene(canvas, base, geo, engine) {
     }
     camera.aspect = view[0].w / view[0].h;
     camera.updateProjectionMatrix();
-    // Distance at which the whole table (about 31 wide, 24 high on screen) fits one half.
-    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const next = Math.max(24 / 2 / tan, 31 / 2 / tan / camera.aspect);
+    const offset = camera.position.clone().sub(controls.target);
+    const next = frameHome(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     if (!fit) camera.position.copy(controls.target).addScaledVector(HOME, next);
-    else camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
+    else camera.position.copy(controls.target).addScaledVector(offset, next / fit);
     fit = next;
     controls.minDistance = fit * 0.35;
     controls.maxDistance = fit * 1.25;
