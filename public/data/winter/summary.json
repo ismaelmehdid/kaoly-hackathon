@@ -1,0 +1,23 @@
+{
+ "summer": {
+  "visits": 542,
+  "hours": 1312,
+  "by_type": {
+   "Preventive visit": 247,
+   "Leak check": 295
+  },
+  "claim": "proven",
+  "definition": "Completed Paris visits, Jul-Aug 2026, valid on-site time, one row per visit ID."
+ },
+ "p1_wait": {
+  "summer_median_hours": 75.3,
+  "summer_visits": 751,
+  "rest_median_hours": 16.8,
+  "rest_visits": 2246,
+  "excluded_start_before_request": 499,
+  "note": "Paris P1 breakdowns, Dec 2025 to Nov 2026, request to start, clock hours.",
+  "claim": "measured"
+ },
+ "august_leave_pct": 40.7,
+ "repeated_paris_rows_removed": 326
+}

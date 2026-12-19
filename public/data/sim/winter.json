@@ -1,0 +1,4350 @@
+{
+ "key": "winter",
+ "label": "Plan work in winter",
+ "claim": "proven",
+ "claim_note": "Hours of planned work recorded in the summer peak; shorter summer waits are not proven.",
+ "totals": {
+  "events": 542,
+  "eur": 0,
+  "minutes": 78718
+ },
+ "source": "pipeline/winter.py",
+ "events": [
+  {
+   "visit_id": "INT-IDF-2026-09445",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 216,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09446",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 240,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09448",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 272,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09461",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 77,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09462",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 127,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09463",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 91,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09464",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 117,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09465",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 65,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09466",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09467",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 108,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09468",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 94,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09538",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 146,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09552",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 80,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09553",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 136,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09554",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 66,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09555",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 110,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09640",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 187,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09641",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 181,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09642",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 238,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09643",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 220,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09644",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 160,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09645",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 136,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09646",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 164,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09647",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 88,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09652",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 71,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09653",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 69,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09654",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 49,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09729",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 226,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09730",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 263,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09731",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 314,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09738",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 94,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09739",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 92,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09740",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 105,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09770",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 152,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09771",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 159,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09772",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 108,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09773",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 227,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09774",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 103,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09775",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 216,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09776",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 163,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09777",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 129,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09781",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 81,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09782",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 105,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09783",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 107,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09784",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 57,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09785",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 85,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09786",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 125,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09787",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 106,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09820",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 562,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09823",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 221,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09824",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 195,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09825",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 185,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09826",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 215,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09827",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 179,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09828",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 180,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09829",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 323,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09837",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 105,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09838",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 90,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09839",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 202,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09840",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 103,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09930",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 104,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09931",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 367,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09932",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 441,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09948",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09949",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 76,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09950",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 67,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09951",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 89,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-09952",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 75,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10009",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 339,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10010",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 219,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10011",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 186,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10012",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 193,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10018",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 110,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10019",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 125,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10020",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 78,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10021",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 135,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10022",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 85,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10023",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 86,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10024",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 79,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10025",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 167,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10089",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 227,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10090",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 151,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10101",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 82,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10102",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 100,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10103",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 73,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10104",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 169,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10105",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 104,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10106",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 89,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10185",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 348,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10186",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 165,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10193",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 94,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10194",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 113,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10195",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 98,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10196",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 111,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10197",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 108,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10198",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 110,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10201",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 92,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10267",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 337,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10270",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 188,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10271",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 207,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10272",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 116,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10273",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 109,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10274",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 220,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10280",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 86,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10281",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 55,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10282",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 119,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10283",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 81,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10284",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10285",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 61,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10286",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 129,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10287",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 83,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10322",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 517,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10323",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 142,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10324",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 129,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10325",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 182,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10326",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 141,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10327",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 134,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10330",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10331",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 69,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10332",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 90,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10333",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10360",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 259,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10361",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 154,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10362",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 218,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10371",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10372",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 98,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10373",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 60,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10374",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 61,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10375",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 88,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10376",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 104,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10434",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 155,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10435",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 253,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10436",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 335,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10452",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 82,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10453",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 140,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10454",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 88,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10531",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 226,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10532",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 168,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10533",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 142,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10534",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 142,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10535",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 198,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10548",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 92,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10549",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 80,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10552",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 74,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10622",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 203,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10623",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 245,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10624",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 267,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10625",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 226,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10639",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 68,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10640",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 94,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10641",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 83,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10642",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 73,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10643",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 94,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10644",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 121,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10730",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 249,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10731",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 277,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10732",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 227,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10733",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 97,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10744",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 72,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10745",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 86,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10746",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 82,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10747",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 49,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10806",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 285,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10807",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 238,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10813",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 154,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10817",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 82,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10818",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 65,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10819",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 104,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10863",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 329,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10864",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 158,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10865",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 203,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10866",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 103,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10867",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 129,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10868",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 126,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10869",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 81,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10870",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 77,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10871",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 76,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10902",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 158,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10903",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 175,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10904",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 317,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10905",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 152,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10911",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 99,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10912",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 96,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10913",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 100,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10914",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 83,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10915",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 112,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10916",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 132,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10984",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 453,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10985",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 132,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10986",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 242,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10987",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 246,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10988",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 307,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10989",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 104,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10990",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 135,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-10991",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 214,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11006",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 70,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11007",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 131,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11008",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 61,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11009",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 109,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11010",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11074",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 184,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11075",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 176,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11088",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11089",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 77,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11090",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 113,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11091",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 83,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11092",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 80,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11179",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 202,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11180",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 182,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11181",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 179,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11182",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 261,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11183",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 132,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11184",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 209,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11185",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 111,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11186",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 318,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11187",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 183,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11200",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 124,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11201",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 80,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11202",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 80,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11276",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 236,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11277",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 334,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11278",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 122,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11280",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 445,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11281",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 187,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11282",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 170,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11290",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 99,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11292",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 92,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11293",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 78,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11294",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 59,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11295",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 152,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11363",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 67,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11364",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 147,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11365",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 175,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11366",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 222,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11367",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 178,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11368",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 418,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11369",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 226,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11370",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 257,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11371",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 292,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11372",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 200,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11382",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 90,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11383",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 118,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11384",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 124,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11385",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 127,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11386",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 79,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11424",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 142,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11425",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 110,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11426",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 139,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11432",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 77,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11433",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 70,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11434",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 111,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11435",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 114,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11459",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 187,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11460",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 147,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11461",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 227,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11470",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 71,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11471",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 108,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11472",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 84,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11473",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 87,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11474",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 99,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11535",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11536",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 109,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11537",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 124,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11538",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 133,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11539",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 137,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11548",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 90,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11549",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 120,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11550",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 89,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11551",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 203,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11816",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 232,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11817",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 235,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11818",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 166,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11819",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 182,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11820",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 275,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11826",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 70,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11827",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11828",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 121,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11829",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 112,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11830",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 143,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11831",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 84,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11868",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 335,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11869",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 88,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11870",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 189,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11871",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 207,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11874",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11875",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11877",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 101,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11878",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 84,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11879",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 94,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11896",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 203,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11897",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 158,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11898",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 159,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11899",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 230,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11900",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 120,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11901",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 120,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11902",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 128,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11917",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 86,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11918",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 85,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11919",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 78,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11920",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 121,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11921",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 127,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11969",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 145,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11970",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 457,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11971",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 177,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11979",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 69,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11980",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 68,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11981",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 71,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11982",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 84,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-11983",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 148,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12047",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 137,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12048",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 174,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12057",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 92,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12058",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 73,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12059",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 78,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12060",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 97,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12061",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 101,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12062",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 85,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12063",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 79,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12116",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 315,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12117",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 153,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12118",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 161,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12119",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 313,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12125",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 135,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12126",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 70,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12127",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 98,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12198",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 200,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12199",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 184,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12200",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 149,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12203",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 149,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12204",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 156,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12214",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 98,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12215",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 115,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12216",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 75,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12217",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 75,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12218",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 101,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12219",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 74,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12220",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 135,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12256",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 173,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12257",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 464,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12258",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 302,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12259",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 280,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12260",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 192,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12261",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 83,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12264",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 84,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12265",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 83,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12268",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 71,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12269",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 127,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12300",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 135,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12301",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 242,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12302",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 258,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12304",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 174,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12310",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 91,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12337",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 243,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12338",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 198,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12339",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 179,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12340",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 134,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12341",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 342,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12342",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 161,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12356",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 51,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12357",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 71,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12358",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 97,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12359",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 107,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12360",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 81,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12361",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 71,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12362",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 111,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12363",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 105,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12424",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 170,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12425",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 251,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12426",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 235,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12427",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 182,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12428",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 112,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12429",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 179,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12440",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 87,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12441",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 104,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12442",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 127,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12443",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 77,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12444",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 106,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12445",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 79,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12448",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 84,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12449",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 102,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12450",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 88,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12483",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 238,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12484",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 134,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12485",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 214,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12486",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 419,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12487",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 400,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12495",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 86,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12496",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 103,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12497",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 67,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12498",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 72,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12499",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 171,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12545",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 234,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12546",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 163,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12547",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 161,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12548",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 355,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12550",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 109,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12551",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 290,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12552",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 129,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12564",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 74,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12565",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 71,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12566",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 123,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12567",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 80,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12568",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 62,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12630",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 339,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12631",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 270,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12632",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 197,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12633",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 212,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12649",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 60,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12650",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 80,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12651",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 101,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12706",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 161,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12707",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 289,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12708",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 198,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12713",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12714",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 109,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12715",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 78,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12716",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 68,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12717",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 113,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12718",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 68,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12719",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12720",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 69,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12756",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 203,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12757",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 124,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12758",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 229,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12759",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 105,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12760",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 117,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12761",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 142,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12762",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 70,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12763",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 109,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12764",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 121,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12765",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 130,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12766",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 70,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12784",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 115,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12785",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 112,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12789",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 146,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12790",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 219,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12799",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 77,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12800",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12805",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 79,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12806",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 106,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12869",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 123,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12870",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 235,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12871",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 258,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12872",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 196,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12873",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 117,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12874",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 139,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12880",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 92,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12881",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 71,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12884",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 74,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12885",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 85,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12886",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 78,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12888",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 110,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12950",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 216,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12951",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 362,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12952",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 301,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12953",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 155,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12967",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 113,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12968",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 107,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12969",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 89,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12970",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 115,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-12971",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 91,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13028",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 155,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13029",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 326,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13030",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 133,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13031",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 135,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13032",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 173,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13035",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 214,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13049",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 92,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13050",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13051",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 104,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13052",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 74,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13111",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 151,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13112",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 226,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13113",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 129,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13119",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 63,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13120",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 103,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13121",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 66,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13124",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 92,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13125",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 75,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13127",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 96,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13128",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 69,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13181",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 119,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13182",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 324,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13183",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 311,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13198",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 81,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13199",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 131,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13200",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 90,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13201",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13202",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 68,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13203",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 102,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13204",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13227",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 148,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13228",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 157,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13231",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 133,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13233",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 73,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13234",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 127,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13235",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 109,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13236",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 60,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13249",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13250",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 195,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13251",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 167,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13252",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 163,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13253",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 147,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13258",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 77,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13259",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 80,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13260",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 95,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13261",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 70,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13262",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 126,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13314",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 170,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13315",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 157,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13326",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 88,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13327",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 87,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13328",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 68,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13329",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 91,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13330",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 91,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13331",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 122,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13332",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 66,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13333",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 93,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13395",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 100,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13396",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 229,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13397",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 192,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13398",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 149,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13400",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 121,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13401",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 407,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13408",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 116,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13409",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 82,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13410",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 119,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13411",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 103,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13464",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 281,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13467",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 220,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13481",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 74,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13555",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 130,
+   "into_visit_id": null,
+   "why": "Preventive visit done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13568",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 90,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13569",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 67,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13570",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 109,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13571",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 91,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13572",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 155,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13573",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 73,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13574",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 167,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13575",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 87,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13576",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 101,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  },
+  {
+   "visit_id": "INT-IDF-2026-13579",
+   "effect": "move_trip",
+   "eur": 0,
+   "minutes": 74,
+   "into_visit_id": null,
+   "why": "Leak check done in the summer peak"
+  }
+ ]
+}
