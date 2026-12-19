@@ -5,15 +5,21 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
 import { V } from "./engine.js";
 
-const ISLAND = [ // per agency: radius in world units, centre on the table, place of the name (in radii)
-  { radius: 10, x: 1.9, z: -4.2, name: [0.1, 0.98] },
-  { radius: 7, x: -5.6, z: 7.2, name: [0.2, 0.75] },
+// Islands: radius in world units, then centre on the table and place of the city name (offset from the centre),
+// for a half that is higher than wide and for one that is wider than high. Found by searching for the closest
+// camera that still shows both islands and the highest towers.
+const ISLANDS = [
+  { radius: 10, portrait: { at: [0, 0], name: [1.1, 7.5] }, landscape: { at: [0, 0], name: [-2.5, 5.9] } },
+  { radius: 6.5, portrait: { at: [-5, 9.5], name: [2.2, 3.5] }, landscape: { at: [11, -3.5], name: [1.6, 3.6] } },
 ];
 const MAX_TRUCKS = 4000, MAX_PULSES = 256, MAX_DROPS = 128;
-const TOWER_MAX = 8.5, COIN_MAX = 2.4;      // height of the highest stack at the end of the window
+const TOWER_MAX = 5.8, COIN_MAX = 2.2;      // height of the highest stack at the end of the window
 const DRIVE_S = [1.2, 1.6], POP_S = 0.18;   // real seconds on screen
 const PULSE_S = 0.9, DROP_S = 0.5, MORPH_S = 0.6;
 const STACK_UNDER = 760;                    // px: below this the halves are stacked
+const OVERLAY = 106;                        // px at the top of each half covered by the page's labels
+const COIN_DX = 0.42;                       // gold stack next to the tower
+const TOWER_W = 0.42, TOWER_GAP = 0.74;     // width, and smallest distance between two towers
 
 // Cheap deterministic hash, 0..1. Only used for decoration (scatter, tile height).
 function hash(i, salt) {
@@ -106,18 +112,20 @@ export function createScene(canvas, base, geo, engine) {
 
   // ---------- land (shared by both halves) ----------
   const places = base.places, nPlaces = places.length;
+  const localX = new Float32Array(nPlaces), localZ = new Float32Array(nPlaces); // relative to the island centre
   const pX = new Float32Array(nPlaces), pY = new Float32Array(nPlaces), pZ = new Float32Array(nPlaces);
-  const depots = [];
-  const frame = []; // points the home view must contain
+  const islands = [];
   base.agencies.forEach((agency, a) => {
-    const { hex_km, cells } = geo[agency.key], spot = ISLAND[a];
+    const { hex_km, cells } = geo[agency.key], spot = ISLANDS[a];
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const [x, z] of cells) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     let reach = 0;
     for (const [x, z] of cells) reach = Math.max(reach, Math.hypot(x - cx, z - cz));
     const k = spot.radius / (reach + hex_km / 2);
-    const toX = (x) => spot.x + (x - cx) * k, toZ = (z) => spot.z + (z - cz) * k;
+    const toX = (x) => (x - cx) * k, toZ = (z) => (z - cz) * k;
+    const group = new THREE.Group(), edge = [];
+    scene.add(group);
 
     const r = hex_km * k / Math.sqrt(3);
     const hexes = new THREE.InstancedMesh(
@@ -127,11 +135,11 @@ export function createScene(canvas, base, geo, engine) {
     cells.forEach(([x, z], i) => {
       m4.compose(pos.set(toX(x), tops[i], toZ(z)), quat.identity(), scl.set(1, 0.9 + tops[i], 1));
       hexes.setMatrixAt(i, m4);
-      frame.push(new THREE.Vector3(toX(x), 0, toZ(z)));
+      for (const side of [-r, r]) edge.push([toX(x) + side, 0, toZ(z)], [toX(x), -0.9, toZ(z) + side]);
       hexes.setColorAt(i, tint.copy(C.land).multiplyScalar(0.96 + 0.07 * hash(i, 8)));
     });
     hexes.castShadow = hexes.receiveShadow = true;
-    scene.add(hexes);
+    group.add(hexes);
 
     const groundAt = (x, z) => {
       let best = 1e9, y = 0;
@@ -140,12 +148,11 @@ export function createScene(canvas, base, geo, engine) {
     };
     places.forEach((p, i) => {
       if (p[0] !== a) return;
-      pX[i] = toX(p[3]); pZ[i] = toZ(p[4]); pY[i] = groundAt(p[3], p[4]);
+      localX[i] = toX(p[3]); localZ[i] = toZ(p[4]); pY[i] = groundAt(p[3], p[4]);
     });
 
     // Drawn just behind its true point, so the tower of its own postcode does not stand in the building.
     const depot = { x: toX(0), y: groundAt(0, 0), z: toZ(0) - 0.75 };
-    depots.push(depot);
     const wall = new THREE.MeshLambertMaterial({ color: "#ffffff", flatShading: true });
     const dark = new THREE.MeshLambertMaterial({ color: cssVar("--ink"), flatShading: true });
     const roof = new THREE.MeshLambertMaterial({ color: "#8b96a5", flatShading: true });
@@ -160,17 +167,42 @@ export function createScene(canvas, base, geo, engine) {
     part(new THREE.BoxGeometry(0.05, 1.5, 0.05), dark, -0.4, 1.3, 0);
     part(new THREE.BoxGeometry(0.55, 0.32, 0.04), new THREE.MeshLambertMaterial({ color: C.blue }), -0.12, 1.86, 0);
     building.position.set(depot.x, depot.y, depot.z);
-    scene.add(building);
+    group.add(building);
     const tag = textSprite(agency.depot, 0.66, cssVar("--ink"), 600, cssVar("--bg"));
     tag.position.set(depot.x, depot.y + 2.45, depot.z);
     tag.renderOrder = 3;
     tag.material.depthTest = false;
-    scene.add(tag);
+    group.add(tag);
 
-    const name = textSprite(agency.name, 1.25, cssVar("--ink"), 700);
-    name.position.set(spot.x + spot.radius * spot.name[0], 0, spot.z + spot.radius * spot.name[1]);
-    scene.add(name);
+    const name = textSprite(agency.name, 1.1, cssVar("--ink"), 700);
+    group.add(name);
+    islands.push({ spot, group, name, edge, depot, x: 0, z: 0 });
   });
+
+  // The postcodes of central Paris are closer than a tower is wide: push those apart a little (decoration).
+  for (let pass = 0; pass < 60; pass++) {
+    for (let i = 0; i < nPlaces; i++) for (let j = i + 1; j < nPlaces; j++) {
+      if (places[i][0] !== places[j][0]) continue;
+      const dx = localX[j] - localX[i], dz = localZ[j] - localZ[i], d = Math.hypot(dx, dz) || 1e-3;
+      if (d >= TOWER_GAP) continue;
+      const push = (TOWER_GAP - d) / d / 4;
+      localX[i] -= dx * push; localZ[i] -= dz * push; localX[j] += dx * push; localZ[j] += dz * push;
+    }
+  }
+
+  function placeIslands(layout) {
+    islands.forEach((isle) => {
+      const { at, name } = isle.spot[layout];
+      [isle.x, isle.z] = at;
+      isle.group.position.set(isle.x, 0, isle.z);
+      isle.name.position.set(name[0], 0, name[1]);
+    });
+    for (let i = 0; i < nPlaces; i++) {
+      const isle = islands[places[i][0]];
+      pX[i] = localX[i] + isle.x; pZ[i] = localZ[i] + isle.z;
+    }
+  }
+  placeIslands("portrait");
 
   const table = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.1 }));
   table.position.y = -0.92;
@@ -187,7 +219,7 @@ export function createScene(canvas, base, geo, engine) {
   maxDrive /= 1440;
 
   const truckGeo = truckGeometry();
-  const towerW = 0.3, coinR = 0.15;
+  const coinR = 0.18;
   let blockH = 0, coinH = 0;
 
   // One box or cylinder per postcode, stretched to its count. Thin lines show the single blocks,
@@ -219,7 +251,7 @@ export function createScene(canvas, base, geo, engine) {
     return mesh;
   }
 
-  const towerGeo = new THREE.BoxGeometry(towerW, 1, towerW).translate(0, 0.5, 0);
+  const towerGeo = new THREE.BoxGeometry(TOWER_W, 1, TOWER_W).translate(0, 0.5, 0);
   const coinGeo = new THREE.CylinderGeometry(coinR, coinR, 1, 8).translate(0, 0.5, 0);
   const ringGeo = new THREE.RingGeometry(0.78, 1, 24).rotateX(-Math.PI / 2);
   const white = new THREE.Color(1, 1, 1);
@@ -242,6 +274,8 @@ export function createScene(canvas, base, geo, engine) {
       pulseBorn: new Float64Array(MAX_PULSES).fill(-1e9), pulsePlace: new Int32Array(MAX_PULSES), pulseKind: new Uint8Array(MAX_PULSES), pulseAt: 0,
       dropBorn: new Float64Array(MAX_DROPS).fill(-1e9), dropPlace: new Int32Array(MAX_DROPS), dropAt: 0,
     };
+    // Neighbouring towers get slightly different shades, so a dense district still reads as single towers.
+    for (let i = 0; i < nPlaces; i++) s.towers.setColorAt(i, tint.setScalar(0.74 + 0.13 * (i % 3)));
     for (let i = 0; i < MAX_TRUCKS; i++) s.trucks.setColorAt(i, white);
     for (let i = 0; i < MAX_PULSES; i++) s.rings.setColorAt(i, white);
     s.trucks.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -250,12 +284,12 @@ export function createScene(canvas, base, geo, engine) {
   });
 
   // Scale: the highest stack of the recorded two years fills TOWER_MAX. Both halves and both islands share it.
+  const finalWaste = new Uint32Array(nPlaces);
   (function calibrate() {
-    const count = new Uint32Array(nPlaces), { n, visit, visual } = engine.trips(0);
+    const count = finalWaste, { n, visit, visual } = engine.trips(0);
     for (let i = 0; i < n; i++) if (visual[i] === V.WASTE && visitPlace[visit[i]] >= 0) count[visitPlace[visit[i]]]++;
     let top = 1;
     for (const c of count) top = Math.max(top, c);
-    for (let i = 0; i < nPlaces; i++) frame.push(new THREE.Vector3(pX[i], pY[i] + count[i] * Math.min(0.3, TOWER_MAX / top), pZ[i]));
     blockH = unitHeight.waste.value = Math.min(0.3, TOWER_MAX / top);
     const bills = new Uint32Array(nPlaces);
     for (let i = 0; i < visitPlace.length; i++) {
@@ -311,7 +345,7 @@ export function createScene(canvas, base, geo, engine) {
       if (Math.abs(s.coinsH[i] - c) < 1e-3) s.coinsH[i] = c; else busy = true;
       const hw = s.wasteH[i], hc = s.coinsH[i], on = hw > 0 ? 1 : 0, onC = hc > 0 ? 1 : 0;
       s.towers.setMatrixAt(i, m4.makeScale(on, hw, on).setPosition(pX[i], pY[i], pZ[i]));
-      s.stacks.setMatrixAt(i, m4.makeScale(onC, hc, onC).setPosition(pX[i] + 0.36, pY[i], pZ[i] + 0.1));
+      s.stacks.setMatrixAt(i, m4.makeScale(onC, hc, onC).setPosition(pX[i] + COIN_DX, pY[i], pZ[i] + 0.1));
     }
     s.towers.instanceMatrix.needsUpdate = s.stacks.instanceMatrix.needsUpdate = true;
     s.moving = busy || s.morph >= 0;
@@ -332,15 +366,16 @@ export function createScene(canvas, base, geo, engine) {
       const days = Math.max(seconds * speed, (visitDrive[v] || 0) / 1440, 1e-6);
       const p = 1 - (time[i] - t) / days;   // 0 at the depot, 1 at the customer
       if (p <= 0) continue;
-      const q = Math.min(1, p), depot = depots[visitAgency[v]];
-      const tx = pX[place] + (hash(v, 2) - 0.5) * 0.5, tz = pZ[place] + (hash(v, 3) - 0.5) * 0.5;
-      const dx = tx - depot.x, dz = tz - depot.z, dist = Math.hypot(dx, dz);
+      const q = Math.min(1, p), isle = islands[visitAgency[v]], depot = isle.depot;
+      const startX = depot.x + isle.x, startZ = depot.z + isle.z;
+      const tx = pX[place] + (hash(v, 2) - 0.5) * 0.7, tz = pZ[place] + (hash(v, 3) - 0.5) * 0.7;
+      const dx = tx - startX, dz = tz - startZ, dist = Math.hypot(dx, dz);
       const lift = Math.min(0.9, dist * 0.12) * 4 * q * (1 - q);
       const special = kind !== V.NORMAL;
-      let size = special ? 0.7 : 0.36;
+      let size = special ? 1.05 : 0.54;
       size *= Math.min(1, q * 8);
       if (p > 1) size *= Math.max(0, 1 - (t - time[i]) / popDays);
-      pos.set(depot.x + dx * q, depot.y + (pY[place] - depot.y) * q + lift + 0.02, depot.z + dz * q);
+      pos.set(startX + dx * q, depot.y + (pY[place] - depot.y) * q + lift + 0.02, startZ + dz * q);
       quat.setFromAxisAngle(UP, Math.atan2(dx, dz));
       s.trucks.setMatrixAt(k, m4.compose(pos, quat, scl.set(size, size, size)));
       s.trucks.setColorAt(k, kind === V.WASTE ? C.red : special ? C.green : C.truck);
@@ -372,7 +407,7 @@ export function createScene(canvas, base, geo, engine) {
       const p = (clock - s.dropBorn[i]) / DROP_S;
       if (p >= 1 || still) continue;
       const place = s.dropPlace[i], y = pY[place] + s.coinsH[place] + 2.2 * (1 - p * p);
-      s.drops.setMatrixAt(k++, m4.makeScale(1.25, 0.1, 1.25).setPosition(pX[place] + 0.36, y, pZ[place] + 0.1));
+      s.drops.setMatrixAt(k++, m4.makeScale(1.25, 0.1, 1.25).setPosition(pX[place] + COIN_DX, y, pZ[place] + 0.1));
     }
     s.drops.count = k;
     s.drops.instanceMatrix.needsUpdate = true;
@@ -391,21 +426,30 @@ export function createScene(canvas, base, geo, engine) {
   controls.maxAzimuthAngle = 1.1;
   const TILT = 0.78; // radians above the table in the home view
   const HOME = new THREE.Vector3(0, Math.sin(TILT), Math.cos(TILT)), HOME_UP = new THREE.Vector3(0, Math.cos(TILT), -Math.sin(TILT));
-  let fit = 0, width = 0, height = 0, stacked = false;
+  let fit = 0, width = 0, height = 0, stacked = false, shownLayout = "portrait";
   const view = [{ x: 0, y: 0, w: 1, h: 1 }, { x: 0, y: 0, w: 1, h: 1 }]; // CSS px, y from the top
 
-  // Centre and distance at which every frame point (land and the highest towers) fits one half, with a margin.
+  // Centre and distance at which the land and the highest towers fill one half, below the page's labels.
   function frameHome(tan) {
-    const tanY = tan * 0.92, tanX = tan * camera.aspect * 0.94;
-    let top = -1e9, bottom = -1e9, left = -1e9, right = -1e9; // reach of each edge, measured at the target plane
-    for (const p of frame) {
-      const x = p.x, y = p.dot(HOME_UP), near = p.dot(HOME);
+    const topShare = 1 - 2 * Math.min(OVERLAY, view[0].h * 0.3) / view[0].h, bottomShare = 0.95;
+    const tanX = tan * camera.aspect * 0.95, tanT = tan * topShare, tanB = tan * bottomShare;
+    let top = -1e9, bottom = -1e9, left = -1e9, right = -1e9; // camera distance each edge asks for, centred on 0
+    const p = new THREE.Vector3();
+    const add = (x, y, z) => {
+      p.set(x, y, z);
+      const up = p.dot(HOME_UP), near = p.dot(HOME);
       right = Math.max(right, x / tanX + near); left = Math.max(left, -x / tanX + near);
-      top = Math.max(top, y / tanY + near); bottom = Math.max(bottom, -y / tanY + near);
+      top = Math.max(top, up / tanT + near); bottom = Math.max(bottom, -up / tanB + near);
+    };
+    for (const isle of islands) {
+      for (const [x, y, z] of isle.edge) add(x + isle.x, y, z + isle.z);
+      const { x, z } = isle.name.position, half = isle.name.scale.x / 2;
+      add(isle.x + x - half, 0, isle.z + z); add(isle.x + x + half, 0, isle.z + z);
     }
-    const cx = (right - left) / 2 * tanX, cy = (top - bottom) / 2 * tanY;
+    for (let i = 0; i < nPlaces; i++) add(pX[i], pY[i] + finalWaste[i] * blockH, pZ[i]);
+    const cx = (right - left) / 2 * tanX, cy = (top - bottom) / (1 / tanT + 1 / tanB);
     controls.target.set(cx, 0, 0).addScaledVector(HOME_UP, cy);
-    return Math.max((right + left) / 2, (top + bottom) / 2);
+    return Math.max((right + left) / 2, bottom + cy / tanB);
   }
 
   function resize() {
@@ -427,6 +471,12 @@ export function createScene(canvas, base, geo, engine) {
     }
     camera.aspect = view[0].w / view[0].h;
     camera.updateProjectionMatrix();
+    const layout = camera.aspect < 1 ? "portrait" : "landscape";
+    if (layout !== shownLayout) {
+      placeIslands(layout);
+      shownLayout = layout;
+      for (const s of sides) s.moving = true;
+    }
     const offset = camera.position.clone().sub(controls.target);
     const next = frameHome(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     if (!fit) camera.position.copy(controls.target).addScaledVector(HOME, next);
