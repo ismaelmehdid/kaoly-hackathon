@@ -93,7 +93,7 @@ Rules:
 ## `public/sim/ui.js`
 
 ```js
-export function createUI(root, engine, overlays, clock) // root: document; fills the elements by id
+export function createUI(root, engine, overlays, clock, onToggle) // root: document; fills the elements by id; calls engine.setActive then onToggle() when a box changes
 // returns { render(t) }   called every frame, cheap: only writes text that changed
 export function createClock(days)  // { t, speed, playing, play(), pause(), seek(t), setSpeed(v), tick(dtSeconds), onChange(fn) }
 ```

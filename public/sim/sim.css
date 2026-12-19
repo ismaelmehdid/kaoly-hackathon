@@ -1,0 +1,36 @@
+/* Layout of the simulation page. Colours come from /shared.css. */
+.sim-page { display: flex; flex-direction: column; height: 100dvh; }
+.sim-layout { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; display: grid; grid-template: "stage panel" minmax(0, 1fr) "transport panel" auto / minmax(0, 1fr) 360px; }
+.sim-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.sim-stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; }
+.sim-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.sim-side { position: absolute; top: 14px; padding: 4px 12px; border-radius: 999px; color: #fff; font-weight: 650; pointer-events: none; }
+.sim-side-before { left: 14px; background: var(--before); }
+.sim-side-after { left: calc(50% + 14px); background: var(--after); }
+.sim-legend { position: absolute; left: 14px; bottom: 10px; margin: 0; padding: 0; list-style: none; display: flex; gap: 14px; font-size: 13px; color: var(--muted); pointer-events: none; }
+.sim-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.k-waste { background: var(--before); } .k-solved { background: var(--after); } .k-normal { background: #9aa3af; }
+.sim-tip { position: absolute; z-index: 2; max-width: 280px; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 13px; white-space: pre-line; pointer-events: none; }
+.sim-loading { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; color: var(--muted); }
+
+.sim-panel { grid-area: panel; overflow: auto; padding: 16px; background: var(--surface); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; }
+.sim-box { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sim-box legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+
+.sim-transport { grid-area: transport; display: flex; align-items: flex-end; gap: 14px; padding: 10px 14px; background: var(--surface); border-top: 1px solid var(--line); }
+.sim-transport #play { min-width: 84px; }
+.sim-transport #date { min-width: 104px; padding-bottom: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sim-track { flex: 1; min-width: 0; }
+#scrub { display: block; width: 100%; margin: 0; padding: 0; accent-color: var(--ink); }
+.sim-speed { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .sim-page { height: auto; }
+  .sim-layout { display: block; }
+  .sim-stage { height: 78dvh; }
+  .sim-side-after { left: 14px; top: calc(50% + 14px); }
+  .sim-panel { border-left: 0; border-top: 1px solid var(--line); }
+  .sim-transport { position: sticky; bottom: 0; flex-wrap: wrap; z-index: 3; }
+  .sim-track { order: 5; flex-basis: 100%; }
+}

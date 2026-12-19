@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One visit: everything done, everything billed</title>
+<meta name="description" content="Two years of Brévane visits replayed, before and after four solutions.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/shared.css">
+<link rel="stylesheet" href="/sim/sim.css">
+<script type="importmap">{"imports": {"three": "/sim/vendor/three.module.min.js"}}</script>
+<script type="module" src="/nav.js"></script>
+<script type="module" src="/sim/app.js"></script>
+</head>
+<body class="sim-page">
+<main class="sim-layout">
+  <h1 class="sim-sr">Two years of visits, before and after</h1>
+  <section class="sim-stage" aria-label="Simulation">
+    <canvas id="scene" aria-label="Map of Paris and Lyon. Left: recorded history. Right: same history with the ticked solutions."></canvas>
+    <div class="sim-side sim-side-before">Before</div>
+    <div class="sim-side sim-side-after">After</div>
+    <div id="tip" class="sim-tip" role="status" hidden></div>
+    <p id="loading" class="sim-loading">Loading two years of visits…</p>
+    <ul class="sim-legend">
+      <li><i class="k-waste"></i>Wasted visit</li>
+      <li><i class="k-solved"></i>Solved</li>
+      <li><i class="k-normal"></i>Normal visit</li>
+    </ul>
+  </section>
+
+  <aside class="sim-panel">
+    <section id="result" aria-label="Two-year result" aria-live="polite"></section>
+    <fieldset class="sim-box"><legend>Solutions</legend><div id="solutions"></div></fieldset>
+    <section class="sim-box" aria-label="Metrics"><div id="metrics"></div></section>
+    <section id="notes" class="muted"></section>
+  </aside>
+
+  <section class="sim-transport" aria-label="Clock">
+    <button id="play" type="button">Play</button>
+    <output id="date"></output>
+    <div class="sim-track">
+      <div id="months"></div>
+      <input id="scrub" type="range" aria-label="Date">
+    </div>
+    <label class="sim-speed"><span>Days per second</span> <select id="speed"></select></label>
+  </section>
+</main>
+</body>
+</html>
