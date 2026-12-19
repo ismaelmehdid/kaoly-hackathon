@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts to load | One visit</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/shared.css">
+<style>
+  .cols { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; margin: 16px 0; align-items: start; }
+  form { display: grid; gap: 12px; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  label > * { width: 100%; font-size: 15px; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .head h2 { margin: 0; }
+  .scroll { overflow-x: auto; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 4px; min-width: 70px; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .zero { color: var(--before); }
+  .ok { color: var(--after); }
+  td:first-child { min-width: 170px; }
+  td .mono { white-space: nowrap; }
+  td, th { padding: 8px 7px; }
+  td button { white-space: nowrap; padding: 6px 10px; }
+  .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .grid { margin: 0 0 16px; }
+  .stat .label { margin: 2px 0 6px; }
+  @media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Parts to load</h1>
+  <div class="muted">Before the van leaves</div>
+
+  <div class="cols">
+    <form class="card" id="form">
+      <label>Scheduled job, 1–5 Dec 2026<select id="job"></select></label>
+      <label>Machine type<select id="type"></select></label>
+      <label>Brand<select id="brand"></select></label>
+      <label>Symptom (customer's words)<textarea id="symptom" rows="3"></textarea></label>
+      <label>Technician's van<select id="tech"></select></label>
+    </form>
+    <div class="stack">
+      <section class="card" aria-live="polite">
+        <div class="head"><h2 id="title">Likely parts</h2><span id="basis"></span></div>
+        <div class="scroll" id="result"></div>
+      </section>
+      <section class="card">
+        <div class="head"><h2 id="pickTitle">Pick list</h2><button class="secondary" id="export" type="button">Export CSV</button></div>
+        <div class="scroll" id="picks"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid" id="stats"></div>
+  <section class="card">
+    <div class="head"><h2>Prediction accuracy, Paris</h2><span class="claim measured">measured</span></div>
+    <div class="scroll" id="accuracy"></div>
+    <p class="muted" id="testNote"></p>
+  </section>
+</main>
+<script type="module" src="/nav.js"></script>
+<script type="module" src="/parts/app.js"></script>
+</body>
+</html>
