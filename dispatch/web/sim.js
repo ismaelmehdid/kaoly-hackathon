@@ -131,6 +131,7 @@ function openTruck(technicianId) {
   selTruck = technicianId;
   truckOpen = true;
   openedAt = performance.now();
+  setTall(false); // on a phone the tall sheet covers the card
   render();
 }
 
@@ -296,7 +297,12 @@ $("poll").onclick = () => act($("poll"), async () => {
 
 $("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = selTruck = null; truckOpen = false; openDetails.clear(); drawn = ""; });
 
-$("grip").onclick = () => $("grip").setAttribute("aria-expanded", document.body.classList.toggle("tall"));
+new ResizeObserver(() => map?.invalidateSize()).observe($("stage"));
+function setTall(tall) {
+  document.body.classList.toggle("tall", tall);
+  $("grip").setAttribute("aria-expanded", tall);
+}
+$("grip").onclick = () => setTall(!document.body.classList.contains("tall"));
 
 /* new request */
 $("add").onclick = () => { fail(); $("new").showModal(); };
