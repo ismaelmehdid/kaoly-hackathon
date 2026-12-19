@@ -7,7 +7,7 @@
 //   #metrics:   sim-diff (difference cell), sim-diff-value
 //   #result:    sim-result (one figure), sim-result-value, sim-result-label, sim-result-empty
 //   #months:    sim-months (added to #months: flex row), sim-month (flex-grow = days in the month),
-//               sim-month-future (not played yet), sim-bar + sim-bar-before | sim-bar-after (height set in %)
+//               sim-month-future (not played yet), sim-bar + sim-bar-before (problems) | sim-bar-after (problems solved), side by side (height set in %)
 //   #notes:     sim-note
 import { KEYS } from "./engine.js";
 
@@ -35,8 +35,8 @@ const ROWS = [
 const RESULTS = [
   { field: "trips", label: "trips avoided", format: (value) => whole.format(-value) },
   { field: "minutes", label: "recorded hours they took", format: (value) => `${whole.format(-value / 60)} h` },
-  { field: "eur", label: "found, fitted but not billed", format: euros },
-  { field: "peakMinutes", only: "winter", label: "planned, can leave July-August", format: (value) => `${whole.format(-value / 60)} h` },
+  { field: "eur", label: "of fitted parts never billed", format: euros },
+  { field: "peakMinutes", only: "winter", label: "of planned work done in July-August", format: (value) => `${whole.format(-value / 60)} h` },
 ];
 
 export function createClock(days) {
@@ -220,8 +220,8 @@ export function createUI(root, engine, overlays, clock, onSolutions = () => {}) 
     engine.monthly(1).forEach(({ waste }, k) => {
       const { column, before, after, month, waste: wasteBefore } = months[k];
       before.style.height = `${(100 * wasteBefore) / highest}%`;
-      after.style.height = `${(100 * waste) / highest}%`;
-      column.title = `${month}: ${wasteBefore} before, ${waste} after`;
+      after.style.height = `${(100 * (wasteBefore - waste)) / highest}%`;
+      column.title = `${month}: ${wasteBefore} problems, ${wasteBefore - waste} solved`;
     });
   }
 

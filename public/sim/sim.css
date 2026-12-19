@@ -34,7 +34,7 @@
 @media (max-width: 860px) {
   .sim-page { height: auto; }
   .sim-layout { display: block; }
-  .sim-stage { height: 78dvh; }
+  .sim-stage { height: calc(100dvh - 210px); min-height: 460px; }
   .sim-side { width: calc(100% - 24px); }
   .sim-side-after { left: 12px; top: calc(50% + 12px); }
   .sim-side ul { font-size: 11px; }
@@ -43,7 +43,12 @@
   .sim-legend i { margin-right: 4px; }
   .sim-panel { border-left: 0; border-top: 1px solid var(--line); }
   .sim-transport { position: sticky; bottom: 0; flex-wrap: wrap; z-index: 3; }
+  .sim-transport { align-items: center; gap: 8px 12px; }
+  .sim-transport #date { padding: 0; }
+  .sim-speed { margin-left: auto; }
+  .sim-speed span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sim-track { order: 5; flex-basis: 100%; }
+  .sim-months { height: 32px; }
 }
 
 /* Panel content built by ui.js */
@@ -67,10 +72,10 @@
 .sim-diff-value { display: block; font-weight: 650; color: var(--after); }
 .sim-diff .claim { font-size: 9px; padding: 1px 4px; }
 
-.sim-months { display: flex; gap: 1px; height: 44px; margin-bottom: 2px; }
+.sim-months { display: flex; gap: 3px; height: 44px; margin-bottom: 2px; }
 .sim-month { position: relative; flex-basis: 0; }
 .sim-month-future { opacity: .3; }
-.sim-bar { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 2px 2px 0 0; }
-.sim-bar-before { background: var(--before); }
-.sim-bar-after { background: var(--after); transition: height .4s; }
+.sim-bar { position: absolute; bottom: 0; width: 50%; border-radius: 2px 2px 0 0; }
+.sim-bar-before { left: 0; background: var(--before); }
+.sim-bar-after { right: 0; background: var(--after); transition: height .4s; }
 .sim-note { display: block; font-size: 12px; }
