@@ -143,7 +143,8 @@ The user asked for the small 3D city from the morning (`public/sim/game/world.js
 ES module, three.js from `dispatch/web/vendor/` through an import map entry `"three"` that the page declares:
 
 ```js
-export function createCity(container, { onSelect }) // container: a sized div; onSelect(technicianId) on a truck click
+export function createCity(container, { onSelect, onHover }) // container: a sized div; onSelect(technicianId) on a truck click;
+// onHover(technicianId | null, { x, y }) when the pointer enters or leaves a van (the page draws the van card)
 // returns:
 { setTrucks(trucks),   // Truck[] of the agency on screen; only `working` ones drive. One van per technician, keyed by technicianId
   setJobs(jobs),       // Job[] of that agency. status scheduled: the van of job.appointment.technicianId drives to the customer's store
@@ -152,7 +153,7 @@ export function createCity(container, { onSelect }) // container: a sized div; o
   resize(), dispose() }
 ```
 
-The city draws its own hover card (technician name, level, each stock line with quantity against kit target) and its own label on the store of each job (customer name). Streets, buildings and van movement are a stylised picture, not geography: the page says so in one short line. Technicians, stock and jobs are the real ones from `State`.
+The city draws no hover card (changed 16:00: the page draws it); it draws the label on the store of each job (customer name), van name tags and part badges, and exposes `partImage(ref)` (data URL of a part kind's 3D model, or `null`). Streets, buildings and van movement are a stylised picture, not geography: the page says so in one short line. Technicians, stock and jobs are the real ones from `State`.
 
 ## Business rules (all from the data room)
 
