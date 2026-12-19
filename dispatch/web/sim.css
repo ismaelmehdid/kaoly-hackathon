@@ -42,16 +42,16 @@ input:disabled, select:disabled { opacity: .5; }
 label { display: block; font-weight: 500; }
 
 /* stage */
-#stage { position: relative; min-width: 0; overflow: hidden; }
-.view { position: absolute; inset: 0; isolation: isolate; background: var(--background); }
-#stage > header { position: absolute; inset: 0 0 auto; padding: 16px; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; background: linear-gradient(hsl(240 10% 3.9% / .85), transparent); }
-#stage > header > * { pointer-events: auto; }
+#stage { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; overflow: hidden; }
+#stage > * { grid-area: 2 / 1; }
+.view { position: relative; isolation: isolate; background: var(--background); }
+#stage > header { grid-area: 1 / 1; padding: 13px 16px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); }
 .brand { flex: 1; min-width: 0; }
 h1 { font-size: 16px; line-height: 20px; }
 #model { font-size: 12px; color: var(--muted); }
 .card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); }
-#truck { position: absolute; top: 76px; left: 16px; width: 300px; max-height: calc(100% - 124px); display: flex; flex-direction: column; box-shadow: 0 10px 30px hsl(0 0% 0% / .5); }
-#caption { position: absolute; left: 16px; bottom: 12px; font-size: 11px; color: var(--muted); pointer-events: none; }
+#truck { z-index: 1; align-self: start; margin: 16px; width: 300px; max-height: calc(100% - 64px); display: flex; flex-direction: column; box-shadow: 0 10px 30px hsl(0 0% 0% / .5); }
+#caption { z-index: 1; place-self: end start; margin: 12px 16px; padding: 2px 8px; font-size: 11px; color: var(--muted); background: hsl(240 10% 3.9% / .8); border-radius: 4px; pointer-events: none; }
 #truck > div { padding: 12px 16px; border-bottom: 1px solid var(--border); }
 #truck ul { overflow: auto; padding: 8px 16px; font-size: 13px; }
 #truck li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
@@ -72,7 +72,7 @@ h1 { font-size: 16px; line-height: 20px; }
 /* column */
 #column { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border); background: var(--background); }
 #grip { display: none; }
-.bar { display: flex; gap: 8px; padding: 16px; }
+.bar { display: flex; gap: 8px; padding: 14px 16px 16px; }
 #poll { flex: 1; }
 #feed { font-weight: 400; opacity: .7; }
 #jobs { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; }
@@ -122,12 +122,12 @@ form { display: grid; gap: 16px; }
 #error { position: fixed; z-index: 10; left: 16px; bottom: 16px; max-width: min(calc(100vw - 32px), 420px); padding: 12px 16px; font-size: 13px; color: var(--bad); background: var(--background); border: 1px solid hsl(0 63% 31%); border-radius: var(--radius); }
 dialog #error { position: static; margin-top: 16px; max-width: none; }
 
-@media (max-width: 1100px) { #stage > header { flex-wrap: wrap; } .brand { flex-basis: 100%; } #truck { top: 112px; max-height: calc(100% - 160px); } }
+@media (max-width: 1100px) { #stage > header { flex-wrap: wrap; } .brand { flex-basis: 100%; } }
 @media (max-width: 700px) {
   body { grid-template: minmax(0, 1fr) 46dvh / minmax(0, 1fr); }
   body.tall { grid-template-rows: minmax(0, 1fr) 84dvh; }
   #stage > header { padding: 12px; }
-  #truck { top: 120px; left: 12px; width: auto; right: 12px; max-height: calc(100% - 132px); }
+  #truck { margin: 12px; width: auto; max-height: calc(100% - 36px); }
   #column { border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; margin-top: -12px; z-index: 1; }
   #grip { display: block; flex: none; height: 24px; }
   #grip::before { content: ""; display: block; width: 36px; height: 4px; margin: auto; border-radius: 2px; background: var(--secondary); }
@@ -135,6 +135,6 @@ dialog #error { position: static; margin-top: 16px; max-width: none; }
   #jobs:empty::before { padding-top: 48px; }
   input, select, textarea { font-size: 16px; } /* iOS zooms into smaller fields */
   .leaflet-bottom { bottom: 12px; }
-  #caption { left: 12px; bottom: 18px; }
+  #caption { margin: 18px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

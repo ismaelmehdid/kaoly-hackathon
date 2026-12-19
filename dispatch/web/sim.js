@@ -331,7 +331,8 @@ $("poll").onclick = () => act($("poll"), async () => {
 
 $("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = selTruck = null; truckOpen = false; openDetails.clear(); drawn = ""; });
 
-new ResizeObserver(resize).observe($("stage"));
+const watcher = new ResizeObserver(resize);
+for (const view of ["map", "city"]) watcher.observe($(view));
 function setTall(tall) {
   document.body.classList.toggle("tall", tall);
   $("grip").setAttribute("aria-expanded", tall);
