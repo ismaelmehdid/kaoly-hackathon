@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combine visits · One visit</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/shared.css">
+<script type="module" src="/nav.js"></script>
+<script type="module" src="./app.js"></script>
+<style>
+  section { margin-top: 12px; }
+  .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; align-items: start; }
+  @media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .bar h2 { margin: 0 auto 0 0; }
+  form { display: grid; gap: 10px; }
+  form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  form input, form select { width: 100%; }
+  .pick { display: block; width: 100%; text-align: left; background: none; color: var(--ink); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 8px 4px; }
+  .pick:hover, .pick[aria-pressed="true"] { background: var(--bg); }
+  .list { max-height: 260px; overflow: auto; }
+  .item { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .item button { flex: none; }
+  .small { font-size: 13px; }
+  .job { border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .job.selected { border-color: var(--accent); }
+  .added { color: var(--after); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .link { border: 0; background: none; color: var(--accent); padding: 4px; }
+  .track { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; display: flex; margin: 6px 0; }
+  .track i { display: block; background: var(--accent); }
+  .track i.new { background: var(--after); }
+  .scroll { max-height: 60vh; overflow: auto; }
+  .pair { white-space: nowrap; }
+  tr.real td { background: #fbf0d3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Combine visits</h1>
+  <div class="grid" id="stats"></div>
+  <p class="muted small" id="scope"></p>
+
+  <section class="split">
+    <div class="card">
+      <h2>New job</h2>
+      <form id="form">
+        <label>Customer
+          <input type="search" id="customer" placeholder="Name, city or ID" autocomplete="off">
+        </label>
+        <div class="list" id="matches"></div>
+        <label>Date <select id="date"></select></label>
+        <label>Technician <select id="tech"></select></label>
+        <label>Job <select id="kind"><option value="breakdown">Breakdown</option><option value="return">Return visit</option></select></label>
+        <button id="create" disabled>Create job</button>
+        <p class="muted small" id="formNote" role="status"></p>
+      </form>
+      <h2>On the schedule, work due</h2>
+      <div class="list" id="ready"></div>
+    </div>
+    <div>
+      <div class="card" id="due" aria-live="polite"></div>
+      <div class="card" style="margin-top:12px">
+        <div class="bar"><h2 id="dayTitle"></h2><button class="secondary" id="reset">Reset plan</button></div>
+        <div id="day"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="bar">
+      <h2>Replay · Paris <span class="claim simulated">simulated</span></h2>
+      <button class="secondary" id="example">Hôtel Saint-Paul II 69</button>
+      <input type="search" id="search" placeholder="Customer, city, visit ID" aria-label="Search replay">
+      <span class="muted small" id="count" role="status"></span>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Customer</th><th>Earlier visit</th><th>Planned visit</th><th class="num">Days apart</th><th class="num">Drive, min</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+</body>
+</html>
