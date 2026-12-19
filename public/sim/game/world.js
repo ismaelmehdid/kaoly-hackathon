@@ -242,7 +242,7 @@ export function createWorld(canvas) {
     placed.push({ x, z, r: r * 0.92 });
     blocks.push({ x, z, yaw, w, d, h });
   };
-  for (const [offset, low, high, gap] of [[-6.9, 4, 7.5, 5], [-13.5, 6, 10.5, 5.5], [7.8, 1.8, 3, 7], [-20.5, 5, 12, 6]]) {
+  for (const [offset, low, high, gap] of [[-6.9, 4, 7.5, 5], [-13.5, 6, 10.5, 5.5], [9, 1.8, 2.8, 7], [-20.5, 5, 12, 6]]) {
     for (let s = -50; s < roadLength + 50; s += gap * 0.34) {
       const { p, d } = along(s);
       const off = offset + between(-0.4, 0.4);
@@ -389,11 +389,12 @@ export function createWorld(canvas) {
     add(shop, box(0.07, 1.6, 0.07), lambert(ink), x, 1.65, 5);
   }
   scene.add(shop);
+  for (const [w, d, x, y, z] of [[13.4, 7.4, -60, 5.1, 4], [8.3, 6.3, 60, 4.86, -13]]) add(looks.snow, box(w, 0.22, d), lambert("#ffffff"), x, y, z);
   const boards = new THREE.Group();
   scene.add(boards);
   const landmarks = { paris: eiffel(), lyon: fourviere() };
-  landmarks.paris.position.set(25, 0, -46);
-  landmarks.lyon.position.set(26, 0, -48);
+  landmarks.paris.position.set(27, 0, -52); landmarks.paris.scale.setScalar(0.85);
+  landmarks.lyon.position.set(26, 0, -54);
   scene.add(landmarks.paris, landmarks.lyon);
 
   const boat = new THREE.Group();
@@ -437,7 +438,7 @@ export function createWorld(canvas) {
       group.add(mesh);
       return mesh;
     };
-    const snow = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: "#ffffff", size: 0.28, transparent: true, opacity: 0.95 }));
+    const snow = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: "#ffffff", size: 0.34, transparent: true, opacity: 0.95 }));
     snow.geometry.setAttribute("position", new THREE.Float32BufferAttribute(Float32Array.from({ length: flakes * 3 }, (_, i) => (i % 3 === 1 ? between(0, 26) : between(-32, 32))), 3));
     snow.frustumCulled = false;
     group.add(snow);
@@ -492,7 +493,7 @@ export function createWorld(canvas) {
     if (outside) {
       t.position.set(here.x + 0.3 + (DOOR.x - here.x - 0.3) * walk, 0.1, here.z - 1.1 + (DOOR.z - here.z + 1.1) * walk);
       t.rotation.y = p < 0.5 ? Math.PI / 2 : -Math.PI / 2;
-    } else { t.position.set(here.x + 0.9, 0.1, here.z - 1.7); t.rotation.y = -0.9; }
+    } else { t.position.set(here.x + 2.7, 0.1, here.z - 0.9); t.rotation.y = -1.1; }
     const swing = outside ? Math.sin(time * 13) * 0.7 : 0;
     s.tech.legs[0].rotation.z = swing; s.tech.legs[1].rotation.z = -swing;
     s.tech.arms[0].rotation.z = -swing; s.tech.arms[1].rotation.z = swing * 0.5;
@@ -551,8 +552,8 @@ export function createWorld(canvas) {
   function look(s, aspect, menu) {
     const distance = (menu ? 92 : s.zoom) * zoomFactor * Math.max(1, 1.05 / aspect);
     const azimuth = spin + (menu ? 0.25 * Math.sin(time * 0.12) : 0.16 * Math.sin(time * 0.2 + s.index * 0.01));
-    const elevation = Math.min(1.35, Math.max(0.2, (menu ? 0.4 : 0.56) + tilt));
-    const f = menu ? new THREE.Vector3(aspect > 1 ? -16 : 0, 0, -8) : s.focus;
+    const elevation = Math.min(1.35, Math.max(0.2, (menu ? 0.36 : 0.56) + tilt));
+    const f = menu ? new THREE.Vector3(aspect > 1 ? -16 : 0, 7, -8) : s.focus;
     s.camera.position.set(f.x + Math.sin(azimuth) * Math.cos(elevation) * distance, f.y + Math.sin(elevation) * distance, f.z + Math.cos(azimuth) * Math.cos(elevation) * distance);
     s.camera.lookAt(f);
     if (s.camera.aspect !== aspect) { s.camera.aspect = aspect; s.camera.updateProjectionMatrix(); }
@@ -631,7 +632,7 @@ export function createWorld(canvas) {
     walkPeople();
     boat.position.set(riverX(bz) + 2.4, -0.45, bz);
     boat.rotation.y = Math.atan(3.2 * 0.07 * Math.cos(bz * 0.07));
-    balloon.position.set(-30 + 12 * Math.sin(time * 0.05), 22 + Math.sin(time * 0.6), -34);
+    balloon.position.set(-30 + 12 * Math.sin(time * 0.05), 17 + Math.sin(time * 0.6), -30);
     clouds.forEach((c, i) => { c.position.x = ((c.position.x + dt * (0.7 + i * 0.08) + 110) % 220) - 110; });
     if (!states) {
       const s = sides[0];

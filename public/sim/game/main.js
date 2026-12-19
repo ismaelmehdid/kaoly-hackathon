@@ -146,7 +146,7 @@ async function main() {
     const claim = job.key === "billing" ? "proven" : "simulated";
     const actions = make("div", "game-actions");
     const again = make("button", "", "Restart"), next = make("button", "secondary", "Next problem"), all = make("a", "btn", overlays[job.key] ? `See all ${whole.format(overlays[job.key].totals.events)}` : "Two years");
-    all.href = "/sim/";
+    all.href = `/sim/?only=${job.key}`;
     again.addEventListener("click", restart);
     next.addEventListener("click", () => { choose(cases[(cases.indexOf(job) + 1) % cases.length].key); start(); });
     actions.append(again, next, all);

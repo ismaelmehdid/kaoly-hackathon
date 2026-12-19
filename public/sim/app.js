@@ -53,6 +53,9 @@ async function main() {
   const clock = createClock(base.window.days);
   const scene = createScene(canvas, base, geo, engine);
   const ui = createUI(document, engine, overlays, clock, () => scene.refresh());
+  // The one-job game links here with only its own solution ticked.
+  const only = KEYS.indexOf(new URLSearchParams(location.search).get("only"));
+  if (only >= 0) document.querySelectorAll("#solutions input").forEach((box, i) => { if (box.checked && i !== only) box.click(); });
   const problems = createProblems([$("problems-before"), $("problems-after")], base, overlays, engine);
   watchPointer(canvas, scene, base, engine);
   new ResizeObserver(() => scene.resize()).observe(canvas.parentElement);

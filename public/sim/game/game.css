@@ -36,7 +36,7 @@
 .game-half dt { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .game-half dd { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.game-bubble { position: absolute; left: 0; top: 0; z-index: 1; max-width: min(300px, 44vw); padding: 8px 14px; border-radius: 12px; background: #fff; box-shadow: 0 6px 20px rgb(27 31 36 / .2); font-weight: 600; pointer-events: none; }
+.game-bubble { position: absolute; left: 0; top: 0; z-index: 1; width: max-content; max-width: min(300px, 80vw); padding: 8px 14px; border-radius: 12px; background: #fff; box-shadow: 0 6px 20px rgb(27 31 36 / .2); font-weight: 600; pointer-events: none; }
 .game-bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; background: inherit; transform: translateX(-50%) rotate(45deg); }
 .game-bubble p { margin: 0; font-variant-numeric: tabular-nums; }
 .game-bubble[data-tone="bad"] { background: var(--before); color: #fff; }
@@ -52,7 +52,7 @@
 .game-controls button { border: 0; border-radius: 9px; background: transparent; white-space: nowrap; }
 .game-controls button:hover { background: #2c333c; }
 .game-controls #play { min-width: 96px; background: #fff; color: var(--ink); font-weight: 700; }
-.game-controls [aria-pressed="true"] { background: var(--accent); }
+.game-controls button[aria-pressed="true"] { background: var(--accent); }
 
 .game-verdict { position: absolute; z-index: 3; left: 50%; top: 46%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 12px; width: max-content; max-width: calc(100% - 32px); padding: 22px 28px; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px rgb(27 31 36 / .34); text-align: center; animation: game-pop .35s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes game-pop { from { opacity: 0; scale: .8; } }
@@ -72,6 +72,7 @@
   .game-half dl div { padding: 5px 9px; }
   .game-half dd { font-size: 16px; }
   .game-half strong { font-size: 13px; }
+  .game[data-mode="play"] .sim-modes { display: none; }
   .game-call { top: 48px; width: max-content; font-size: 12px; }
   .game-controls { bottom: 10px; gap: 2px; }
   .game-controls button { padding: 8px 10px; font-size: 13px; }
@@ -79,3 +80,5 @@
   .game-gains b { font-size: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .game-verdict { animation: none; } .game-card:hover { transform: none; } }
+
+.game-note { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--muted); }

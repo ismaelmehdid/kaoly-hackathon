@@ -4,7 +4,9 @@ Read `CONTEXT.md` (hard rules, git, overlay contract), then this file, then your
 
 ## What we build
 
-`public/index.html`: one WebGL canvas split in two halves, **Before** (left, recorded history) and **After** (right, same history with the ticked solutions). Same camera, same clock. Each half shows two low-poly islands, Paris and Lyon. Trucks leave the depot for the customer's postcode. Wasted trips are red and leave a red block at the postcode; blocks pile up, so after two years "Before" is covered with red towers and "After" is nearly clean. On-screen text stays minimal.
+Two views. `/` (`public/index.html`, `public/sim/game/`): a split-screen low-poly game that follows one truck on one real job per problem; the viewer picks a problem and a solution, then Start, Pause, Restart. Steps come from `public/data/sim/cases.json` (`pipeline/sim_cases.py`); the town is scenery. `/sim/` (`public/sim/index.html`): the two-year replay described below; `?only=<key>` ticks one solution.
+
+Two-year replay: one WebGL canvas split in two halves, **Before** (left, recorded history) and **After** (right, same history with the ticked solutions). Same camera, same clock. Each half shows two low-poly islands, Paris and Lyon. Trucks leave the depot for the customer's postcode. Wasted trips are red and leave a red block at the postcode; blocks pile up, so after two years "Before" is covered with red towers and "After" is nearly clean. On-screen text stays minimal.
 
 ## Files and owners
 
@@ -13,7 +15,7 @@ Read `CONTEXT.md` (hard rules, git, overlay contract), then this file, then your
 | `pipeline/sim_base.py`, `pipeline/geo/**`, `public/data/sim/base.json`, `public/data/sim/geo.json` | `sim-data` |
 | `public/sim/scene.js` (may add `public/sim/scene-*.js`) | `sim-scene` |
 | `public/sim/engine.js`, `public/sim/ui.js`, `public/sim/engine.test.mjs` | `sim-engine` |
-| `public/index.html`, `public/sim/app.js`, `public/sim/sim.css`, `public/sim/vendor/**`, this file | lead (`sim`) |
+| `public/index.html`, `public/sim/index.html`, `public/sim/game/**`, `public/sim/problems.js`, `public/sim/app.js`, `public/sim/sim.css`, `public/sim/vendor/**`, this file | lead (`sim`) |
 
 Never edit another owner's file. Need a change in the interface? Message the lead session.
 
