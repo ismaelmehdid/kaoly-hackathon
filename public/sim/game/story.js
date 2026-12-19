@@ -9,6 +9,7 @@ const SECONDS = {
   drive: (s) => (s.min == null ? 5 : clamp(s.min * 0.16, 4.5, 10)),
   work: (s) => clamp(s.min * 0.05, 3, 6.5),
   say: () => 2.4,
+  ask: () => 1.2, // main.js holds the film at the end of this step until the question is answered
   wait: () => 3,
   invoice: () => 5,
 };

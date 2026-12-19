@@ -60,6 +60,18 @@ async function main() {
   const labelOf = (key) => overlays[key]?.label ?? key;
 
   let job = cases[0], films = null, t = 0, length = 0, playing = false, rate = 1, solvedBy = false;
+  // The After film stops at an "ask" step until the Telegram question is answered; Before keeps playing.
+  let gate = null, answered = false, lag = 0;
+  const ask = make("section", "game-ask"), askWho = make("strong"), askText = make("p"), askNote = make("p", "muted");
+  const yes = make("button", "", "Oui"), later = make("button", "secondary", "Pas terminé");
+  const askButtons = make("div", "game-actions");
+  askButtons.append(yes, later);
+  ask.append(make("span", "", "Telegram"), askWho, askText, askButtons, askNote);
+  ask.setAttribute("aria-live", "polite");
+  ask.hidden = true;
+  stage.append(ask);
+  yes.addEventListener("click", () => { answered = true; ask.hidden = true; $("play").focus({ preventScroll: true }); });
+  later.addEventListener("click", () => { askNote.textContent = "Still open. Nothing is invoiced until the technician answers."; });
 
   // ---------- menu ----------
   cases.forEach((c, i) => {
@@ -100,7 +112,7 @@ async function main() {
   });
 
   function openMenu() {
-    playing = false; films = null;
+    playing = false; films = null; ask.hidden = true;
     stage.dataset.mode = "menu";
     $("menu").hidden = false; $("hud").hidden = true;
     halves.forEach(({ bubble }) => { bubble.hidden = true; });
@@ -115,6 +127,10 @@ async function main() {
     // A solution that does not address this problem leaves the recorded history as it was.
     films = [compile(job.before), compile(solvedBy ? job.after : job.before)];
     length = Math.max(...films.map((f) => f.seconds)) + 0.6;
+    const asking = films[1].parts.find((part) => part.step.do === "ask");
+    gate = asking ? asking.start + asking.seconds - 0.05 : null;
+    askWho.textContent = job.customer.name;
+    askText.textContent = asking?.step.fr ?? "";
     halves[0].name.textContent = "Before";
     halves[1].name.textContent = ticked.length ? `After: ${solvedBy ? labelOf(job.key) : ticked.map(labelOf).join(", ")}` : "After: no solution";
     halves.forEach(({ cells }) => cells.forEach(({ cell }, k) => { cell.hidden = !STATS[k].show(job); }));
@@ -128,12 +144,13 @@ async function main() {
   }
 
   function restart() {
-    t = 0; world.reset(); $("verdict").hidden = true; setPlaying(true);
+    t = 0; lag = 0; answered = false; ask.hidden = true; askNote.textContent = "";
+    world.reset(); $("verdict").hidden = true; setPlaying(true);
   }
   function setPlaying(on) {
-    if (on && t >= length) { restart(); return; }
+    if (on && t - lag >= length) { restart(); return; }
     playing = on;
-    put($("play"), on ? "Pause" : t > 0 && t < length ? "Continue" : "Start");
+    put($("play"), on ? "Pause" : t > 0 && t - lag < length ? "Continue" : "Start");
   }
 
   function finish() {
@@ -200,14 +217,17 @@ async function main() {
     previous = now;
     if (!films) world.update(dt, null);
     else {
-      if (playing) t = Math.min(length, t + dt * rate);
-      const states = films.map((film) => {
-        const state = stateAt(film, t);
+      if (playing) t += dt * rate;
+      const held = gate != null && !answered && t - lag >= gate;
+      if (held) lag = t - gate;
+      if (held && ask.hidden) { ask.hidden = false; yes.focus({ preventScroll: true }); }
+      const states = films.map((film, i) => {
+        const state = stateAt(film, i ? t - lag : t);
         state.solved = film.parts.slice(0, state.index + 1).some((part) => part.step.tone === "good");
         state.gain = film === films[1] && solvedBy && job.key === "billing";
         return state;
       });
-      const ended = playing && t >= length;
+      const ended = playing && t - lag >= length;
       world.update(playing ? dt * rate : 1e-5, states); // paused: the town stands still, the camera can still turn
       states.forEach((state, i) => drawHalf(halves[i], state, i));
       if (ended) finish();
