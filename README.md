@@ -48,7 +48,7 @@ What is real and what is not:
 - Customers, machines, contracts, technicians, roster, van and warehouse stock, catalogue prices and the rate card are Brévane's data.
 - The supplier order is simulated: there is no supplier system in the dataset. It is labelled "simulated" wherever it shows, with an assumed delivery two days later.
 - Jobs, reservations and appointments live in the memory of one container. A restart resets them; the page says so.
-- Part prediction: a naive Bayes model over machine type, brand and the words of the symptom. Measured on 2,164 Paris jobs it never saw: right part in the top three for 70.0%, first for 41.5%. A fine-tuned open-source model replaces it only if it measures better on the same jobs; the page header names the model in use and its measured figures.
+- Part prediction: `intfloat/multilingual-e5-small`, an open-source model, fine-tuned with a LoRA adapter on Brévane's job history; it runs on CPU in the same container. Measured on 2,164 Paris jobs it never saw: the exact catalogue reference is in the top three for 75.7% (naive Bayes before: 70.0%) and first for 44.6% (41.5%); the right kind of part is among the three shown for 94.3%. The size of the part is what it misses: the history does not fix it. If the model cannot load, the naive Bayes answers; the page header names the model in use.
 
 ## Earlier today: the dispatcher web app
 
@@ -160,7 +160,7 @@ flowchart TD
         DC["Core: Python port, job state<br/>Opus 5.5"]
         DS["Server: MCP, HTTP API, Modal<br/>Opus 5.5"]
         DU["Simulation page over MCP<br/>Sonnet 5.5"]
-        DM["Parts predictor, measured on unseen jobs<br/>Opus 5.5"]
+        DM["Parts predictor: e5-small + LoRA,<br/>measured on unseen jobs · Opus 5.5"]
         BOSS --> DC & DS & DU & DM
         DC --> DS --> DU
         DM -. used when it measures better .-> DC
