@@ -1,0 +1,71 @@
+{
+ "claim": "measured",
+ "agency": "Paris",
+ "split": "2026-06-01",
+ "train_jobs": 5495,
+ "test_jobs": 2164,
+ "test_missing_jobs": 951,
+ "alpha": 0.4,
+ "temperature": 2.5,
+ "tuned_on": "Jobs from March to May 2026",
+ "rows": [
+  {
+   "information": "Symptom only",
+   "top3_all": 0.4177,
+   "top3_missing": 0.2776,
+   "top1_all": 0.2486,
+   "top1_missing": 0.1073
+  },
+  {
+   "information": "Machine type and brand only",
+   "top3_all": 0.4713,
+   "top3_missing": 0.5205,
+   "top1_all": 0.2144,
+   "top1_missing": 0.2461
+  },
+  {
+   "information": "Machine type, brand and symptom",
+   "top3_all": 0.6996,
+   "top3_missing": 0.6393,
+   "top1_all": 0.4154,
+   "top1_missing": 0.3523
+  }
+ ],
+ "top3_probability_check": [
+  {
+   "from": 0,
+   "to": 0.5,
+   "jobs": 198,
+   "shown": 0.394,
+   "correct": 0.611
+  },
+  {
+   "from": 0.5,
+   "to": 0.7,
+   "jobs": 623,
+   "shown": 0.62,
+   "correct": 0.684
+  },
+  {
+   "from": 0.7,
+   "to": 0.85,
+   "jobs": 761,
+   "shown": 0.773,
+   "correct": 0.716
+  },
+  {
+   "from": 0.85,
+   "to": 1,
+   "jobs": 582,
+   "shown": 0.904,
+   "correct": 0.725
+  }
+ ],
+ "spec": {
+  "train_jobs": 5456,
+  "test_jobs": 2103,
+  "top3_all": 0.72,
+  "top3_missing": 0.69
+ },
+ "note": "Test jobs were called in on or after the split. No prediction result is claimed for Lyon."
+}

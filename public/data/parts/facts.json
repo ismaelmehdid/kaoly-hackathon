@@ -1,0 +1,24 @@
+{
+ "paris": {
+  "breakdowns": 24003,
+  "part_to_order": 5883,
+  "returns_linked": 3796,
+  "returns_completed": 3627,
+  "returns_timed": 3599,
+  "returns_hours": 6305,
+  "missing_not_in_kit": 0.939
+ },
+ "lyon": {
+  "breakdowns": 7965,
+  "part_to_order": 1896
+ },
+ "simulated": {
+  "returns": 1916,
+  "of_completed_returns": 3627,
+  "with_logged_part": 3393,
+  "scored_out_of_sample": 3279,
+  "hit_without_valid_time": 15,
+  "hours": 3350,
+  "driving_hours": 1545
+ }
+}
