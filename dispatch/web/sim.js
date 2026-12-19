@@ -174,9 +174,22 @@ function select(job) {
 }
 
 /* render and refresh */
+// State.model.measured is nested for the fine-tuned model, flat for the naive Bayes fallback
+function modelLine({ name, baseModel, measured = {}, unavailable }) {
+  const exact = measured.model?.exactReference ?? measured;
+  const figures = [
+    ["exact part in top 3", exact.top3],
+    ["first", exact.top1],
+    ["right kind of part in top 3", measured.model?.partFamily?.top3],
+  ].filter(([, v]) => typeof v === "number").map(([label, v]) => `${label}: ${(v * 100).toFixed(1)}%`);
+  const on = [measured.testJobs?.toLocaleString("en-US"), measured.measuredOn].filter(Boolean).join(" ");
+  const short = baseModel ? baseModel.split("/").pop() + (/lora/i.test(name) ? " + LoRA" : "") : name;
+  return [`Model: ${short}`, ...figures, (on || measured.on) && `measured on ${on || measured.on}`, unavailable && "fine-tuned model failed to load"].filter(Boolean).join(" · ");
+}
+
 function render() {
   const m = state.model;
-  $("model").textContent = `Model: ${m.name} · measured: ${Object.entries(m.measured || {}).map(([k, v]) => `${k} ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", ") || "none"}`;
+  $("model").textContent = modelLine(m);
   $("meta").textContent = `${state.date} · state resets when the server restarts`;
   $("feed").textContent = `${state.feed.ingested} of ${state.feed.total} ingested`;
   $("poll").disabled = state.feed.ingested >= state.feed.total;
