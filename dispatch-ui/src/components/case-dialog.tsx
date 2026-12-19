@@ -332,7 +332,7 @@ export function CaseDialog({ asked, onAsk, job, step, times, busy, onStep, onClo
               </div>
             </dl>
           </div>
-          <footer className="flex items-center justify-end gap-3 border-t p-4 sm:px-8 print:hidden">
+          <footer className="flex flex-wrap items-center justify-end gap-3 border-t p-4 sm:px-8 print:hidden">
             {step > REQUEST && <Button size="lg" variant="ghost" className="mr-auto -ml-2.5" onClick={() => onStep(step - 1)}>Back</Button>}
             {step < VISIT && <Button size="lg" onClick={() => onStep(step + 1)}>Continue</Button>}
             {step === VISIT && (last === ON_SITE ? <Button size="lg" onClick={onDrive}><Van data-icon="inline-start" />Send the van</Button> : <Button size="lg" onClick={() => onStep(ON_SITE)}>Continue</Button>)}
@@ -340,7 +340,7 @@ export function CaseDialog({ asked, onAsk, job, step, times, busy, onStep, onClo
               <>
                 <Button size="lg" variant={telegram ? "outline" : "default"} disabled={busy} onClick={() => onVisited(used)}>Create the quote</Button>
                 {telegram && telegram.chats > 0 && !asked && (
-                  <Button size="lg" disabled={busy} onClick={onAsk}><Send data-icon="inline-start" /><span className="sm:hidden">Ask on Telegram</span><span className="max-sm:hidden">Ask the technician on Telegram</span></Button>
+                  <Button size="lg" className="max-sm:order-first max-sm:w-full" disabled={busy} onClick={onAsk}><Send data-icon="inline-start" />Ask the technician on Telegram</Button>
                 )}
               </>
             ) : <Button size="lg" onClick={() => onStep(QUOTE)}>Continue</Button>)}
