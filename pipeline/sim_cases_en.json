@@ -1,0 +1,23 @@
+{
+"Régulateur électronique / carte de commande Inoxa 100": "Control board, Inoxa 100",
+"Café-bar-brasserie": "café-bar",
+"CAFÉ-BAR-BRASSERIE": "café-bar",
+"Boulangerie-pâtisserie": "bakery",
+"BOULANGERIE-PÂTISSERIE": "bakery",
+"Chambre froide positive": "Cold room",
+"Chambre froide négative": "Freezer room",
+"Hotte d'extraction": "Extraction hood",
+"LA CHAMBRE FROIDE + NE DÉMARRE PLUS": "The cold room will not start",
+"la porte de la chambre froide négative ferme mal": "The freezer room door does not close well",
+"Recharge fluide frigorigène (kg) ": "Refrigerant (kg)",
+"Recharge fluide frigorigène (kg)": "Refrigerant (kg)",
+"la cellule de refroidissement arrière-boutique": "Blast chiller, back room",
+"la cellule de refroidissement chauffe, la marchandise va partir": "The blast chiller is heating up, the stock will spoil",
+"Régulateur électronique / carte de commande Glacéo 100": "Control board, Glacéo 100",
+"Vitrine réfrigérée": "Refrigerated display case",
+"l'évaporateur de la vitrine pâtisserie est en bloc de glace": "The pastry display evaporator is a block of ice",
+"Résistance de dégivrage Frigonord 100": "Defrost heater, Frigonord 100",
+"RESTAURANT": "restaurant",
+"la chambre froide négative toit (groupe)": "Freezer room, rooftop unit",
+"le congélateur (chambre) pleine de givre": "The freezer room is full of frost"
+}
