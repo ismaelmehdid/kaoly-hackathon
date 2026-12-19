@@ -107,7 +107,7 @@ function drawMap() {
     if (t.technicianId === selTruck) ring = 0;
     const icon = L.divIcon({
       className: "",
-      html: `<div class="van${t.working ? "" : " off"}${t.technicianId === selTruck ? " sel" : ""}"></div>`,
+      html: `<div class="pin${t.working ? "" : " off"}${t.technicianId === selTruck ? " sel" : ""}"></div>`,
       iconSize: [12, 12],
       iconAnchor: [6 - ring * 15 * Math.cos(angle), 6 - ring * 15 * Math.sin(angle)],
     });
@@ -123,6 +123,39 @@ function drawMap() {
     L.circleMarker([to.lat, to.lon], { radius: 6, color: ACCENT }).bindTooltip(esc(job.plan.customer.name)).addTo(route);
   }
 }
+
+/* 3D city */
+let city = null;
+function showView(view) {
+  $("city").hidden = $("caption").hidden = view !== "city";
+  $("map").hidden = view !== "map";
+  for (const v of ["city", "map"]) $(`v-${v}`).setAttribute("aria-pressed", v === view);
+  resize();
+}
+function resize() {
+  if (!$("map").hidden) map?.invalidateSize();
+  if (!$("city").hidden) city?.resize();
+}
+function drawCity() {
+  if (!city) return;
+  city.setTrucks(state.trucks.filter((t) => t.agency === agency));
+  city.setJobs(state.jobs.filter((j) => j.plan.customer.agency === agency));
+  city.select(selTruck);
+}
+for (const v of ["city", "map"]) $(`v-${v}`).onclick = () => showView(v);
+(async () => {
+  $("city").hidden = false; // the city measures its container when it is created
+  try {
+    const { createCity } = await import("./city.js");
+    city = createCity($("city"), { onSelect: openTruck });
+    $("views").hidden = false;
+    showView("city");
+    if (state) drawCity();
+  } catch (e) { // no module or no WebGL: the page stays on the map
+    $("city").hidden = true;
+    console.warn(`City view unavailable: ${e.message}`);
+  }
+})();
 
 /* truck card */
 function openTruck(technicianId) {
@@ -162,7 +195,7 @@ function drawTruck() {
 }
 
 /* job cards */
-const source = (s, label = s) => `<span class="src ${s === "van" ? "van-stock" : esc(s)}">${esc(label)}</span>`;
+const source = (s, label = s) => `<span class="src ${esc(s)}">${esc(label)}</span>`;
 
 function jobCard(job) {
   const { plan, quote: q, appointment: a } = job;
@@ -259,6 +292,7 @@ function render() {
   $("feed").textContent = `${state.feed.ingested}/${state.feed.total}`;
   $("poll").disabled = state.feed.ingested >= state.feed.total;
   drawMap();
+  drawCity();
   drawTruck();
   const jobs = [...state.jobs].sort((a, b) => b.id.localeCompare(a.id));
   const focused = document.activeElement?.closest(".job")?.dataset.id;
@@ -297,7 +331,7 @@ $("poll").onclick = () => act($("poll"), async () => {
 
 $("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = selTruck = null; truckOpen = false; openDetails.clear(); drawn = ""; });
 
-new ResizeObserver(() => map?.invalidateSize()).observe($("stage"));
+new ResizeObserver(resize).observe($("stage"));
 function setTall(tall) {
   document.body.classList.toggle("tall", tall);
   $("grip").setAttribute("aria-expanded", tall);

@@ -44,21 +44,22 @@ label { display: block; font-weight: 500; }
 /* stage */
 #stage { position: relative; min-width: 0; overflow: hidden; }
 .view { position: absolute; inset: 0; isolation: isolate; background: var(--background); }
-header { position: absolute; inset: 0 0 auto; padding: 16px; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; background: linear-gradient(hsl(240 10% 3.9% / .85), transparent); }
-header > * { pointer-events: auto; }
+#stage > header { position: absolute; inset: 0 0 auto; padding: 16px; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; background: linear-gradient(hsl(240 10% 3.9% / .85), transparent); }
+#stage > header > * { pointer-events: auto; }
 .brand { flex: 1; min-width: 0; }
 h1 { font-size: 16px; line-height: 20px; }
 #model { font-size: 12px; color: var(--muted); }
 .card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); }
 #truck { position: absolute; top: 76px; left: 16px; width: 300px; max-height: calc(100% - 124px); display: flex; flex-direction: column; box-shadow: 0 10px 30px hsl(0 0% 0% / .5); }
+#caption { position: absolute; left: 16px; bottom: 12px; font-size: 11px; color: var(--muted); pointer-events: none; }
 #truck > div { padding: 12px 16px; border-bottom: 1px solid var(--border); }
 #truck ul { overflow: auto; padding: 8px 16px; font-size: 13px; }
 #truck li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .ref { display: block; font-size: 11px; color: var(--muted); }
 .low { color: var(--bad); }
-.van { width: 12px; height: 12px; border-radius: 50%; background: var(--foreground); border: 2px solid var(--background); }
-.van.off { background: hsl(240 5% 34%); }
-.van.sel { background: var(--accent); transform: scale(1.5); }
+.pin { width: 12px; height: 12px; border-radius: 50%; background: var(--foreground); border: 2px solid var(--background); }
+.pin.off { background: hsl(240 5% 34%); }
+.pin.sel { background: var(--accent); transform: scale(1.5); }
 .leaflet-tile-pane { filter: grayscale(1) invert(1) brightness(.7); }
 .leaflet-container { font: inherit; background: var(--background); }
 .leaflet-container .leaflet-control-attribution { font-size: 10px; color: var(--muted); background: transparent; }
@@ -87,7 +88,7 @@ h1 { font-size: 16px; line-height: 20px; }
 .facts button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .facts .total > * { color: var(--foreground) !important; font-weight: 600; }
 .src::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; border: 1px solid var(--muted); }
-.src.van-stock::before { background: var(--foreground); border-color: var(--foreground); }
+.src.van::before { background: var(--foreground); border-color: var(--foreground); }
 .src.warehouse::before { background: hsl(240 4% 46%); }
 .job .btn { width: 100%; }
 .job details { margin-top: 12px; font-size: 13px; cursor: auto; }
@@ -121,11 +122,11 @@ form { display: grid; gap: 16px; }
 #error { position: fixed; z-index: 10; left: 16px; bottom: 16px; max-width: min(calc(100vw - 32px), 420px); padding: 12px 16px; font-size: 13px; color: var(--bad); background: var(--background); border: 1px solid hsl(0 63% 31%); border-radius: var(--radius); }
 dialog #error { position: static; margin-top: 16px; max-width: none; }
 
-@media (max-width: 1100px) { header { flex-wrap: wrap; } .brand { flex-basis: 100%; } #truck { top: 112px; max-height: calc(100% - 160px); } }
+@media (max-width: 1100px) { #stage > header { flex-wrap: wrap; } .brand { flex-basis: 100%; } #truck { top: 112px; max-height: calc(100% - 160px); } }
 @media (max-width: 700px) {
   body { grid-template: minmax(0, 1fr) 46dvh / minmax(0, 1fr); }
   body.tall { grid-template-rows: minmax(0, 1fr) 84dvh; }
-  header { padding: 12px; }
+  #stage > header { padding: 12px; }
   #truck { top: 120px; left: 12px; width: auto; right: 12px; max-height: calc(100% - 132px); }
   #column { border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; margin-top: -12px; z-index: 1; }
   #grip { display: block; flex: none; height: 24px; }
@@ -134,5 +135,6 @@ dialog #error { position: static; margin-top: 16px; max-width: none; }
   #jobs:empty::before { padding-top: 48px; }
   input, select, textarea { font-size: 16px; } /* iOS zooms into smaller fields */
   .leaflet-bottom { bottom: 12px; }
+  #caption { left: 12px; bottom: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

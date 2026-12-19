@@ -9,14 +9,21 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="web/sim.css">
+<script type="importmap">{ "imports": { "three": "./web/vendor/three.module.min.js" } }</script>
 </head>
 <body>
 <main id="stage">
   <div id="map" class="view"></div>
+  <div id="city" class="view" hidden></div>
+  <p id="caption" hidden>Stylised city. Technicians, stock and jobs are real.</p>
   <header>
     <div class="brand">
       <h1>Brévane Dispatch</h1>
       <p id="model"></p>
+    </div>
+    <div id="views" class="tabs" role="group" aria-label="View" hidden>
+      <button id="v-city" aria-pressed="false">City</button>
+      <button id="v-map" aria-pressed="true">Map</button>
     </div>
     <div class="tabs" role="group" aria-label="Agency">
       <button id="v-idf" aria-pressed="true">Paris</button>
