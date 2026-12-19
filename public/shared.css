@@ -1,0 +1,52 @@
+/* Shared tokens and base styles. Pages use these variables and do not redefine colours. */
+:root {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --ink: #1b1f24;
+  --muted: #6b7280;
+  --line: #e2ddd2;
+  --before: #d9482b; /* wasted trip, problem */
+  --after: #1f9d6b;  /* solved */
+  --accent: #2456d6;
+  --warn: #c98a00;
+  --radius: 10px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); }
+a { color: var(--accent); }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+
+.nav { display: flex; gap: 4px; align-items: center; padding: 8px 16px; background: var(--ink); }
+.nav a { color: #cfd4dc; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 14px; }
+.nav a:hover, .nav a:focus-visible { background: #2c333c; color: #fff; }
+.nav a[aria-current="page"] { background: #fff; color: var(--ink); }
+.nav .brand { color: #fff; font-weight: 600; margin-right: 12px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.stat .value { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.stat .label { color: var(--muted); font-size: 13px; }
+
+/* Claim label: every headline figure carries one. */
+.claim { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; }
+.claim.proven { background: #dff3ea; color: #12684a; }
+.claim.measured { background: #e1e9fb; color: #1b3f9e; }
+.claim.simulated { background: #fbf0d3; color: #7a5400; }
+
+button, .btn { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
+button.secondary { background: transparent; color: var(--ink); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-size: 13px; }
