@@ -170,9 +170,11 @@ export function createTraffic(random = Math.random) {
     }
     return false;
   };
-  const crossingFree = (v, turn) => {
+  const crossingFree = (v, turn, exit) => {
     for (const o of vans.values()) {
-      if (o === v || o.turn?.node !== turn.node) continue;
+      if (o === v) continue;
+      if (!o.turn && !o.parked && !o.merging && o.a === turn.node && o.b === exit && o.s < 4) return false; // still leaving it
+      if (o.turn?.node !== turn.node) continue;
       if (o.turn.from === turn.from) continue; // following it: vanAhead keeps the distance
       const rest = o.turn.points.slice(Math.floor(o.turn.u * 5));
       if (rest.some((p) => turn.points.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 2.5))) return false;
@@ -220,15 +222,15 @@ export function createTraffic(random = Math.random) {
       if (!v.parked && v.s >= LEG) {
         v.s = LEG;
         const n = nextNode(v), turn = turnPath(v.a, v.b, n, v.lat);
-        if (v.pushy || crossingFree(v, turn)) {
+        if (v.pushy || crossingFree(v, turn, n)) {
           v.path.shift(); v.wander = null;
           v.a = v.b; v.b = n; v.s = 0; v.turn = turn;
         } else { v.speed = 0; held = true; }
       }
     }
-    // Nobody waits for ever: after three seconds a held van goes through.
+    // Nobody waits for ever: a held van goes through after three seconds, a dispatched one sooner.
     v.waited = held ? v.waited + dt : 0;
-    if (v.waited > 3) { v.pushy = 2; v.waited = 0; }
+    if (v.waited > (v.goal ? 1.2 : 3)) { v.pushy = 2; v.waited = 0; }
     v.travelled += Math.max(0, step);
     pose(v, dt);
   }
@@ -429,19 +431,19 @@ function buildTown(town) {
 }
 
 const STYLE = `
-.city { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; font: 13px/1.4 ${FONT}; color: var(--ink, #14202b); }
+.city { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; font-size: 13px; line-height: 1.4; color: var(--foreground, #14202b); }
 .city canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
 .city-tag { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: #fff; background: ${RED}; box-shadow: 0 1px 4px #0005; will-change: transform; }
 .city-tag.done { background: ${GREEN}; }
 .city-tag.van { background: ${ORANGE}; }
-.city-card { position: absolute; width: min(290px, calc(100% - 16px)); max-height: min(320px, calc(100% - 16px)); display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line, #d9e0e6); border-radius: 8px; box-shadow: 0 6px 24px #0003; overflow: hidden; }
+.city-card { position: absolute; width: min(290px, calc(100% - 16px)); max-height: min(320px, calc(100% - 16px)); display: flex; flex-direction: column; background: var(--background, #fff); border: 1px solid var(--border, #d9e0e6); border-radius: 8px; box-shadow: 0 6px 24px #0003; overflow: hidden; }
 .city-card[hidden] { display: none; }
-.city-card header { display: block; padding: 10px 12px 8px; border: 0; border-bottom: 1px solid var(--line, #d9e0e6); background: none; }
+.city-card header { display: block; padding: 10px 12px 8px; border: 0; border-bottom: 1px solid var(--border, #d9e0e6); background: none; }
 .city-card b { font-size: 14px; }
 .city-card p { margin: 2px 0 0; color: var(--muted, #5d6b78); }
-.city-card p.on { color: ${RED}; font-weight: 600; }
-.city-card p.on.done { color: ${GREEN}; }
-.city-card ul { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; overscroll-behavior: contain; }
+.city-card p.on { color: var(--accent, ${RED}); font-weight: 600; }
+.city-card p.on.done { color: #2fb37d; }
+.city-card ul { list-style: none; margin: 0; padding: 4px 0; scrollbar-width: thin; overflow-y: auto; overscroll-behavior: contain; }
 .city-card li { display: flex; gap: 10px; justify-content: space-between; padding: 3px 12px; }
 .city-card li.none { opacity: .4; }
 .city-card li small { display: block; font-size: 11px; color: var(--muted, #5d6b78); }
