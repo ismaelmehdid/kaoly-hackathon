@@ -93,10 +93,27 @@ def _list_technicians(a):
     current = state.get_state()
     # The state's trucks carry the stock left after reservations; other days only have the plain fleet.
     trucks = current["trucks"] if date == current["date"] else core.list_fleet(date, agency)
+    wanted, only = a.get("partRefs"), a.get("technicianId")
+
+    def view(truck):
+        stock = truck["stock"]
+        row = {**truck, "partsInStock": sum(s["quantity"] for s in stock)}
+        if wanted is not None:
+            row["stock"] = [s for s in stock if s["ref"] in wanted]
+        elif only is None:  # every van in full is 250 KB, more than an agent reads from one call
+            del row["stock"]
+        return row
+
     return {"date": date, "technicians": [
-        t for t in trucks
-        if agency in (None, t["agency"]) and a.get("technicianId") in (None, t["technicianId"])
+        view(t) for t in trucks if agency in (None, t["agency"]) and only in (None, t["technicianId"])
     ]}
+
+
+def _list_jobs(_):
+    return {"jobs": [{
+        **{k: job[k] for k in ("id", "createdAt", "source", "status", "text", "appointment", "orders")},
+        "customer": job["plan"]["customer"]["name"], "partRefs": job["plan"]["partRefs"],
+    } for job in state.list_jobs()]}
 
 
 def _get_customer(a):
@@ -116,8 +133,9 @@ def _rank(a):
 # name: (description, input schema, function)
 TOOLS = {
     "list_technicians": (
-        "List technicians with their position, jobs that day and van stock; filter by agency or technicianId to keep the answer short.",
-        schema({"date": DATE, "agency": {"type": "string", "enum": ["idf", "lyon"], "description": "idf is Paris."}, "technicianId": TECHNICIAN}),
+        "List technicians with their position, jobs that day and van stock: pass partRefs to see who carries those parts, or technicianId for one full van; without them only the number of parts is given.",
+        schema({"date": DATE, "agency": {"type": "string", "enum": ["idf", "lyon"], "description": "idf is Paris."}, "technicianId": TECHNICIAN,
+                "partRefs": refs("Show the stock of these catalogue references only.")}),
         _list_technicians),
     "search_customers": (
         "Find customers by name, city or id; call this first to get a customerId.",
@@ -151,8 +169,8 @@ TOOLS = {
         "Get one job with its plan, orders, appointment, quote, status and timeline.",
         schema({"jobId": JOB}, ["jobId"]), lambda a: state.get_job(a["jobId"])),
     "list_jobs": (
-        "List every job created since the server started; jobs are kept in memory and a restart clears them.",
-        schema({}), lambda a: {"jobs": state.list_jobs()}),
+        "List a summary of every job created since the server started, use get_job for the detail; jobs are kept in memory and a restart clears them.",
+        schema({}), _list_jobs),
     "complete_visit": (
         "Record that the visit is done and draft the French quote from the parts used.",
         with_job(VISIT), lambda a: state.complete_visit(a["jobId"], a.get("usedPartRefs"))),

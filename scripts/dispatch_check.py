@@ -43,6 +43,7 @@ def tool(name, args, error=False):
     check(f"tool {name}{' rejects bad input' if error else ''}", result.get("isError") is error, result)
     if not error:
         check(f"tool {name} returns an object", isinstance(result.get("structuredContent"), dict))
+        check(f"tool {name} answer fits an agent", len(result["content"][0]["text"]) < 40_000, len(result["content"][0]["text"]))
     return result.get("structuredContent") or {}
 
 
@@ -109,6 +110,10 @@ check("search", any(c["id"] == customer_id for c in tool("search_customers", {"q
 parts = tool("predict_parts", {"machineId": machine["id"], "symptom": event["text"]})["parts"]
 check("three parts", len(parts) == 3)
 ranking = {"customerId": customer_id, "machineId": machine["id"], "symptom": event["text"], "priority": "P1", "date": "2026-12-01"}
+carriers = tool("list_technicians", {"agency": "idf", "partRefs": [parts[0]["ref"]]})["technicians"]
+check("stock filter", all(s["ref"] == parts[0]["ref"] for t in carriers for s in t["stock"]))
+van = tool("list_technicians", {"technicianId": technicians[0]["technicianId"]})["technicians"]
+check("one full van", len(van) == 1 and len(van[0]["stock"]) > 1)
 check("ranking", tool("rank_technicians", {**ranking, "partRefs": [parts[0]["ref"]]})["technicians"])
 check("ranking without parts", tool("rank_technicians", ranking)["technicians"])
 job = tool("dispatch_request", {"customerId": customer_id, "text": event["text"]})

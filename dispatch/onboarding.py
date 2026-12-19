@@ -24,7 +24,9 @@ Before you start: call `search_customers` with the customer's name, then `get_cu
 to see their machines and contracts. If several customers or machines fit, ask the user.
 
 1. Technicians and van stock: `list_technicians`. Pass `agency` (`idf` or `lyon`).
+   Add `technicianId` to see one full van.
 2. Parts: `predict_parts` with `machineId` and the customer's words as `symptom`.
+   Then `list_technicians` with `partRefs` shows who carries them.
 3. Best technician: `rank_technicians` with the request and the chosen `partRefs`.
 4. Dispatch: `dispatch_request` with `customerId`, `machineId`, `text`, `priority`, `date`.
    It repeats steps 1 to 3 on the live stock, reserves the parts, orders what is missing
