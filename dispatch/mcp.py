@@ -202,7 +202,7 @@ def call_tool(params):
         message = str(e)
     except Exception:
         log.exception("tool %s failed", name)
-        message = "The server failed, try the same call again"
+        message = "The server failed, check list_jobs before trying again"
     return {"content": [{"type": "text", "text": message}], "isError": True}
 
 
