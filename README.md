@@ -40,7 +40,7 @@ A company keeps its own agent. This server gives that agent Brévane's dispatch 
 
 Other tools: `search_customers`, `get_customer`, `list_open_requests`, `get_job`, `list_jobs`.
 
-Three ways in, one workflow: a prompt in the agent (MCP), an HTTP event (`POST /api/events`), and a poll of a request feed every 5 minutes (`POST /api/poll`, run by a scheduled function on Modal). The feed is the real breakdowns on the 1–5 December schedule, in order.
+Three ways in, one workflow: a prompt in the agent (MCP), an HTTP event (`POST /api/events`), and a poll of a request feed every 5 minutes (`POST /api/poll`, run by a scheduled function on Modal). The page's "Next request" button uses `POST /api/poll/live`, which sends each step (part, technician, stock, appointment) as soon as it is computed, so the page shows the decision as it is made. The feed is the real breakdowns on the 1–5 December schedule, in order.
 
 One Python container on Modal serves the MCP endpoint, the HTTP API and the simulation page. Code: [dispatch/](dispatch/), deployment: [modal_app.py](modal_app.py).
 

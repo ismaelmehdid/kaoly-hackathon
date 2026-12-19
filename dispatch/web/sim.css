@@ -88,7 +88,24 @@ a.btn.primary { color: var(--background); }
 .bar { display: flex; gap: 8px; padding: 16px; }
 #poll { flex: 1; }
 #feed { font-weight: 400; opacity: .7; }
-#jobs { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; }
+#list { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; }
+#live:not([hidden]) + #jobs:empty { display: none; }
+#live { padding: 16px; margin-bottom: 8px; font-size: 13px; border-color: var(--accent); }
+#live header { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+#live header button { color: var(--muted); line-height: 1; padding: 4px; }
+#live h3 { display: flex; justify-content: space-between; margin: 14px 0 2px; font-weight: 500; }
+#live h3 span { font-weight: 400; color: var(--muted); }
+#live .wait::after { content: ""; display: inline-block; width: 18px; text-align: left; animation: dots 1s steps(1) infinite; }
+@keyframes dots { 0% { content: "."; } 33% { content: ".."; } 66% { content: "..."; } }
+.choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 6px 0; color: var(--muted); }
+.choice.kept { color: var(--foreground); font-weight: 500; }
+.choice .name-part { display: flex; align-items: center; gap: 10px; }
+.choice .part { width: 32px; height: 32px; }
+.choice small { grid-column: 1 / -1; font-size: 11px; font-weight: 400; color: var(--muted); }
+.meter { grid-column: 1 / -1; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--secondary); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 2px; background: hsl(240 4% 46%); transform-origin: left; animation: grow .9s cubic-bezier(.2, .7, .2, 1) both; }
+.kept .meter i { background: var(--accent); }
+@keyframes grow { from { transform: scaleX(0); } }
 #jobs:empty::before { content: "No jobs"; display: block; padding-top: 30vh; text-align: center; color: var(--muted); }
 .job { padding: 16px; margin-bottom: 8px; cursor: pointer; overflow-wrap: anywhere; transition: border-color .15s; }
 .job:hover { border-color: hsl(240 5% 26%); }
@@ -139,16 +156,23 @@ dialog #error { position: static; margin-top: 16px; max-width: none; }
   #stage > header { padding: 12px; }
   #parts-open { order: 1; }
   #parts { inset: 12px 12px auto; width: auto; max-height: calc(54dvh - 12px); }
-  #truck { margin: 12px; width: auto; max-height: calc(100% - 36px); }
+  /* a strip under the truck, which the city keeps in the middle of the view */
+  #truck { align-self: end; margin: 0 12px 24px; width: auto; max-height: min(96px, 34%); }
+  #truck > div { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+  #truck h2 { overflow: hidden; text-overflow: ellipsis; }
+  #truck ul { padding: 4px 12px; }
+  #truck li { padding: 2px 0; }
+  #truck .ref { display: inline; margin-left: 6px; }
   #column { border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; margin-top: -12px; z-index: 1; }
   #grip { display: block; flex: none; height: 24px; }
   #grip::before { content: ""; display: block; width: 36px; height: 4px; margin: auto; border-radius: 2px; background: var(--secondary); }
   #install { padding: 0 16px 12px; }
   #install > .copy { display: none; }
   .agents { margin: 6px 0 0; }
+  body.deciding #install { display: none; }
   .bar { padding-block: 12px; }
   #jobs:empty::before { padding-top: 48px; }
   input, select, textarea { font-size: 16px; } /* iOS zooms into smaller fields */
   .leaflet-bottom { bottom: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

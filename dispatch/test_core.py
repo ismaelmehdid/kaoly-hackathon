@@ -226,6 +226,17 @@ class State(Base):
         self.assertEqual(state.poll_feed(), [])
         self.assertEqual(state.get_state()["feed"], {"total": total, "ingested": total})
 
+    def test_live_steps_match_the_job(self):
+        steps = []
+        job = state.poll_feed(1, lambda step, data: steps.append((step, data)))[0]
+        self.assertEqual([s for s, _ in steps], ["received", "parts", "technicians", "stock", "appointment"])
+        seen = {k: v for _, data in steps for k, v in data.items()}
+        self.assertEqual(seen["customer"]["id"], job["request"]["customerId"])
+        self.assertEqual(seen["partRefs"], job["plan"]["partRefs"])
+        self.assertEqual(seen["technicians"], job["plan"]["technicians"])
+        self.assertEqual(seen["appointment"], job["appointment"])
+        self.assertEqual([s["ref"] for s in seen["stock"]], job["plan"]["partRefs"])
+
     def test_bad_events(self):
         for event in ({}, {"customerId": "CLI-0", "text": "x"}, self.event(text=" "), self.event(priority="P9"), self.event(date="2026-12-24")):
             with self.assertRaises(ValueError):

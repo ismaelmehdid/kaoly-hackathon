@@ -633,6 +633,7 @@ const STYLE = `
 .city-tag { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: #fff; background: ${RED}; box-shadow: 0 1px 4px #0005; will-change: transform; }
 .city-tag.done { background: ${GREEN}; }
 .city-tag.van { background: ${ORANGE}; }
+.city-tag.other { background: #3f4552; }
 .city-card { position: absolute; width: min(290px, calc(100% - 16px)); max-height: min(320px, calc(100% - 16px)); display: flex; flex-direction: column; background: var(--background, #fff); border: 1px solid var(--border, #d9e0e6); border-radius: 8px; box-shadow: 0 6px 24px #0003; overflow: hidden; }
 .city-card[hidden] { display: none; }
 .city-card header { display: block; padding: 10px 12px 8px; border: 0; border-bottom: 1px solid var(--border, #d9e0e6); background: none; }
@@ -757,14 +758,17 @@ export function createCity(container, { onSelect } = {}) {
   const discGeometry = new THREE.CircleGeometry(1.3, 40), rimGeometry = new THREE.RingGeometry(1.3, 1.46, 40);
   const discMaterial = new THREE.MeshBasicMaterial({ color: "#e8edf1" });
   const up = new THREE.Vector3(), side = new THREE.Vector3(), away = new THREE.Vector3(), spot = new THREE.Vector3();
+  const pixelSize = () => 2 * Math.tan(camera.fov * Math.PI / 360) / height; // world size of a pixel at distance 1
   function drawBubbles() {
-    const pixel = 2 * Math.tan(camera.fov * Math.PI / 360) / height; // world size of a pixel at distance 1
+    const pixel = pixelSize();
     camera.matrixWorld.extractBasis(side, up, away);
     const perStore = new Map();
-    for (const v of traffic.vans.values()) {
-      const ref = v.job?.plan.partRefs?.[0];
-      let b = bubbles.get(v.id);
-      if (b && b.ref !== ref) { overlay.remove(b.group); bubbles.delete(v.id); b = null; }
+    const wanted = [...traffic.vans.values()].map((v) => ({ v, id: v.id, job: v.job, ref: v.job?.plan.partRefs?.[0], store: v.parked && v.job && stores.get(v.job.plan.customer.id) }));
+    const asking = thought?.ref && stores.get(thought.customerId);
+    if (asking) wanted.push({ id: "thought", ref: thought.ref, store: asking });
+    for (const { v, id, job, ref, store } of wanted) {
+      let b = bubbles.get(id);
+      if (b && b.ref !== ref) { overlay.remove(b.group); bubbles.delete(id); b = null; }
       if (!ref) continue;
       if (!b) {
         const group = new THREE.Group(), face = new THREE.Group(), model = partModel(ref), rim = new THREE.Mesh(rimGeometry, alarmMaterial);
@@ -772,23 +776,22 @@ export function createCity(container, { onSelect } = {}) {
         group.add(face, model);
         overlay.add(group);
         b = { ref, group, face, model, rim };
-        bubbles.set(v.id, b);
+        bubbles.set(id, b);
       }
-      const store = v.parked && stores.get(v.job.plan.customer.id);
       let shift = 0;
       if (store) { shift = perStore.get(store) || 0; perStore.set(store, shift + 1); }
       if (store) spot.set(store.group.position.x, store.top + 5.4, store.group.position.z);
-      else spot.set(v.x, v.id === selected && !followed ? 7 : 4.4, v.z);
+      else spot.set(v.x, id === selected && !followed ? 7 : 4.4, v.z);
       const unit = pixel * spot.distanceTo(camera.position), size = clamp(1.1, 17 * unit, 30 * unit);
-      const lift = size * 1.46 + (store || v.id === selected ? 24 : 6) * unit; // clear of the name tag
+      const lift = size * 1.46 + (store || id === selected ? 24 : 6) * unit; // clear of the name tag
       b.group.position.copy(spot).addScaledVector(up, lift).addScaledVector(side, shift * size * 3);
       b.group.scale.setScalar(size);
       b.face.quaternion.copy(camera.quaternion);
       b.face.position.copy(away).multiplyScalar(-1.1);
       b.model.rotation.y = Math.atan2(away.x, away.z) + 0.9 * Math.sin(time * 0.9); // swings, so the face side stays in view
-      b.rim.material = v.job.status === "scheduled" ? alarmMaterial : tickMaterial;
+      b.rim.material = !job || job.status === "scheduled" ? alarmMaterial : tickMaterial;
     }
-    for (const [id, b] of bubbles) if (!traffic.vans.has(id)) { overlay.remove(b.group); bubbles.delete(id); }
+    for (const [id, b] of bubbles) if (!traffic.vans.has(id) && !(id === "thought" && asking)) { overlay.remove(b.group); bubbles.delete(id); }
   }
 
   // ---------- camera ----------
@@ -830,8 +833,15 @@ export function createCity(container, { onSelect } = {}) {
     flight = { t: 0, ...viewNow() };
     controls.enabled = controls.zoomToCursor = controls.enablePan = true;
   }
+  let lifted = 0;
   function moveCamera(dt) {
     const v = traffic.vans.get(followed);
+    // on a phone the page lays the truck's card over the lower part of the view: raise the van above it
+    const lift = v && width < 600 ? Math.round(height * 0.17) : 0;
+    if (lift !== lifted) {
+      lifted += Math.sign(lift - lifted) * Math.min(Math.abs(lift - lifted), 120 * dt);
+      if (lifted) camera.setViewOffset(width, height, 0, lifted, width, height); else camera.clearViewOffset();
+    }
     if (followed && !v) unfollow();
     if (v) spot.set(v.x, 1.5, v.z);
     if (flight) {
@@ -958,6 +968,70 @@ export function createCity(container, { onSelect } = {}) {
     syncVans();
     settled = true;
     drawCard();
+  }
+
+  // A request being decided: its part turns above the store, then every technician compared is linked to it.
+  let thought = null; // { customerId, ref, technicians (best first), since }
+  const ARC = 18, BEADS = 16;
+  const arcs = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+  for (const name of ["position", "color"]) arcs.geometry.setAttribute(name, new THREE.BufferAttribute(new Float32Array(MAX_VANS * ARC * 6), 3).setUsage(THREE.DynamicDrawUsage));
+  const beads = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: ORANGE }), BEADS);
+  arcs.frustumCulled = beads.frustumCulled = arcs.visible = beads.visible = false;
+  overlay.add(arcs, beads);
+  const scoreTags = [0, 1, 2].map((i) => {
+    const tag = document.createElement("div");
+    tag.className = `city-tag ${i ? "other" : "van"}`;
+    tag.hidden = true;
+    root.insertBefore(tag, card);
+    return tag;
+  });
+  function think(next) {
+    const since = next?.technicians && (thought?.technicians ? thought.since : time);
+    thought = next && { ...next, since };
+    const best = next?.technicians?.[0], truck = best && fleetList.find((t) => t.technicianId === best.id);
+    if (truck && !traffic.vans.has(best.id)) { trucks.set(best.id, truck); traffic.add(best.id); } // off today, at work on the day of the visit
+  }
+  const arcPoint = (store, v, u, out) => {
+    const s = store.group.position, y = store.top + 1, rise = 5 + 0.22 * Math.hypot(v.x - s.x, v.z - s.z);
+    return out.set(s.x + (v.x - s.x) * u, y + (2 - y) * u + 4 * rise * u * (1 - u), s.z + (v.z - s.z) * u);
+  };
+  const arcTint = new THREE.Color(), bestColour = new THREE.Color(ORANGE), restColour = new THREE.Color("#8fa3c4"), bead = new THREE.Object3D();
+  function drawThought() {
+    const store = thought?.technicians && stores.get(thought.customerId);
+    arcs.visible = beads.visible = Boolean(store);
+    for (const tag of scoreTags) tag.hidden = true;
+    if (!store) return;
+    const age = time - thought.since, grown = smooth(age / 0.9), settled = smooth((age - 1.5) / 0.6); // all links first, then only the best
+    const at = arcs.geometry.attributes.position, colour = arcs.geometry.attributes.color;
+    const top = thought.technicians[0].score, low = thought.technicians.at(-1).score;
+    let n = 0;
+    thought.technicians.forEach((t, rank) => {
+      const v = traffic.vans.get(t.id);
+      if (!v || n >= MAX_VANS * ARC * 2) return;
+      const weight = rank ? (0.12 + 0.5 * ((t.score - low) / (top - low || 1)) ** 2) * (1 - settled) : 1;
+      arcTint.copy(rank ? restColour : bestColour).multiplyScalar(weight);
+      for (let k = 0; k < ARC; k++) for (const e of [k, k + 1]) {
+        arcPoint(store, v, e / ARC * grown, spot);
+        at.setXYZ(n, spot.x, spot.y, spot.z);
+        colour.setXYZ(n++, arcTint.r, arcTint.g, arcTint.b);
+      }
+      if (rank < 3 && (!rank || settled < 0.5) && grown > 0.9) {
+        scoreTags[rank].hidden = false;
+        scoreTags[rank].textContent = `${t.name} ${t.score}`;
+        moveTag(scoreTags[rank], v.x, 4.4, v.z);
+      }
+    });
+    arcs.geometry.setDrawRange(0, n);
+    at.needsUpdate = colour.needsUpdate = true;
+    const best = traffic.vans.get(thought.technicians[0].id);
+    beads.visible = Boolean(best) && settled > 0;
+    if (beads.visible) for (let k = 0; k < BEADS; k++) {
+      arcPoint(store, best, (k / BEADS + time * 0.25) % 1, bead.position);
+      bead.scale.setScalar(settled * 2.6 * pixelSize() * bead.position.distanceTo(camera.position));
+      bead.updateMatrix();
+      beads.setMatrixAt(k, bead.matrix);
+    }
+    beads.instanceMatrix.needsUpdate = true;
   }
 
   // ---------- hover card ----------
@@ -1100,6 +1174,7 @@ export function createCity(container, { onSelect } = {}) {
     const parked = hovered && traffic.vans.get(hovered)?.parked;
     if (hovered && `${hovered}${parked}` !== wasParked) { wasParked = `${hovered}${parked}`; drawCard(); } // "Driving to" becomes "At"
     drawBubbles();
+    drawThought();
     renderer.autoClear = true;
     renderer.render(scene, camera);
     renderer.autoClear = false;
@@ -1111,7 +1186,7 @@ export function createCity(container, { onSelect } = {}) {
   frame = requestAnimationFrame(tick);
 
   return {
-    setTrucks, setJobs, resize, partImage,
+    setTrucks, setJobs, resize, partImage, think,
     select(id) {
       selected = id ?? null;
       if (selected !== followed) unfollow();

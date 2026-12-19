@@ -1,13 +1,17 @@
 """The one web app: MCP endpoint, HTTP API, onboarding text and the simulation page."""
+import json
 import logging
 import re
+from queue import SimpleQueue
+from threading import Thread
+from time import perf_counter
 from pathlib import Path
 
 from fastapi import Body, FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
@@ -64,6 +68,35 @@ def create_event(body: dict = Body()):
 @app.post("/api/poll")
 def poll(body: dict | None = OPTIONAL_BODY):
     return {"ingested": state.poll_feed(mcp.validate(mcp.POLL, body or {}).get("limit", 1))}
+
+
+@app.post("/api/poll/live")
+def poll_live():
+    """The next request of the feed, one JSON line per step, sent when the server has finished that step. `ms` is its duration."""
+    lines: SimpleQueue = SimpleQueue()
+
+    def work():
+        start = last = perf_counter()
+
+        def report(step: str, data: dict):
+            nonlocal last
+            now = perf_counter()
+            lines.put({"step": step, "ms": round((now - last) * 1000, 1), **data})
+            last = perf_counter()
+
+        try:
+            jobs = state.poll_feed(1, report)
+            lines.put({"step": "done", "ms": round((perf_counter() - start) * 1000, 1), "job": jobs[0] if jobs else None})
+        except ValueError as e:
+            lines.put({"step": "error", "error": str(e)})
+        except Exception as e:
+            log.error("live poll failed", exc_info=e)
+            lines.put({"step": "error", "error": "internal error"})
+        lines.put(None)
+
+    Thread(target=work, daemon=True).start()  # a page that closes early does not stop the job
+    return StreamingResponse((json.dumps(line) + "\n" for line in iter(lines.get, None)), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @app.get("/api/state")
@@ -124,7 +157,7 @@ def index():
     if page.is_file():
         return FileResponse(page)
     return PlainTextResponse(
-        "Brevane dispatch server.\n\nPOST /mcp\nPOST /api/events\nPOST /api/poll\nGET /api/state\nGET /api/jobs/{id}\n"
+        "Brevane dispatch server.\n\nPOST /mcp\nPOST /api/events\nPOST /api/poll\nPOST /api/poll/live\nGET /api/state\nGET /api/jobs/{id}\n"
         "POST /api/jobs/{id}/visit\nPOST /api/jobs/{id}/approve\nPOST /api/jobs/{id}/sign\nPOST /api/reset\n"
         "GET /install\nGET /healthz\n")
 

@@ -401,14 +401,18 @@ def build_quote(machine_id: str, date: str, part_refs: list[str]) -> dict:
 # --- the whole path -----------------------------------------------------------------------------------
 
 
-def plan_job(request: dict, technician_id: str | None = None, part_refs: list[str] | None = None) -> dict:
+def plan_job(request: dict, technician_id: str | None = None, part_refs: list[str] | None = None, report=lambda step, data: None) -> dict:
+    """`report(step, data)` is called as soon as the model has answered, then as soon as the technicians are ranked."""
     machine_id, symptom, date = request["machineId"], request["symptom"], request["date"]
     if part_refs is None:
-        part_refs = [p["ref"] for p in suggest_parts(machine_id, symptom)[:1]]
+        parts = suggest_parts(machine_id, symptom)
+        part_refs = [p["ref"] for p in parts[:1]]
+        report("parts", {"parts": parts, "partRefs": part_refs})
     refs = list(dict.fromkeys(part_refs))
     ranked = rank_technicians(request, refs)
     if not ranked:
         raise ValueError(f"No technician works on {date}, send another date")
+    report("technicians", {"date": date, "technicians": ranked})
     technician_id = technician_id or ranked[0]["id"]
     if all(t["id"] != technician_id for t in ranked):
         raise ValueError(f"Technician {technician_id} is not available for this customer on {date}, send another technician")

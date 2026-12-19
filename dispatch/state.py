@@ -103,7 +103,8 @@ def _text(value, what: str) -> str:
     return value.strip()
 
 
-def create_job(event: dict) -> dict:
+def create_job(event: dict, report=lambda step, data: None) -> dict:
+    """`report(step, data)` is called after each step, for a page that follows the decision live."""
     customer_id, text = _text(event.get("customerId"), "customerId"), _text(event.get("text"), "text")
     source, priority = event.get("source") or "manual", event.get("priority") or "P2"
     if source not in ("manual", "api", "cron"):
@@ -115,7 +116,11 @@ def create_job(event: dict) -> dict:
             "customerId": customer_id, "machineId": event.get("machineId") or core.match_machine(customer_id, text),
             "symptom": text, "priority": priority, "date": event.get("date") or core.FIRST_DAY,
         }
-        plan = core.plan_job(request)
+        found = core.get_customer(customer_id, request["date"])
+        if found:
+            report("received", {"customer": {k: found[k] for k in ("id", "name", "city", "agency")}, "text": text,
+                                "machine": next((m for m in found["machines"] if m["id"] == request["machineId"]), None)})
+        plan = core.plan_job(request, report=report)
         customer, machine, best = plan["customer"], plan["machine"], plan["technicians"][0]
         job = {
             "id": f"JOB-{len(_jobs) + 1:04d}", "createdAt": datetime.now(timezone.utc).isoformat(), "source": source, "text": text,
@@ -125,6 +130,7 @@ def create_job(event: dict) -> dict:
         _log(job, "received", f"{customer['name']}, {machine['type']}: {text}")
         _log(job, "parts", "Likely part: " + (", ".join(f"{p['name']}, {p['probability']:.0%}" for p in plan["parts"][:1]) or "none found"))
         _log(job, "technician", f"{best['name']}: " + ", ".join(r[0].lower() + r[1:] for r in best["reasons"][:3]))
+        stock = []
         for ref in plan["partRefs"]:
             for place, quantity, label in (
                 (best["id"], core.van_quantity(best["id"], ref), f"{best['name']}'s van"),
@@ -133,10 +139,14 @@ def create_job(event: dict) -> dict:
                 if quantity:
                     core.taken[place, ref] += 1
                     _log(job, "parts", f"Reserved from {label}: {core.part_name(ref)} ({ref})")
+                    stock.append({"ref": ref, "name": core.part_name(ref), "source": "van" if place == best["id"] else "warehouse"})
                     break
             else:
-                _order(job, ref)
+                order = _order(job, ref)
+                stock.append({"ref": ref, "name": order["name"], "source": "order", "expectedDate": order["expectedDate"]})
+        report("stock", {"stock": stock})
         _schedule(job)
+        report("appointment", {"appointment": job["appointment"]})
         _jobs[job["id"]] = job
         return deepcopy(job)
 
@@ -196,7 +206,7 @@ def sign_quote(job_id: str, signer: str) -> dict:
         return deepcopy(job)
 
 
-def poll_feed(limit: int = 1) -> list[dict]:
+def poll_feed(limit: int = 1, report=lambda step, data: None) -> list[dict]:
     """Turn the next real open requests into jobs. The customer's words are the machine's last recorded symptom."""
     global _ingested
     if type(limit) is not int or limit < 1:
@@ -207,7 +217,7 @@ def poll_feed(limit: int = 1) -> list[dict]:
             jobs.append(create_job({
                 "source": "cron", "customerId": request["customerId"], "machineId": request["machineId"],
                 "text": symptom, "priority": request["priority"], "date": request["date"],
-            }))
+            }, report))
             _ingested += 1
     return jobs
 

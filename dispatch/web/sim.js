@@ -121,8 +121,13 @@ function resize() {
 function drawCity() {
   if (!city) return;
   city.setTrucks(state.trucks.filter((t) => t.agency === agency));
-  city.setJobs(state.jobs.filter((j) => j.plan.customer.agency === agency));
+  const jobs = state.jobs.filter((j) => j.plan.customer.agency === agency);
+  // while a request is being decided its store is already marked; no van is on the way yet
+  const customer = deciding?.customer.agency === agency && deciding.customer;
+  if (customer) jobs.push({ id: "JOB-9999", status: "scheduled", plan: { customer, partRefs: [] }, appointment: null });
+  city.setJobs(jobs);
   city.select(selTruck);
+  city.think(customer ? { customerId: customer.id, ref: deciding.partRefs?.[0], technicians: deciding.technicians } : null);
 }
 for (const v of ["city", "map"]) $(`v-${v}`).onclick = () => showView(v);
 (async () => {
@@ -277,7 +282,7 @@ function select(job) {
 /* render and refresh */
 function render() {
   $("feed").textContent = `${state.feed.ingested}/${state.feed.total}`;
-  $("poll").disabled = state.feed.ingested >= state.feed.total;
+  $("poll").disabled = Boolean(deciding) || state.feed.ingested >= state.feed.total;
   drawMap();
   drawCity();
   drawParts();
@@ -293,9 +298,94 @@ async function refresh() {
   const text = JSON.stringify(next);
   if (text === drawn) return;
   drawn = text;
+  if (deciding) next.jobs = next.jobs.filter((j) => j.source !== "cron" || deciding.known.has(j.id)); // the new job appears when its steps have been shown
   state = next;
   render();
 }
+
+/* live decision: the server sends each step as soon as it is computed */
+let deciding = null; // what is known so far about the request on screen
+const took = (ms) => (ms < 1 ? "< 1 ms" : `${Math.round(ms).toLocaleString("en-US")} ms`);
+const choice = (name, value, share, kept, note = "") => `<li class="choice${kept ? " kept" : ""}"><span class="name-part">${name}</span><span>${value}</span>${note && `<small>${note}</small>`}<span class="meter"><i style="width:${Math.max(1, Math.round(share * 100))}%"></i></span></li>`;
+const STEPS = {
+  received: {
+    hold: 900,
+    html: (s) => `<header><b>${esc(s.customer.name)}</b><button data-close aria-label="Close">✕</button></header><p class="muted">${esc(s.text)}</p>`,
+  },
+  parts: {
+    wait: "The model reads the request", hold: 2200,
+    html: (s, d) => `<h3>Part <span>${took(s.ms)}</span></h3>
+      <p class="muted">The model read: ${esc([d.machine?.type, d.machine?.brand].filter(Boolean).join(", "))} and the customer's words</p>
+      <ul>${s.parts.map((p) => choice(`${picture(p.ref)}<span>${esc(p.name)}</span>`, `${Math.round(p.probability * 100)}%`, p.probability, s.partRefs.includes(p.ref))).join("")}</ul>`,
+  },
+  technicians: {
+    wait: "Comparing technicians", hold: 2800,
+    html: (s) => `<h3>Technician <span>${took(s.ms)}</span></h3>
+      <p class="muted">${s.technicians.length} at work on ${day(s.date)}, scored out of 100 on part in van, experience, distance and workload</p>
+      <ul>${s.technicians.slice(0, 4).map((t, i) => choice(esc(t.name), esc(t.score), t.score / 100, i === 0, t.reasons.map(esc).join(" · "))).join("")}</ul>`,
+  },
+  stock: {
+    wait: "Reserving the part", hold: 900,
+    html: (s) => `<h3>Stock <span>${took(s.ms)}</span></h3>${s.stock.map((p) => `<p>${p.source === "order" ? `Simulated order, expected ${day(p.expectedDate)}` : `Reserved in the ${esc(p.source)}`}</p>`).join("")}`,
+  },
+  appointment: {
+    wait: "Finding a free slot", hold: 1200,
+    html: (s) => `<h3>Appointment <span>${took(s.ms)}</span></h3><p>${esc(s.appointment.technicianName)}, ${day(s.appointment.date)}, ${esc(s.appointment.slot)}</p>`,
+  },
+};
+
+async function* lines(path) {
+  const res = await fetch(path, { method: "POST" });
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let text = "", end = false; !end;) {
+    const chunk = await reader.read();
+    end = chunk.done;
+    text += chunk.value || "";
+    const parts = text.split("\n");
+    text = parts.pop();
+    for (const part of parts) yield JSON.parse(part);
+  }
+}
+
+// Shows the steps in order. Computing takes milliseconds, so each one stays on screen long enough to read; the times shown are the real ones.
+async function decide() {
+  const live = $("live"), names = Object.keys(STEPS);
+  live.hidden = $("reset").disabled = true;
+  let job = null;
+  try {
+    for await (const step of lines("api/poll/live")) {
+      if (step.step === "error") throw new Error(step.error);
+      if (step.step === "done") { job = step.job; live.insertAdjacentHTML("beforeend", `<p class="muted" style="margin-top:14px">Decided in ${took(step.ms)}. Shown slower so you can follow it.</p>`); break; }
+      const view = STEPS[step.step];
+      if (step.step === "received") {
+        deciding = { customer: step.customer, machine: step.machine, known: new Set(state.jobs.map((j) => j.id)) };
+        live.innerHTML = "";
+        live.hidden = false;
+        $("list").scrollTop = 0;
+        document.body.classList.add("deciding");
+        selJob = selTruck = null;
+        truckOpen = false;
+        showAgency(step.customer.agency);
+      } else Object.assign(deciding, step);
+      live.querySelector(".wait")?.remove();
+      live.insertAdjacentHTML("beforeend", view.html(step, deciding));
+      render();
+      const next = STEPS[names[names.indexOf(step.step) + 1]];
+      if (next) live.insertAdjacentHTML("beforeend", `<h3 class="wait">${next.wait}</h3>`);
+      live.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      await new Promise((done) => setTimeout(done, view.hold));
+    }
+  } finally {
+    live.querySelector(".wait")?.remove();
+    deciding = null;
+    $("reset").disabled = false;
+    document.body.classList.remove("deciding");
+    drawn = "";
+  }
+  return job;
+}
+$("live").addEventListener("click", (e) => { if (e.target.closest("[data-close]") && !deciding) $("live").hidden = true; });
 
 async function tick() {
   try { await refresh(); if ($("error").dataset.poll) { delete $("error").dataset.poll; fail(); } }
@@ -305,12 +395,12 @@ async function tick() {
 
 $("poll").onclick = () => act($("poll"), async () => {
   // no MCP tool ingests the feed: the contract exposes it as POST api/poll
-  const { ingested } = await http("api/poll", { limit: 1 });
-  select(ingested[0]);
-  $("jobs").scrollTop = 0;
+  select(await decide());
+  await refresh();
+  $("jobs").querySelector(".sel")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 
-$("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = selTruck = null; truckOpen = false; openDetails.clear(); drawn = ""; });
+$("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = selTruck = null; truckOpen = false; $("live").hidden = true; openDetails.clear(); drawn = ""; });
 
 const watcher = new ResizeObserver(resize);
 for (const view of ["map", "city"]) watcher.observe($(view));
