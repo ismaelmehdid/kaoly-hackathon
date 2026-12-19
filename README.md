@@ -10,7 +10,7 @@ Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 | **MCP server** | `https://andrsyv--brevane-dispatch-web.us-east.modal.run/mcp` (streamable HTTP, no auth, 14 tools) |
 | **Connect your agent** | https://andrsyv--brevane-dispatch-web.us-east.modal.run/install — one text to paste into Claude: it adds the MCP server, a skill and a scheduled poll |
 | **Earlier web app** | https://kaoly-hackathon-ruddy.vercel.app (dispatcher screen and the morning's evidence pages, still live) |
-| **AI orchestration chart** | [Below](#how-we-built-it-with-ai-agents), and as an image: [docs/orchestration-chart.png](docs/orchestration-chart.png) |
+| **AI orchestration chart** | [Below](#how-we-built-it-with-ai-agents), as an image: [docs/orchestration-chart.png](docs/orchestration-chart.png), and as a four-page PDF with the session timeline and the product architecture: [docs/architecture-flow.pdf](docs/architecture-flow.pdf) |
 | **Product plan and evidence** | [Ideas/one-visit-all-done.md](Ideas/one-visit-all-done.md) |
 
 ## Test it in 60 seconds
