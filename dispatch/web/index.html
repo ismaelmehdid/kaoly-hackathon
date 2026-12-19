@@ -1,115 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Brévane Dispatch</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="web/sim.css">
-<script type="importmap">{ "imports": { "three": "./web/vendor/three.module.min.js" } }</script>
+
+<script type="importmap">{ "imports": { "three": "/web/vendor/three.module.min.js" } }</script>
+  <script type="module" crossorigin src="/web/assets/index-ifFy-MqC.js"></script>
+  <link rel="stylesheet" crossorigin href="/web/assets/index-EN5C1FGf.css">
 </head>
 <body>
-<main id="stage">
-  <div id="map" class="view"></div>
-  <div id="city" class="view" hidden></div>
-  <header>
-    <div class="brand">
-      <h1>Brévane Dispatch</h1>
-      <p>MCP server that sends the right technician with the right parts</p>
-    </div>
-    <button id="parts-open" class="btn ghost" popovertarget="parts" hidden>Parts</button>
-    <div id="views" class="tabs" role="group" aria-label="View" hidden>
-      <button id="v-city" aria-pressed="false">City</button>
-      <button id="v-map" aria-pressed="true">Map</button>
-    </div>
-    <div class="tabs" role="group" aria-label="Agency">
-      <button id="v-idf" aria-pressed="true">Paris</button>
-      <button id="v-lyon" aria-pressed="false">Lyon</button>
-    </div>
-  </header>
-  <ul id="parts" class="card" popover aria-label="Parts"></ul>
-  <section id="truck" class="card" aria-label="Van" hidden></section>
-</main>
-
-<aside id="column">
-  <button id="grip" aria-label="Resize panel" aria-expanded="false"></button>
-  <section id="install">
-    <h2>Add to your agent</h2>
-    <div class="agents">
-      <a id="claude" class="btn" target="_blank" rel="noopener">Claude</a>
-      <button class="btn" data-agent="chatgpt">ChatGPT</button>
-      <button class="btn" data-agent="code">Claude Code</button>
-    </div>
-    <div class="copy"><code class="mcp-url"></code><button data-copy="mcp-url">Copy</button></div>
-  </section>
-  <div class="bar">
-    <button id="poll" class="btn primary">Next request <span id="feed"></span></button>
-    <button id="add" class="btn icon" title="New request" aria-label="New request"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-    <button id="reset" class="btn icon ghost" title="Reset. State resets when the server restarts." aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
-  </div>
-  <div id="list">
-    <section id="live" class="card" aria-live="polite" hidden></section>
-    <div id="jobs"></div>
-  </div>
-</aside>
-
-<div id="error" role="alert" hidden></div>
-
-<dialog id="new" closedby="any" aria-labelledby="new-title">
-  <form id="form">
-    <h2 id="new-title">New request</h2>
-    <label>Customer <input id="q" type="search" autocomplete="off" placeholder="Name, city or id"></label>
-    <ul id="hits"></ul>
-    <label>Machine <select id="machine" required disabled></select></label>
-    <label>Problem <textarea id="text" rows="3" required></textarea></label>
-    <label>Priority <select id="priority"><option>P1</option><option selected>P2</option><option>P3</option></select></label>
-    <div class="actions">
-      <button id="send" class="btn primary" disabled>Dispatch</button>
-      <button type="button" id="cancel" class="btn">Cancel</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="chatgpt" closedby="any" aria-labelledby="chatgpt-title">
-  <form method="dialog">
-    <h2 id="chatgpt-title">Add to ChatGPT</h2>
-    <ol class="how">
-      <li>Copy the server URL</li>
-      <li>In Plugins, press + and <b>Add custom MCP server</b></li>
-      <li>Paste it, choose <b>No authentication</b>, create</li>
-    </ol>
-    <div class="copy"><code class="mcp-url"></code><button type="button" data-copy="mcp-url">Copy</button></div>
-    <div class="actions">
-      <a class="btn primary" href="https://chatgpt.com/plugins" target="_blank" rel="noopener">Open ChatGPT</a>
-      <button class="btn">Close</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="code" closedby="any" aria-labelledby="code-title">
-  <form method="dialog">
-    <h2 id="code-title">Add to Claude Code</h2>
-    <div class="copy"><code class="mcp-command"></code><button type="button" data-copy="mcp-command">Copy</button></div>
-    <div class="actions">
-      <button type="button" id="setup" class="btn primary" title="Server, skill and a check for new requests every 5 minutes">Copy full setup</button>
-      <button class="btn">Close</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="ask" closedby="any">
-  <form method="dialog">
-    <label><span id="ask-label"></span> <input id="ask-name" required maxlength="80" autocomplete="off"></label>
-    <div class="actions">
-      <button value="ok" class="btn primary">Confirm</button>
-      <button value="no" class="btn" formnovalidate>Cancel</button>
-    </div>
-  </form>
-</dialog>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="web/sim.js"></script>
+<div id="root"></div>
 </body>
 </html>
