@@ -15,7 +15,7 @@ import { PartsLegend } from "@/components/parts-legend";
 import { RequestsSidebar } from "@/components/requests-sidebar";
 import { Tip } from "@/components/tip";
 import { VanCard } from "@/components/van-card";
-import { type Agency, day, http, type Job, type LiveStep, mcp, message, pollLive, type State, technicianOf } from "@/api";
+import { type Agency, day, http, type Job, type LiveStep, mcp, message, type OpenRequest, openRequests, pollLive, type State, technicianOf } from "@/api";
 
 type Times = Partial<Record<LiveStep["step"], number>>;
 
@@ -29,6 +29,8 @@ export function App() {
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [requests, setRequests] = useState<OpenRequest[]>([]);
+  const [planned, setPlanned] = useState<OpenRequest | null>(null); // the one New request opens with
   const [current, setCurrent] = useState<{ id: string; step: number; times: Times } | null>(null); // the case in the dialog
   const [driving, setDriving] = useState<{ jobId: string; technicianId: string; times: Times } | null>(null); // the van the camera follows
   const [held, setHeld] = useState<{ id: string } | { known: Set<string> } | null>(null); // a new job stays out of the list and the city until its van leaves
@@ -49,6 +51,8 @@ export function App() {
     return () => { gone = true; clearTimeout(timer); };
   }, [refresh]);
 
+  useEffect(() => { openRequests().then(setRequests, (e) => toast.error(message(e))); }, []);
+
   const trucks = useMemo(() => state?.trucks.filter((t) => t.agency === agency) ?? [], [state, agency]);
   const open = state?.jobs.find((j) => j.id === current?.id);
   const jobs = useMemo(() => [...(state?.jobs ?? [])]
@@ -65,6 +69,10 @@ export function App() {
     const pending = thought && { id: "JOB-9999", status: "scheduled", plan: { customer: thought.customer, partRefs: [] as string[] }, appointment: null };
     return pending ? [...shown, pending as unknown as Job] : shown;
   }, [jobs, agency, thought]);
+  const waiting = useMemo(() => {
+    const taken = new Set(state?.jobs.map((j) => j.request.machineId));
+    return requests.filter((r) => !taken.has(r.machineId));
+  }, [requests, state]);
   const pictures = useCallback((ref: string) => city?.partImage?.(ref) ?? null, [city]);
 
   const clear = () => { setJobId(null); setTruckId(null); setPinned(false); };
@@ -152,7 +160,8 @@ export function App() {
   return (
     <PartPictures value={pictures}>
       <SidebarProvider className="h-dvh min-h-0" style={{ "--sidebar-width": "18rem" } as CSSProperties}>
-        <RequestsSidebar jobs={jobs} selected={jobId} onSelect={selectJob} />
+        <RequestsSidebar jobs={jobs} selected={jobId} onSelect={selectJob} planned={waiting} onPlanned={setPlanned}
+          trucks={trucks} truckId={truckId} onTruck={openTruck} />
         <SidebarInset className="min-w-0 overflow-hidden">
           <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4 max-md:gap-1 max-md:px-3">
             <SidebarTrigger className="-ml-1.5" />
@@ -165,16 +174,15 @@ export function App() {
             <Tip text="Reset. A server restart also resets.">
               <Button variant="ghost" size="icon" aria-label="Reset" disabled={busy} onClick={reset}><RotateCcw /></Button>
             </Tip>
-            <NewRequest onJob={added} />
+            <NewRequest planned={planned} onClosed={() => setPlanned(null)} onJob={added} />
             <Button disabled={busy || !state || state.feed.ingested >= state.feed.total} onClick={next}>Next request</Button>
           </header>
-          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            <div className="relative min-h-0 min-w-0 flex-1">
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <div className="relative min-h-0 flex-1">
               {noCity
                 ? <Empty className="h-full"><EmptyHeader><EmptyTitle>3D view needs WebGL</EmptyTitle></EmptyHeader></Empty>
                 : <CityView city={city} trucks={trucks} jobs={cityJobs} thought={thought?.city ?? null} selected={truckId}
                     onReady={setCity} onMissing={() => setNoCity(true)} onSelect={openTruck} onHover={setHovered} onArrive={onArrive} />}
-              {job && <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-linear-to-l from-background max-md:hidden" />}
               {drivingJob && (
                 <Card className="absolute inset-x-4 bottom-4 z-10 mx-auto max-w-xl shadow-lg">
                   <CardContent className="flex items-center gap-4">
@@ -189,8 +197,8 @@ export function App() {
               )}
               {state && shownTruck && !driving && <VanCard key={shownTruck.technicianId} truck={shownTruck} date={state.date} onClose={pinned ? closeTruck : undefined} />}
             </div>
-            {job && (
-              <aside className="shrink-0 p-4 max-md:h-[58%] max-md:pt-0 md:w-100 md:pl-0">
+            {job && ( // over the city; on a phone under it, or it would hide the van
+              <aside className="z-10 max-md:h-[58%] max-md:p-4 max-md:pt-0 md:pointer-events-none md:absolute md:inset-y-4 md:right-4 md:w-96 md:*:pointer-events-auto md:*:shadow-lg">
                 <JobDetail key={job.id} job={job} busy={busy} onClose={clear} onTruck={() => { selectJob(job); setPinned(true); }} onOpen={() => openCase(job, reached(job))} />
               </aside>
             )}

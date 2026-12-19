@@ -19,7 +19,7 @@ export type Truck = {
 export type Source = "van" | "warehouse" | "order";
 export type Job = {
   id: string; source: "manual" | "api" | "cron"; text: string; status: "scheduled" | "quoted" | "approved" | "signed";
-  request: { priority: "P1" | "P2" | "P3"; symptom: string; date: string };
+  request: { machineId: string; priority: "P1" | "P2" | "P3"; symptom: string; date: string };
   position: Position | null;
   plan: {
     customer: Customer;
@@ -43,7 +43,8 @@ export type LiveStep = { ms: number } & (
   | { step: "received" | "parts" | "technicians" | "stock" | "appointment" }
   | { step: "done"; job: Job | null });
 export type CustomerHit = { id: string; name: string; city: string };
-export type Machine = { id: string; type: string; brand: string; model: string; location: string };
+export type Machine = { id: string; type: string; brand: string; model: string; location: string; lastSymptom: string | null };
+export type OpenRequest = { id: string; date: string; agency: Agency; customerId: string; customerName: string; machineId: string; priority: string };
 
 export const technicianOf = (job: Job) => job.appointment?.technicianId ?? job.plan.technicianId;
 export const day = (iso: string) =>
@@ -69,6 +70,8 @@ export async function mcp<T>(name: string, args: Record<string, unknown>): Promi
   if (msg.result.isError) throw new Error(msg.result.content?.map((c) => c.text).join(" ") || "Tool error");
   return msg.result.structuredContent;
 }
+
+export const openRequests = () => mcp<{ requests: OpenRequest[] }>("list_open_requests", {}).then((out) => out.requests);
 
 export async function* pollLive(): AsyncGenerator<LiveStep> {
   const res = await fetch("/api/poll/live", { method: "POST" });
