@@ -58,7 +58,7 @@ def mcp_post_only():
 
 @app.post("/api/events", status_code=201)
 def create_event(body: dict = Body()):
-    return state.create_job({"source": "api", **mcp.validate(mcp.HTTP_EVENT, body)})
+    return state.create_job({"source": "api", **mcp.validate(mcp.EVENT, body)})
 
 
 @app.post("/api/poll")
@@ -129,7 +129,5 @@ def index():
         "GET /install\nGET /healthz\n")
 
 
-# Last, so the routes above win. At "/" too, because the page uses relative asset paths.
 if WEB.is_dir():
-    app.mount("/web", StaticFiles(directory=WEB, html=True))
-    app.mount("/", StaticFiles(directory=WEB))
+    app.mount("/web", StaticFiles(directory=WEB))

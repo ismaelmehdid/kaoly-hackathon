@@ -46,8 +46,8 @@ EVENT = schema({
     "text": WORDS,
     "priority": PRIORITY,
     "date": {**DATE, "description": DATE["description"] + " Defaults to 2026-12-01."},
+    "source": {"type": "string", "enum": ["manual", "api", "cron"], "description": "What triggered the request."},
 }, ["customerId", "text"])
-HTTP_EVENT = schema({**EVENT["properties"], "source": {"type": "string", "enum": ["manual", "api", "cron"]}}, EVENT["required"])
 POLL = schema({"limit": {"type": "integer", "minimum": 1, "maximum": 34}})
 VISIT = schema({"usedPartRefs": refs("Catalogue references fitted on site. Omit if the planned parts were used.")})
 APPROVE = schema({"by": text("Name of the person who approved the quote.")}, ["by"])
@@ -59,10 +59,10 @@ def with_job(base):
 
 
 def validate(spec, value):
-    """Check value against the JSON Schema subset used in this file. Returns it without null fields."""
+    """Check value against the JSON Schema subset used in this file. Returns it without null or empty fields."""
     if not isinstance(value, dict):
         raise ValueError("expected a JSON object")
-    value = {k: v for k, v in value.items() if v is not None}
+    value = {k: v for k, v in value.items() if v not in (None, "")}
     for key in spec["required"]:
         if key not in value:
             raise ValueError(f'"{key}" is required')
@@ -103,7 +103,7 @@ def _get_customer(a):
     customer = core.get_customer(a["customerId"], a.get("date"))
     if not customer:
         raise ValueError(f"unknown customer {a['customerId']}")
-    return {"customer": customer}
+    return customer
 
 
 def _rank(a):
@@ -142,26 +142,26 @@ TOOLS = {
         _rank),
     "dispatch_request": (
         "Dispatch one customer problem end to end: predict parts, pick the technician, reserve or order parts (supplier order is simulated) and schedule the appointment; creates a job.",
-        EVENT, lambda a: {"job": state.create_job({**a, "source": "manual"})}),
+        EVENT, lambda a: state.create_job({"source": "manual", **a})),
     "order_parts": (
         "Order extra catalogue parts for a job from the supplier; the order is simulated, nothing is sent.",
         schema({"jobId": JOB, "refs": refs("Catalogue part references to order.")}, ["jobId", "refs"]),
         lambda a: {"orders": state.order_parts(a["jobId"], a["refs"])}),
     "get_job": (
         "Get one job with its plan, orders, appointment, quote, status and timeline.",
-        schema({"jobId": JOB}, ["jobId"]), lambda a: {"job": state.get_job(a["jobId"])}),
+        schema({"jobId": JOB}, ["jobId"]), lambda a: state.get_job(a["jobId"])),
     "list_jobs": (
         "List every job created since the server started; jobs are kept in memory and a restart clears them.",
         schema({}), lambda a: {"jobs": state.list_jobs()}),
     "complete_visit": (
         "Record that the visit is done and draft the French quote from the parts used.",
-        with_job(VISIT), lambda a: {"job": state.complete_visit(a["jobId"], a.get("usedPartRefs"))}),
+        with_job(VISIT), lambda a: state.complete_visit(a["jobId"], a.get("usedPartRefs"))),
     "approve_quote": (
         "Record a human's approval of the drafted quote; call it only after a named person has read the quote and said yes.",
-        with_job(APPROVE), lambda a: {"job": state.approve_quote(a["jobId"], a["by"])}),
+        with_job(APPROVE), lambda a: state.approve_quote(a["jobId"], a["by"])),
     "sign_quote": (
         "Record the customer's signature on an approved quote; call it only after the customer has signed.",
-        with_job(SIGN), lambda a: {"job": state.sign_quote(a["jobId"], a["signer"])}),
+        with_job(SIGN), lambda a: state.sign_quote(a["jobId"], a["signer"])),
 }
 
 
