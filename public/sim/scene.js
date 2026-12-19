@@ -13,13 +13,13 @@ const ISLANDS = [
   { radius: 6.5, portrait: { at: [-5, 9.5], name: [2.2, 3.5] }, landscape: { at: [11, -3.5], name: [1.6, 3.6] } },
 ];
 const MAX_TRUCKS = 4000, MAX_PULSES = 256, MAX_DROPS = 128;
-const TOWER_MAX = 5.8, COIN_MAX = 2.2;      // height of the highest stack at the end of the window
+const TOWER_MAX = 4.2, COIN_MAX = 1.8;      // height of the highest stack at the end of the window
 const DRIVE_S = [1.2, 1.6], POP_S = 0.18;   // real seconds on screen
 const PULSE_S = 0.9, DROP_S = 0.5, MORPH_S = 0.6;
 const STACK_UNDER = 760;                    // px: below this the halves are stacked
 const OVERLAY = 106;                        // px at the top of each half covered by the page's labels
 const COIN_DX = 0.42;                       // gold stack next to the tower
-const TOWER_W = 0.42, TOWER_GAP = 0.74;     // width, and smallest distance between two towers
+const TOWER_W = 0.42, TOWER_GAP = 0.84;     // width, and smallest distance between two towers
 
 // Cheap deterministic hash, 0..1. Only used for decoration (scatter, tile height).
 function hash(i, salt) {
@@ -431,7 +431,7 @@ export function createScene(canvas, base, geo, engine) {
 
   // Centre and distance at which the land and the highest towers fill one half, below the page's labels.
   function frameHome(tan) {
-    const topShare = 1 - 2 * Math.min(OVERLAY, view[0].h * 0.3) / view[0].h, bottomShare = 0.95;
+    const topShare = 1 - 2 * Math.min(OVERLAY, view[0].h * 0.32) / view[0].h, bottomShare = 0.95;
     const tanX = tan * camera.aspect * 0.95, tanT = tan * topShare, tanB = tan * bottomShare;
     let top = -1e9, bottom = -1e9, left = -1e9, right = -1e9; // camera distance each edge asks for, centred on 0
     const p = new THREE.Vector3();
