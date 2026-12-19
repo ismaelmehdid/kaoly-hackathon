@@ -1,38 +1,58 @@
 {
  "measuredOn": "Paris jobs called on or after 2026-06-01, never used in training",
  "split": "2026-06-01",
- "testJobs": 2164,
+ "testJobs": 2119,
+ "returnVisits": 1423,
+ "excludedJobs": 45,
  "model": {
   "exactReference": {
-   "top1": 0.4459,
-   "top3": 0.7574
+   "top1": 0.4455,
+   "top3": 0.7584,
+   "top5": 0.8353,
+   "top15": 0.9533
   },
   "partFamily": {
-   "top1": 0.5813,
-   "top3": 0.9432
+   "top1": 0.58,
+   "top3": 0.9434,
+   "top5": 0.9891
+  },
+  "returnAvoidable": {
+   "top3": 0.7316,
+   "top5": 0.8082,
+   "top15": 0.9459
   }
  },
  "naiveBayes": {
   "exactReference": {
-   "top1": 0.4154,
-   "top3": 0.6996
+   "top1": 0.4176,
+   "top3": 0.7003,
+   "top5": 0.7579,
+   "top15": 0.8419
   },
   "partFamily": {
-   "top1": 0.5448,
-   "top3": 0.9099
+   "top1": 0.5465,
+   "top3": 0.9113,
+   "top5": 0.9689
+  },
+  "returnAvoidable": {
+   "top3": 0.6458,
+   "top5": 0.7048,
+   "top15": 0.7948
   }
  },
  "familyClassifier": {
-  "top1": 0.5786,
-  "top3": 0.9607
+  "top1": 0.5772,
+  "top3": 0.9604
  },
  "exactReferenceIfFamilyKnown": {
-  "top1": 0.7634,
-  "top3": 0.8572
+  "top1": 0.764,
+  "top3": 0.8594
  },
  "meaning": {
-  "exactReference": "the catalogue reference fitted is the first suggestion (top1) or one of the three (top3)",
-  "partFamily": "the kind of part fitted (for example regulator, pump, door seal) is the first suggestion or one of the three",
+  "exactReference": "the catalogue reference fitted is the first suggestion (top1) or among the first 3, 5 or 15",
+  "partFamily": "the kind of part fitted (for example regulator, pump, door seal) is the first suggestion or among the first 3 or 5",
+  "returnAvoidable": "jobs that needed a second visit for a missing part: the part fitted was among the first 3, 5 or 15 suggestions at the first call, so loading them could have avoided the return if they were in stock",
+  "excludedJobs": "left out of the test: the report of their first visit was, or may have been, a training row",
   "familyClassifier": "the fine-tuned model's own ranking of part families, before a size is chosen",
   "exactReferenceIfFamilyKnown": "limit set by the data: the right family is given and only the size is guessed"
  }

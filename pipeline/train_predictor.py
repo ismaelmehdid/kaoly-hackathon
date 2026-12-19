@@ -16,6 +16,7 @@ import re
 import sys
 import time
 from collections import Counter, defaultdict
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,10 +40,24 @@ def load():
     machines = {m["equipement_id"]: m for m in load_csv("parc/parc_equipements.csv")}
     catalogue = {c["ref"] for c in load_csv("stock/catalogue_pieces.csv")}
     used, jobs, reports, seen = defaultdict(set), [], [], set()
+    linked = {v["intervention_origine"] for v in visits.values()}
+    ordered = defaultdict(list)  # machine -> first visits that ended with a part to order and have no linked return
+    for v in visits.values():
+        if v["type"] == "depannage" and v["resultat"] == "piece_a_commander" and v["equipement_id"] and v["intervention_id"] not in linked:
+            ordered[v["equipement_id"]].append(v)
 
     def example(machine_id, symptom, part, call, fitted):
         m = machines.get(machine_id, {})
         return {"type": m.get("type", ""), "brand": m.get("marque", ""), "symptom": symptom, "part": part, "call": call, "fitted": fitted}
+
+    def first_visit(first, fitted):
+        """The visit that ordered the part. The link is blank on many returns: take the last order on that machine in 45 days."""
+        if first["type"] != "revisite":
+            return first
+        end = datetime.fromisoformat(fitted["debut_intervention"])
+        near = [v for v in ordered[first["equipement_id"]]
+                if timedelta(0) < end - datetime.fromisoformat(v["debut_intervention"]) < timedelta(days=45)]
+        return max(near, key=lambda v: v["debut_intervention"], default=None)
 
     for u in load_csv("interventions/pieces_utilisees.csv"):
         used[u["intervention_id"]].add(u["ref_piece"])
@@ -53,6 +68,11 @@ def load():
         seen |= {first["intervention_id"], fitted["intervention_id"]}
         jobs.append(example(first["equipement_id"] or fitted["equipement_id"], first["symptome_client"], u["ref_piece"],
                             first["date_demande"], fitted["debut_intervention"]))
+        order = first_visit(first, fitted)
+        jobs[-1]["return"] = order is not None and order is not fitted and order["resultat"] == "piece_a_commander"
+        # Its first report may be a training row: requested before the split, or not found and too close to the split to tell.
+        margin = str(datetime.fromisoformat(SPLIT) + timedelta(days=45))
+        jobs[-1]["seen"] = order["date_demande"] < SPLIT if order else first["date_demande"] < margin
     for v in visits.values():
         parts = set(REF.findall(v["compte_rendu"])) & catalogue
         if v["intervention_id"] not in seen and v["symptome_client"] and len(parts) == 1:
@@ -135,22 +155,27 @@ def evaluate():
         importlib.reload(predictor)
     assert predictor.READY, predictor.INFO
     jobs, _, catalogue = load()
-    before, test = [j for j in jobs if j["fitted"] < SPLIT], [j for j in jobs if j["call"] >= SPLIT]
+    before, test = [j for j in jobs if j["fitted"] < SPLIT], [j for j in jobs if j["call"] >= SPLIT and not j["seen"]]
+    returns = [i for i, j in enumerate(test) if j["return"]]
     probabilities = predictor.families([predictor.text(j, j["symptom"]) for j in test])
-    ours = [[r for r, _ in predictor.references(p, j, 3)] for p, j in zip(probabilities, test)]
+    ours = [[r for r, _ in predictor.references(p, j, 15)] for p, j in zip(probabilities, test)]
     bayes = NaiveBayes(0.4, 2.5).fit(before)  # settings of pipeline/parts.py
-    base = [[r for r, _ in bayes.predict(j)[:3]] for j in test]
+    base = [[r for r, _ in bayes.predict(j)[:15]] for j in test]
     assert all(r in catalogue for refs in ours for r in refs)
 
+    def share(lists, k, rows, key=lambda ref: ref):
+        return round(sum(key(test[i]["part"]) in map(key, lists[i][:k]) for i in rows) / len(rows), 4)
+
     def measure(lists):
-        exact = lambda k: round(sum(j["part"] in refs[:k] for refs, j in zip(lists, test)) / len(test), 4)
-        kind = lambda k: round(sum(family(j["part"]) in map(family, refs[:k]) for refs, j in zip(lists, test)) / len(test), 4)
-        return {"exactReference": {"top1": exact(1), "top3": exact(3)}, "partFamily": {"top1": kind(1), "top3": kind(3)}}
+        every = range(len(test))
+        return {"exactReference": {f"top{k}": share(lists, k, every) for k in (1, 3, 5, 15)},
+                "partFamily": {f"top{k}": share(lists, k, every, family) for k in (1, 3, 5)},
+                "returnAvoidable": {f"top{k}": share(lists, k, returns) for k in (3, 5, 15)}}
 
     ranked = [sorted(p, key=p.get, reverse=True) for p in probabilities]
     classifier = {f"top{k}": round(sum(family(j["part"]) in r[:k] for r, j in zip(ranked, test)) / len(test), 4) for k in (1, 3)}
     told = [[r for r, _ in predictor.references({family(j["part"]): 1.0}, j, 3)] for j in test]
-    limit = {f"top{k}": round(sum(j["part"] in r[:k] for r, j in zip(told, test)) / len(test), 4) for k in (1, 3)}
+    limit = {f"top{k}": share(told, k, range(len(test))) for k in (1, 3)}
 
     predictor.predict(test[0], test[0]["symptom"])
     start = time.perf_counter()
@@ -158,11 +183,15 @@ def evaluate():
         predictor.predict(j, j["symptom"])
     print(f"{(time.perf_counter() - start) / 50 * 1000:.0f} ms per request on CPU")
     return {
-        "measuredOn": f"Paris jobs called on or after {SPLIT}, never used in training", "split": SPLIT, "testJobs": len(test),
+        "measuredOn": f"Paris jobs called on or after {SPLIT}, never used in training", "split": SPLIT, "testJobs": len(test), "returnVisits": len(returns),
+        "excludedJobs": sum(j["call"] >= SPLIT and j["seen"] for j in jobs),
         "model": measure(ours), "naiveBayes": measure(base),
         "familyClassifier": classifier, "exactReferenceIfFamilyKnown": limit,
-        "meaning": {"exactReference": "the catalogue reference fitted is the first suggestion (top1) or one of the three (top3)",
-                    "partFamily": "the kind of part fitted (for example regulator, pump, door seal) is the first suggestion or one of the three",
+        "meaning": {"exactReference": "the catalogue reference fitted is the first suggestion (top1) or among the first 3, 5 or 15",
+                    "partFamily": "the kind of part fitted (for example regulator, pump, door seal) is the first suggestion or among the first 3 or 5",
+                    "returnAvoidable": "jobs that needed a second visit for a missing part: the part fitted was among the first 3, 5 or 15 "
+                                       "suggestions at the first call, so loading them could have avoided the return if they were in stock",
+                    "excludedJobs": "left out of the test: the report of their first visit was, or may have been, a training row",
                     "familyClassifier": "the fine-tuned model's own ranking of part families, before a size is chosen",
                     "exactReferenceIfFamilyKnown": "limit set by the data: the right family is given and only the size is guessed"},
     }
