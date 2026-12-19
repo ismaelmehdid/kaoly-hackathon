@@ -16,16 +16,6 @@ function fail(message) {
   $("error").hidden = !message;
 }
 
-function log(name, start, ok) {
-  const li = document.createElement("li");
-  li.className = ok ? "" : "bad";
-  $("traffic").hidden = false;
-  $("last").className = li.className;
-  $("last").textContent = li.textContent = `${name} · ${Math.round(performance.now() - start)} ms · ${ok ? "ok" : "error"}`;
-  $("log").prepend(li);
-  while ($("log").children.length > 8) $("log").lastChild.remove();
-}
-
 async function http(path, body) {
   const res = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
@@ -35,25 +25,17 @@ async function http(path, body) {
 
 // Every action with a tool goes through the MCP endpoint.
 async function mcp(name, args) {
-  const start = performance.now();
-  try {
-    const res = await fetch("mcp", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method: "tools/call", params: { name, arguments: args } }),
-    });
-    let raw = await res.text();
-    if ((res.headers.get("content-type") || "").includes("event-stream")) raw = raw.split("\n").filter((l) => l.startsWith("data:")).pop().slice(5);
-    const msg = JSON.parse(raw);
-    if (msg.error) throw new Error(msg.error.message);
-    const result = msg.result;
-    if (result.isError) throw new Error(result.content?.map((c) => c.text).join(" ") || "Tool error");
-    log(name, start, true);
-    return result.structuredContent;
-  } catch (e) {
-    log(name, start, false);
-    throw e;
-  }
+  const res = await fetch("mcp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method: "tools/call", params: { name, arguments: args } }),
+  });
+  let raw = await res.text();
+  if ((res.headers.get("content-type") || "").includes("event-stream")) raw = raw.split("\n").filter((l) => l.startsWith("data:")).pop().slice(5);
+  const msg = JSON.parse(raw);
+  if (msg.error) throw new Error(msg.error.message);
+  if (msg.result.isError) throw new Error(msg.result.content?.map((c) => c.text).join(" ") || "Tool error");
+  return msg.result.structuredContent;
 }
 
 async function act(button, fn) {
@@ -127,7 +109,7 @@ function drawMap() {
 /* 3D city */
 let city = null;
 function showView(view) {
-  $("city").hidden = $("caption").hidden = view !== "city";
+  $("city").hidden = view !== "city";
   $("map").hidden = view !== "map";
   for (const v of ["city", "map"]) $(`v-${v}`).setAttribute("aria-pressed", v === view);
   resize();
@@ -293,26 +275,7 @@ function select(job) {
 }
 
 /* render and refresh */
-// State.model.measured is nested for the fine-tuned model, flat for the naive Bayes fallback
-function modelLine({ name, baseModel, measured = {}, unavailable }) {
-  const exact = measured.model?.exactReference ?? measured;
-  const figures = [
-    ["right part in top 3", exact.top3],
-    ["first", exact.top1],
-    ["right type in top 3", measured.model?.partFamily?.top3],
-  ].filter(([, v]) => typeof v === "number").map(([label, v]) => `${label} ${(v * 100).toFixed(1)}%`);
-  const short = baseModel ? baseModel.split("/").pop() + (/lora/i.test(name) ? " + LoRA" : "") : name;
-  const on = measured.on || [measured.testJobs?.toLocaleString("en-US"), measured.measuredOn].filter(Boolean).join(" ");
-  return {
-    line: [short, ...figures, unavailable && "backup model"].filter(Boolean).join(" · "),
-    title: on && `Measured on ${on}`,
-  };
-}
-
 function render() {
-  const { line, title } = modelLine(state.model);
-  $("model").textContent = line;
-  $("model").title = title;
   $("feed").textContent = `${state.feed.ingested}/${state.feed.total}`;
   $("poll").disabled = state.feed.ingested >= state.feed.total;
   drawMap();
@@ -342,16 +305,9 @@ async function tick() {
 
 $("poll").onclick = () => act($("poll"), async () => {
   // no MCP tool ingests the feed: the contract exposes it as POST api/poll
-  const start = performance.now();
-  try {
-    const { ingested } = await http("api/poll", { limit: 1 });
-    log("POST api/poll (HTTP)", start, true);
-    select(ingested[0]);
-    $("jobs").scrollTop = 0;
-  } catch (e) {
-    log("POST api/poll (HTTP)", start, false);
-    throw e;
-  }
+  const { ingested } = await http("api/poll", { limit: 1 });
+  select(ingested[0]);
+  $("jobs").scrollTop = 0;
 });
 
 $("reset").onclick = () => act($("reset"), async () => { await http("api/reset", {}); selJob = selTruck = null; truckOpen = false; openDetails.clear(); drawn = ""; });
@@ -364,10 +320,55 @@ function setTall(tall) {
 }
 $("grip").onclick = () => setTall(!document.body.classList.contains("tall"));
 
+/* install */
+const mcpUrl = new URL("mcp", location.href).href;
+const fill = (cls, value) => { for (const el of document.getElementsByClassName(cls)) el.textContent = value; };
+fill("mcp-url", mcpUrl);
+fill("mcp-command", `claude mcp add --transport http brevane-dispatch ${mcpUrl}`);
+// opens Claude's own "Add custom connector" dialog, filled in
+$("claude").href = `https://claude.ai/customize/connectors?${new URLSearchParams({ modal: "add-custom-connector", connectorName: "Brévane Dispatch", connectorUrl: mcpUrl })}`;
+
+// embedded browsers block the clipboard API: copy from a selected field there
+function copyBySelection(button, value) {
+  const field = document.createElement("textarea");
+  field.value = value;
+  button.after(field); // inside the open dialog, where focus is allowed
+  field.select();
+  const done = document.execCommand("copy");
+  field.remove();
+  button.focus();
+  return done;
+}
+
+async function copy(button, value) {
+  const done = await navigator.clipboard?.writeText(value).then(() => true, () => false);
+  if (!done && !copyBySelection(button, value)) return fail("Copy failed");
+  fail();
+  const label = button.textContent;
+  button.textContent = "Copied";
+  button.disabled = true;
+  setTimeout(() => { button.textContent = label; button.disabled = false; }, 1500);
+}
+for (const b of document.querySelectorAll("[data-copy]")) b.onclick = () => copy(b, document.querySelector(`.${b.dataset.copy}`).textContent);
+let setup = ""; // loaded before the click: Safari allows a copy only straight after one
+for (const b of document.querySelectorAll("[data-agent]")) b.onclick = async () => {
+  fail();
+  $(b.dataset.agent).showModal();
+  if (b.dataset.agent !== "code" || setup) return;
+  $("setup").disabled = true;
+  try {
+    const res = await fetch("install");
+    if (!res.ok) throw new Error(`install: HTTP ${res.status}`);
+    setup = await res.text();
+    $("setup").disabled = false;
+  } catch (e) { fail(e.message); }
+};
+$("setup").onclick = () => copy($("setup"), setup);
+
 /* new request */
 $("add").onclick = () => { fail(); $("new").showModal(); };
 $("cancel").onclick = () => $("new").close();
-for (const id of ["new", "ask"]) $(id).addEventListener("close", () => document.body.append($("error")));
+for (const id of ["new", "ask", "chatgpt", "code"]) $(id).addEventListener("close", () => document.body.append($("error")));
 let searchTimer;
 $("q").oninput = () => {
   clearTimeout(searchTimer);
