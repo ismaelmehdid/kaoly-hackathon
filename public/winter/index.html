@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter plan</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  section { margin-top: 20px; }
+  .charts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+  .charts svg { display: block; width: 100%; height: auto; }
+  svg text { font: 11px var(--font); fill: var(--muted); }
+  svg .val { fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; font-variant-numeric: tabular-nums; }
+  .bar { fill: var(--accent); opacity: .55; }
+  .bar.summer { fill: var(--before); opacity: 1; }
+  .limit { stroke: var(--ink); stroke-dasharray: 4 3; }
+  .head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .head h2 { margin: 0; }
+  .small { font-size: 13px; }
+  .months { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 10px; }
+  .month { border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-variant-numeric: tabular-nums; }
+  .month div { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; }
+  .month progress { appearance: none; width: 100%; height: 6px; display: block; margin: 2px 0 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--line); }
+  .month progress::-webkit-progress-bar { background: var(--line); }
+  .month progress::-webkit-progress-value { background: var(--after); }
+  .month progress::-moz-progress-bar { background: var(--after); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .tools input { flex: 1 1 180px; min-width: 0; }
+  .tools .end { margin-left: auto; }
+  .scroll { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: 8px; }
+  thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+  td select { padding: 4px 6px; }
+  td { white-space: nowrap; }
+  td.wrap { white-space: normal; min-width: 160px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Winter plan</h1>
+  <div class="muted">Planned work in winter, breakdowns in summer.</div>
+
+  <section class="grid" id="stats" aria-label="Key figures"></section>
+
+  <section>
+    <div class="head"><h2>Technician occupancy</h2><span class="claim measured">measured</span>
+      <span class="muted small">Dec 2025 – Nov 2026, share of 7 h per day worked</span></div>
+    <div class="charts" id="charts" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Work already owed to contract customers</h2><span class="claim measured">measured</span>
+      <span class="muted small" id="owed"></span></div>
+    <div class="months" id="months" aria-live="polite"></div>
+    <p class="muted small" id="basis"></p>
+
+    <div class="tools">
+      <input id="q" type="search" placeholder="Customer, city, machine, contract" aria-label="Search">
+      <select id="agency" aria-label="Agency"><option value="">Both agencies</option><option>Paris</option><option>Lyon</option></select>
+      <select id="kind" aria-label="Work"><option value="">All work</option><option value="preventive">Preventive visits</option><option value="leak_check">Leak checks</option></select>
+      <select id="status" aria-label="Month filter"></select>
+    </div>
+    <div class="tools">
+      <span class="muted small" id="count" aria-live="polite"></span>
+      <select id="bulk" class="end" aria-label="Month for all shown rows"></select>
+      <button id="apply" class="secondary">Assign shown</button>
+      <button id="clear" class="secondary">Clear plan</button>
+      <button id="export">Export CSV</button>
+    </div>
+    <div class="scroll" tabindex="0" aria-label="Work list">
+      <table>
+        <thead><tr><th>Customer</th><th>City</th><th>Work</th><th>Machine</th><th>Contract</th><th>Last done</th><th class="num">Est. time</th><th>Month</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script type="module" src="/nav.js"></script>
+<script type="module" src="/winter/winter.js"></script>
+</body>
+</html>
