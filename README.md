@@ -1,74 +1,102 @@
-# Kaoly Hackathon — Paris 2026
+# One visit: everything done, everything billed
 
-> **⭐ Star this repo & clone it right now to get started:**
-> ```bash
-> git clone https://github.com/abhinxx/kaoly-hackathon-2026.git
-> cd kaoly-hackathon-2026
-> ```
-> **Please star this repository** so it stays pinned at the top of your GitHub, then **clone or fork it** as your team's workspace. All instructions, AI agent skills, English memos/interviews, and the full Brévane dataset (`data/`) are included right inside.
+Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 
-> **Don't patch Brévane. Build Brévane 2.0.**
->
-> One messy 150-person French refrigeration company. Two years of operational chaos + a live upcoming schedule (Dec 1–5). Teams of 2 build from **`10:00` to `17:30 GMT+1`** to rebuild how a traditional European SMB runs, service for service.
+- **Live app:** https://kaoly-hackathon-ruddy.vercel.app
+- **Demo:** the home page of the live app is the demo: a 3D replay of two years of real visits, before and after.
+- **Product plan and evidence:** [Ideas/one-visit-all-done.md](Ideas/one-visit-all-done.md)
 
-> **The Human North Star:** *"Picture a French technician who does not speak English and barely uses a computer, driving a van to fix commercial fridges. How do you build Version 2 of this company specifically for them?"*
+## What it does
 
----
+Before a repair visit, the tool predicts the part to take and adds any maintenance due at the same customer. After it, it asks the technician on Telegram what was fitted and prepares the invoice line.
 
-## Step-by-Step Reading Order (Start Here)
+| Page | Problem | What you can do |
+|---|---|---|
+| [Simulation](https://kaoly-hackathon-ruddy.vercel.app/) | All four, over December 2024 to November 2026 | Tick solutions and watch trips, hours and euros change |
+| [Parts](https://kaoly-hackathon-ruddy.vercel.app/parts/) | The part is not in the van | Get the three most likely parts, check van and warehouse stock, build a pick list |
+| [Combine visits](https://kaoly-hackathon-ruddy.vercel.app/combine/) | Nearby visits are not combined | Create a job and add planned work due at that customer within 30 days |
+| [Billing check](https://kaoly-hackathon-ruddy.vercel.app/billing/) | The part is fitted but not billed | Review 429 unbilled parts, approve and export invoice lines |
+| [Telegram bot](https://kaoly-hackathon-ruddy.vercel.app/bot/) | The fitted part never reaches the office | Try the technician's chat on real Lyon jobs of 1–5 December |
+| [Winter plan](https://kaoly-hackathon-ruddy.vercel.app/winter/) | Planned work fills the summer peak | Assign owed work to October–April and export the plan |
 
-New to Kaoly and Brévane? Follow this exact order from top to bottom (takes under 5 minutes):
+## What the data shows
 
-| Step | Open This File | What You Will Learn |
-|---:|---|---|
-| **1** | [`docs/01-context-and-mission.md`](./docs/01-context-and-mission.md) | Who Kaoly is, Brévane's Paris vs. Lyon split, and the court safeguard rule (**no hiring, no firing**). |
-| **2** | [`docs/02-what-you-can-build.md`](./docs/02-what-you-can-build.md) | **No tracks, no boxes.** Build anything for Brévane 2.0 or Kaoly; live external APIs are unlocked. |
-| **3** | [`data/context-en/documents/procedure_sauvegarde_2026-10.md`](./data/context-en/documents/procedure_sauvegarde_2026-10.md) | Read the English company memos & 15 staff interviews in [`data/context-en/`](./data/context-en/) first (zero French barrier). |
-| **4** | [`docs/03-data-room-guide.md`](./docs/03-data-room-guide.md) & [`data/SCHEMA.json`](./data/SCHEMA.json) | Exact map of all 20 raw French CSV/JSONL files, delimiters, French-to-English columns, and join keys. |
-| **5** | [`docs/04-rules-and-submission.md`](./docs/04-rules-and-submission.md) | Hard **online deployment rule (no localhost!)**, 5 BuilderBase submission items, and AI Orchestration Chart rules. |
-| **6** | [`docs/05-judging-and-scoring.md`](./docs/05-judging-and-scoring.md) & [`docs/06-resources-and-logistics.md`](./docs/06-resources-and-logistics.md) | How the AI verifier + human judges grade (`35 / 30 / 25 / 10`), schedule, prizes, and cloud hosting tips. |
+Every figure is rebuilt from `data/` by a script in `pipeline/`. Each one carries a label on screen.
 
----
-
-## What Each Folder Contains
-
-| Path | What Is Inside |
+| Figure | Label |
 |---|---|
-| [`docs/`](./docs/01-context-and-mission.md) | 6 short English onboarding guides (`01` to `06`). |
-| [`data/`](./data/README.md) | **Hybrid Data Room:** 20 raw French CSV & JSONL company exports (incl. active Dec 1–5 schedule) + machine-readable [`data/SCHEMA.json`](./data/SCHEMA.json) + full English copies of all 13 memos & 15 interviews in `data/context-en/`. |
-| [`.agents/skills/`](./.agents/skills/brevane-domain-primer/SKILL.md) | 4 plug-and-play `SKILL.md` packs for AI coding agents (`brevane-domain-primer`, `brevane-data-explorer`, `cloud-deploy-fast`, `hackathon-demo-craft`). |
-| [`examples/load_data.py`](./examples/load_data.py) | Working zero-spoiler Python loader that handles Paris `,` CSVs, Lyon `;` + UTF-8 BOM CSVs, French comma decimals, and JSONL streams cleanly. |
-| [`scripts/check_submission.py`](./scripts/check_submission.py) | Pre-17:30 self-check verifying your hosted URL is live (not localhost) and your `README.md` has every required link & diagram. |
-| [`templates/`](./templates/CASE-STUDY-TEMPLATE.md) | Copy-and-fill submission `README.md` template + AI Agent Orchestration Chart examples. |
+| €89,157 of parts fitted in Lyon on 429 invoices that only charged labour and travel | Proven |
+| 2,096 planned Paris visits within 30 days of another visit to the same customer | Proven |
+| 527 of them fit the earlier technician's day (413 h of recorded driving) | Simulated |
+| 1,312 h of planned work done in Paris in July and August 2026 | Proven |
+| Right part in the top three for 64% of unseen missing-part jobs | Measured |
+| 1,916 of 3,627 Paris return visits had the right part in the top three | Simulated |
 
----
+We do not claim that customers would have paid the €89,157, nor any hours or euros saved by combining visits, loading parts or moving work to winter. The dataset is synthetic.
 
-## Fast AI Coding Agent Guide (Claude Code · Cursor · Codex · Antigravity)
+## How we built it with AI agents
 
-This repository is built so your coding agent catches on in **under 30 seconds** right after `git clone`:
+```mermaid
+flowchart TD
+    subgraph P1["1 · Evidence (humans + Claude)"]
+        RAW["Raw Brévane exports<br/>Paris and Lyon"]
+        AUDIT["Audit script<br/>scripts/audit_unbilled_parts.py"]
+        SPEC["Product plan<br/>Ideas/one-visit-all-done.md"]
+        RAW --> AUDIT --> SPEC
+    end
 
-1. **Auto-loaded instructions:** [`AGENTS.md`](./AGENTS.md) and [`CLAUDE.md`](./CLAUDE.md) sit right in the repo root, and all 4 skills live in `.agents/skills/`.
-2. **Optional 1-command mirror** (if your harness looks inside `.claude/skills/` or `.gemini/skills/`):
-   ```bash
-   mkdir -p .claude/skills .gemini/skills && cp -R .agents/skills/* .claude/skills/ && cp -R .agents/skills/* .gemini/skills/
-   ```
-3. **First command to give your agent:**
-   > *"Read `AGENTS.md` and `data/SCHEMA.json`, run `python3 examples/load_data.py` to verify data loading, skim `data/context-en/`, and help us pick one high-leverage Brévane 2.0 product we can deploy live to the cloud within Hour 2."*
+    subgraph P2["2 · Contract (orchestrator, Claude Fable 5.2)"]
+        CTX["CONTEXT.md<br/>stack, file ownership, overlay format, claim rules"]
+        SPEC --> CTX
+    end
 
----
+    subgraph P3["3 · Parallel build, one session per problem, each in its own worktree"]
+        S1["Parts prediction<br/>Opus 5.5"]
+        S2["Billing check<br/>Sonnet 5.5"]
+        S3["Combine visits<br/>Opus 5.5"]
+        S4["Winter plan<br/>Opus 5.5"]
+        S5["Telegram bot<br/>Sonnet 5.5"]
+        CTX --> S1 & S2 & S3 & S4 & S5
+    end
 
-## Event Snapshot & 5 Submission Items (Submission Closes at `17:30 GMT+1`)
+    subgraph P4["4 · Simulation team"]
+        LEAD["Simulation lead<br/>Opus 5.5"]
+        D["Base data and geography"]
+        SC["3D scene"]
+        EN["Engine, tick boxes, metrics"]
+        CTX --> LEAD
+        LEAD --> D & SC & EN
+    end
 
-- **When & Where:** Saturday, **19 December 2026** · `09:00–21:00 GMT+1` (Build: `10:00–17:30`) · **Albert School**, 18 Rue de Paradis, 75010 Paris ([Luma](https://luma.com/2iwa7ioo))
-- **Format & Prizes:** Teams of 2 · 1 Open Arena · **1st:** Flights to San Francisco (team) · **2nd:** Mac mini each · **3rd:** €300 cash each
-- **Hard Rule #1 (Online Only):** Judges never clone repos to run `npm run dev` or local Python servers. **Localhost-only apps are disqualified.**
-- **Submit 5 items on [BuilderBase](https://builderbase.com/event/kaoly-hackathon) before `17:30 GMT+1`:**
-  1. **Team Name**
-  2. **Public GitHub Repo URL** (your fork/repo with live URL, demo link, and chart in `README.md`)
-  3. **Live Frontend / Hosted App URL** (1-click testable online, no login wall)
-  4. **Demo Link** (any format: screen video, AI video, screenshots, slides, or interactive walkthrough)
-  5. **AI Agent Orchestration Chart** (visual Mermaid/SVG/PNG showing how you researched, built, and orchestrated AI — uploaded on BuilderBase + embedded in GitHub)
+    OV["One overlay file per problem<br/>public/data/sim/*.json"]
+    S1 & S2 & S3 & S4 --> OV --> EN
 
----
+    subgraph P5["5 · Verify and ship (orchestrator)"]
+        CHECK["Totals recomputed, pages opened in a browser,<br/>live URLs and bot endpoint called"]
+        LIVE["Vercel"]
+        CHECK --> LIVE
+    end
+    S5 --> CHECK
+    D & SC & EN --> CHECK
+```
 
-*100% synthetic data: Brévane Froid & Cuisine and every person, company, SIRET, phone number, and email inside `data/` are fictional. Never contact anyone listed in the data.*
+- **One contract, many builders.** The orchestrator wrote `CONTEXT.md` first: who owns which files, the JSON format every problem session must publish for the simulation, and which claims are allowed. Nine sessions then worked in parallel without touching each other's files.
+- **Model per task.** Sonnet for the pages built on an existing audit; Opus for the analyses that had to be rebuilt from definitions; the largest model only for orchestration.
+- **No tuning to fit.** Each session had to recompute the plan's figures from raw data and report its own numbers when they differed. Three did (64% instead of 69%, 527 instead of 530, 542 visits instead of 541); the app shows the measured ones.
+- **The LLM never invents a part.** The bot may ask Claude to choose among catalogue candidates; any reference outside `data/stock/catalogue_pieces.csv` is rejected.
+
+## Run it
+
+```bash
+python3 scripts/audit_unbilled_parts.py
+python3 pipeline/billing.py
+python3 pipeline/combine.py
+python3 pipeline/parts.py
+python3 pipeline/winter.py
+python3 pipeline/sim_base.py
+python3 -m http.server 8000 -d public
+```
+
+The Telegram bot needs `TELEGRAM_BOT_TOKEN` in the hosting environment. Without it, the bot page says so and the chat preview still runs the real handler.
+
+Hackathon rules and the data guide are in [docs/](docs/).
