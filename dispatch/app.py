@@ -7,7 +7,7 @@ from fastapi import Body, FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
@@ -127,6 +127,14 @@ def index():
         "Brevane dispatch server.\n\nPOST /mcp\nPOST /api/events\nPOST /api/poll\nGET /api/state\nGET /api/jobs/{id}\n"
         "POST /api/jobs/{id}/visit\nPOST /api/jobs/{id}/approve\nPOST /api/jobs/{id}/sign\nPOST /api/reset\n"
         "GET /install\nGET /healthz\n")
+
+
+@app.get("/web")
+@app.get("/web/")
+@app.get("/web/index.html")
+def web_index():
+    # The page loads "web/sim.js" relative to its own URL, so it only works at "/".
+    return RedirectResponse("/")
 
 
 if WEB.is_dir():

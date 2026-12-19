@@ -50,7 +50,9 @@ def tool(name, args, error=False):
 # Plain routes
 check("healthz", http("GET", "/healthz").json() == {"ok": True})
 http("GET", "/")
-http("GET", "/web/index.html")
+for page in ("/web", "/web/", "/web/index.html"):
+    check(f"{page} leads to the page", http("GET", page).url.path == "/")
+http("GET", "/web/sim.js")
 http("GET", "/nothing", status=404)
 install = client.get("/install", headers={"x-forwarded-proto": "https", "x-forwarded-host": "dispatch.example.com"}).text
 check("install uses the forwarded URL", "brevane-dispatch https://dispatch.example.com/mcp" in install and "testserver" not in install)
