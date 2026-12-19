@@ -17,12 +17,12 @@
   <h1 class="sim-sr">Two years of visits, before and after</h1>
   <section class="sim-stage" aria-label="Simulation">
     <canvas id="scene" aria-label="Map of Paris and Lyon. Left: recorded history. Right: same history with the ticked solutions."></canvas>
-    <div class="sim-side sim-side-before">Before</div>
-    <div class="sim-side sim-side-after">After</div>
+    <div class="sim-side sim-side-before"><strong>Before</strong><ul id="problems-before"></ul></div>
+    <div class="sim-side sim-side-after"><strong>After</strong><ul id="problems-after"></ul></div>
     <div id="tip" class="sim-tip" role="status" hidden></div>
     <p id="loading" class="sim-loading">Loading two years of visits…</p>
     <ul class="sim-legend">
-      <li><i class="k-waste"></i>Wasted visit</li>
+      <li><i class="k-waste"></i>Problem</li>
       <li><i class="k-solved"></i>Solved</li>
       <li><i class="k-normal"></i>Normal visit</li>
     </ul>

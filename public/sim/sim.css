@@ -5,9 +5,15 @@
 
 .sim-stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; }
 .sim-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.sim-side { position: absolute; top: 14px; padding: 4px 12px; border-radius: 999px; color: #fff; font-weight: 650; pointer-events: none; }
-.sim-side-before { left: 14px; background: var(--before); }
-.sim-side-after { left: calc(50% + 14px); background: var(--after); }
+.sim-side { position: absolute; top: 12px; width: calc(50% - 24px); pointer-events: none; }
+.sim-side-before { left: 12px; }
+.sim-side-after { left: calc(50% + 12px); }
+.sim-side strong { display: inline-block; padding: 3px 12px; border-radius: 999px; color: #fff; }
+.sim-side-before strong { background: var(--before); }
+.sim-side-after strong { background: var(--after); }
+.sim-side ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.25; }
+.sim-side b { display: block; font-size: 22px; line-height: 1.15; color: var(--before); font-variant-numeric: tabular-nums; }
+.sim-side .is-solved b { color: var(--after); }
 .sim-legend { position: absolute; left: 14px; bottom: 10px; margin: 0; padding: 0; list-style: none; display: flex; gap: 14px; font-size: 13px; color: var(--muted); pointer-events: none; }
 .sim-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
 .k-waste { background: var(--before); } .k-solved { background: var(--after); } .k-normal { background: #9aa3af; }
@@ -29,7 +35,10 @@
   .sim-page { height: auto; }
   .sim-layout { display: block; }
   .sim-stage { height: 78dvh; }
-  .sim-side-after { left: 14px; top: calc(50% + 14px); }
+  .sim-side { width: calc(100% - 24px); }
+  .sim-side-after { left: 12px; top: calc(50% + 12px); }
+  .sim-side ul { font-size: 11px; }
+  .sim-side b { font-size: 18px; }
   .sim-panel { border-left: 0; border-top: 1px solid var(--line); }
   .sim-transport { position: sticky; bottom: 0; flex-wrap: wrap; z-index: 3; }
   .sim-track { order: 5; flex-basis: 100%; }

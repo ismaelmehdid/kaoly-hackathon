@@ -2,6 +2,7 @@
 import { loadAll, createEngine, KEYS } from "./engine.js";
 import { createClock, createUI } from "./ui.js";
 import { createScene } from "./scene.js";
+import { createProblems } from "./problems.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -15,7 +16,10 @@ function describe(hit, base, engine) {
   const v = base.visits;
   if (hit.visit == null) {
     const place = base.places[hit.place];
-    return `${place[2]}: ${hit.count} wasted visit${hit.count === 1 ? "" : "s"}`;
+    const lines = [];
+    if (hit.count) lines.push(`${hit.count} problem${hit.count === 1 ? "" : "s"}`);
+    if (hit.billed) lines.push(`${hit.billed} now billed`);
+    return [place[2], ...lines].join("\n");
   }
   const i = hit.visit;
   const place = base.places[v.place[i]];
@@ -49,6 +53,7 @@ async function main() {
   const clock = createClock(base.window.days);
   const scene = createScene(canvas, base, geo, engine);
   const ui = createUI(document, engine, overlays, clock, () => scene.refresh());
+  const problems = createProblems([$("problems-before"), $("problems-after")], base, overlays, engine);
   watchPointer(canvas, scene, base, engine);
   new ResizeObserver(() => scene.resize()).observe(canvas.parentElement);
 
@@ -62,6 +67,7 @@ async function main() {
     clock.tick(dt);
     scene.update(clock.t, dt, clock.speed);
     ui.render(clock.t);
+    problems(clock.t);
     requestAnimationFrame(frame);
   });
 }
