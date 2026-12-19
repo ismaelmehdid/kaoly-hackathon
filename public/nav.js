@@ -6,6 +6,7 @@ const links = [
   ["/billing/", "Billing check"],
   ["/bot/", "Telegram bot"],
   ["/winter/", "Winter plan"],
+  ["/pitch/", "Contract"],
 ];
 const here = location.pathname.replace(/index\.html$/, "");
 const nav = document.createElement("nav");

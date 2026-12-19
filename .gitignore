@@ -15,3 +15,6 @@ dist/
 .next/
 *.zip
 .vercel
+
+# Local agent sessions and worktrees
+.claude/

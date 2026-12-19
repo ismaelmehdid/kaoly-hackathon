@@ -2,9 +2,20 @@
 
 Kaoly Hackathon 2026, Brévane Froid & Cuisine.
 
-- **Live app:** https://kaoly-hackathon-ruddy.vercel.app
-- **Demo:** the home page of the live app is the demo: a 3D replay of two years of real visits, before and after.
-- **Product plan and evidence:** [Ideas/one-visit-all-done.md](Ideas/one-visit-all-done.md)
+| | |
+|---|---|
+| **Builders (2)** | Andrii Syvash · Ismael Mehdid |
+| **Live app** | **https://kaoly-hackathon-ruddy.vercel.app** (no login) |
+| **Demo link** | **https://kaoly-hackathon-ruddy.vercel.app** — the home page is the interactive demo: pick a problem and a solution, then follow one real job before and after |
+| **Contract pitch** | https://kaoly-hackathon-ruddy.vercel.app/pitch/ |
+| **AI orchestration chart** | [Below](#how-we-built-it-with-ai-agents), and as an image: [docs/orchestration-chart.png](docs/orchestration-chart.png) |
+| **Product plan and evidence** | [Ideas/one-visit-all-done.md](Ideas/one-visit-all-done.md) |
+
+## Test it in 60 seconds
+
+1. Open the [live app](https://kaoly-hackathon-ruddy.vercel.app), pick **Unbilled part** and **Bill every part**, press **Start**. The job is a real Lyon visit.
+2. Open [Telegram bot](https://kaoly-hackathon-ruddy.vercel.app/bot/), press **Ask** on *Grand Hôtel des Voyageurs Sud 49* (01/12, 13:30), then **Autre pièce**, and type `pompe vidange frigonord 128`. Claude picks one catalogue part; the bot prepares the invoice line. The same handler answers [@kaoly_hack_bot](https://t.me/kaoly_hack_bot) on Telegram.
+3. Open [Billing check](https://kaoly-hackathon-ruddy.vercel.app/billing/), approve a case and export the invoice lines.
 
 ## What it does
 
@@ -12,12 +23,14 @@ Before a repair visit, the tool predicts the part to take and adds any maintenan
 
 | Page | Problem | What you can do |
 |---|---|---|
-| [Simulation](https://kaoly-hackathon-ruddy.vercel.app/) | All four, over December 2024 to November 2026 | Tick solutions and watch trips, hours and euros change |
+| [One job](https://kaoly-hackathon-ruddy.vercel.app/) | One real job per problem | Pick a problem and a solution, follow the truck before and after |
+| [Two years](https://kaoly-hackathon-ruddy.vercel.app/sim/) | All four, over December 2024 to November 2026 | Tick solutions and watch trips, hours and euros change |
 | [Parts](https://kaoly-hackathon-ruddy.vercel.app/parts/) | The part is not in the van | Get the three most likely parts, check van and warehouse stock, build a pick list |
 | [Combine visits](https://kaoly-hackathon-ruddy.vercel.app/combine/) | Nearby visits are not combined | Create a job and add planned work due at that customer within 30 days |
 | [Billing check](https://kaoly-hackathon-ruddy.vercel.app/billing/) | The part is fitted but not billed | Review 429 unbilled parts, approve and export invoice lines |
 | [Telegram bot](https://kaoly-hackathon-ruddy.vercel.app/bot/) | The fitted part never reaches the office | Try the technician's chat on real Lyon jobs of 1–5 December |
 | [Winter plan](https://kaoly-hackathon-ruddy.vercel.app/winter/) | Planned work fills the summer peak | Assign owed work to October–April and export the plan |
+| [Contract](https://kaoly-hackathon-ruddy.vercel.app/pitch/) | What Brévane signs | See what each team gets on Monday, our cost, the price and the break-even |
 
 ## What the data shows
 
@@ -97,6 +110,8 @@ python3 pipeline/sim_base.py
 python3 -m http.server 8000 -d public
 ```
 
-The Telegram bot needs `TELEGRAM_BOT_TOKEN` in the hosting environment. Without it, the bot page says so and the chat preview still runs the real handler.
+The Telegram bot needs `TELEGRAM_BOT_TOKEN` and `ANTHROPIC_API_KEY` in the hosting environment. Both are set on the live app. Without the key, the bot shows the keyword shortlist instead of Claude's pick.
+
+Built with [three.js](https://threejs.org) (MIT, vendored in `public/sim/vendor/`), the Telegram Bot API and the Claude API.
 
 Hackathon rules and the data guide are in [docs/](docs/).

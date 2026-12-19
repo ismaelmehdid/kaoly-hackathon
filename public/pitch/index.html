@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contract · One visit</title>
+<link rel="stylesheet" href="/shared.css">
+<style>
+  section { margin-top: 24px; }
+  .head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .head h2 { margin: 0; }
+  .small { font-size: 13px; }
+  .grid { margin-top: 10px; }
+  .stat .label { margin: 2px 0 6px; }
+  .stat .value small { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .offer { border-color: var(--ink); }
+  td.who { font-weight: 600; white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Contract for Brévane</h1>
+  <div class="muted">What Marion signs. Every figure is read from the same data as the other pages.</div>
+
+  <section>
+    <div class="head"><h2>1. What Brévane gets on Monday</h2></div>
+    <div class="card" style="margin-top:10px">
+      <table>
+        <thead><tr><th>Who</th><th>Gets</th><th class="num">Figure</th><th></th></tr></thead>
+        <tbody id="monday"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2>2. Our cost, your price</h2><span class="muted small">per month</span></div>
+    <div class="grid" id="money"></div>
+    <p class="muted small" id="aiBasis"></p>
+  </section>
+
+  <section>
+    <div class="head"><h2>3. Why sign under the safeguard</h2>
+      <span class="muted small">No hiring, no investment above €10k without the administrator</span></div>
+    <div class="grid" id="why"></div>
+    <p class="muted small">Not claimed: that customers pay the unbilled parts, or that any hour is saved. The dataset is synthetic.</p>
+  </section>
+</main>
+<script type="module" src="/nav.js"></script>
+<script type="module">
+// The offer. Change these two numbers to change the pitch.
+const PRICE_EUR = 600; // per month, hosting, AI and updates included
+const SETUP_EUR = 0;
+// Our costs. Hosting is the list price of one paid Vercel seat, to confirm on the invoice.
+const HOSTING_USD = 20;
+// Claude Opus 5.5 list price per million tokens, and a generous size for one part-matching call.
+const AI = { inUsd: 4, outUsd: 20, inTokens: 700, outTokens: 100 };
+const MONTHS = 24; // December 2024 to November 2026, the period of every export
+
+const $ = (id) => document.getElementById(id);
+const num = (n) => Math.round(n).toLocaleString("en-GB");
+const eur = (n) => "€" + num(n);
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const claim = (c) => el("span", { className: `claim ${c}`, textContent: c });
+const stat = (value, unit, label, tag, cls = "") => el("div", { className: `card stat ${cls}` },
+  el("div", { className: "value" }, value, unit ? el("small", { textContent: " " + unit }) : ""),
+  el("div", { className: "label", textContent: label }), tag ? claim(tag) : "");
+const load = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(path + " " + r.status); return r.json(); });
+
+try {
+  const [billing, parts, combine, winter, facts, metrics, bot] = await Promise.all([
+    "/data/sim/billing.json", "/data/sim/parts.json", "/data/sim/combine.json", "/data/sim/winter.json",
+    "/data/parts/facts.json", "/data/parts/metrics.json", "/data/bot/jobs.json"].map(load));
+
+  const unbilledMonth = billing.totals.eur / MONTHS;
+  const callsMonth = facts.lyon.breakdowns / MONTHS; // upper bound: one free-text reply per Lyon repair visit
+  const aiUsd = callsMonth * (AI.inTokens * AI.inUsd + AI.outTokens * AI.outUsd) / 1e6;
+  const top3 = metrics.rows.at(-1).top3_missing;
+
+  const row = (who, what, figure, tag, href) => el("tr", {}, el("td", { className: "who", textContent: who }),
+    el("td", {}, el("a", { href, textContent: what })), el("td", { className: "num", textContent: figure }), el("td", {}, claim(tag)));
+  $("monday").append(
+    row("Lyon technician", "Telegram asks which part was fitted, in French", `${bot.jobs.length} visits, 1–5 Dec`, "proven", "/bot/"),
+    row("Accounting", "Unbilled invoice lines to approve and export", `${num(billing.totals.events)} lines · ${eur(billing.totals.eur)}`, "proven", "/billing/"),
+    row("Paris dispatcher", "Parts to load before the van leaves", `Right part in top 3: ${Math.round(top3 * 100)}%`, "measured", "/parts/"),
+    row("Paris scheduler", "Planned work added to a visit already booked", `${num(combine.totals.events)} visits · ${num(combine.totals.minutes / 60)} h driving`, "simulated", "/combine/"),
+    row("Planner", "Planned work moved out of July and August", `${num(winter.totals.minutes / 60)} h in Paris, summer 2026`, "proven", "/winter/"));
+
+  $("money").append(
+    stat(eur(PRICE_EUR), "/ month", `Price. Setup ${eur(SETUP_EUR)}. Cancel any month.`, "", "offer"),
+    stat("$" + HOSTING_USD, "/ month", "Hosting, one Vercel seat. List price.", ""),
+    stat("≤ $" + Math.ceil(aiUsd), "/ month", `Claude, ${num(callsMonth)} Lyon repair visits a month`, ""),
+    stat("€0", "", "Telegram. Technicians keep their phone.", ""));
+  $("aiBasis").textContent = `AI cost: at most one Claude Opus 5.5 call per Lyon repair visit (${num(facts.lyon.breakdowns)} in ${MONTHS} months), `
+    + `about ${AI.inTokens} tokens in and ${AI.outTokens} out, at $${AI.inUsd} and $${AI.outUsd} per million. Estimate. The rest of the price pays monthly data refresh and support.`;
+
+  $("why").append(
+    stat(eur(unbilledMonth), "/ month", `Parts fitted in Lyon and never invoiced. The price is covered if 1 line in ${Math.floor(unbilledMonth / PRICE_EUR)} is accepted.`, "proven"),
+    stat(num(parts.totals.minutes / 60 / (MONTHS / 12)), "h / year", "Paris return visits where the right part was in the top 3. Hours of the technicians already on staff.", "simulated"),
+    stat("0", "hired · 0 dismissed", "Nobody's job changes. A person in accounting approves every line.", ""),
+    stat(eur(SETUP_EUR), "investment", "A monthly fee, far below the €10k that needs the administrator.", ""));
+} catch (e) {
+  document.querySelector("main").append(el("p", { className: "card", textContent: "Figures unavailable: " + e.message }));
+}
+</script>
+</body>
+</html>

@@ -64,7 +64,10 @@ function renderResult() {
     else {
       const name = !input.type ? "Symptom only" : input.symptom.trim() ? "Machine type, brand and symptom" : "Machine type and brand only";
       const row = metrics.rows.find((r) => r.information === name);
-      basis.append(`Right part in top 3: ${pct(row.top3_all)} `, el("span", { className: "claim measured", textContent: "measured" }));
+      // Name what the figure is measured on, so 47% (type and brand) is not read against 70% (with symptom).
+      const full = metrics.rows.at(-1);
+      basis.append(`Right part in top 3, ${name.toLowerCase()}: ${pct(row.top3_all)}${row === full ? "" : ` · with all three: ${pct(full.top3_all)}`} `,
+        el("span", { className: "claim measured", textContent: "measured" }));
     }
   }
   if (!list.length) {
