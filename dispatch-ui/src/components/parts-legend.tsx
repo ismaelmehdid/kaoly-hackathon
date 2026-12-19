@@ -21,7 +21,7 @@ export function PartsLegend({ trucks }: { trucks: Truck[] }) {
   if (!kinds.length) return null;
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" />}>Parts</PopoverTrigger>
+      <PopoverTrigger render={<Button variant="outline" className="dark:bg-background" />}>Parts</PopoverTrigger>
       <PopoverContent align="end" className="w-80 gap-2">
         {kinds.map((items) => (
           <div key={items[0].ref} className="flex items-center gap-3">

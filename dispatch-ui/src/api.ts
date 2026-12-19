@@ -1,5 +1,9 @@
 export type Agency = "idf" | "lyon";
 type Position = { lat: number; lon: number };
+type Customer = { id: string; name: string; agency: Agency };
+type Part = { ref: string; name: string; probability: number; source: Source };
+type Technician = { id: string; name: string; score: number; reasons: string[] };
+type Appointment = { technicianId: string; technicianName: string; date: string; slot: string };
 export type Stock = { ref: string; name: string; quantity: number; kitTarget: number };
 export type Truck = {
   technicianId: string; name: string; agency: Agency; level: string; working: boolean;
@@ -11,20 +15,28 @@ export type Job = {
   request: { priority: string; symptom: string };
   position: Position | null;
   plan: {
-    customer: { id: string; name: string; agency: Agency };
+    customer: Customer;
     machine: { type: string; brand: string; model: string };
-    parts: { ref: string; name: string; probability: number; source: Source }[];
+    parts: Part[];
     partRefs: string[];
     technicianId: string;
-    technicians: { id: string; name: string; reasons: string[] }[];
+    technicians: Technician[];
   };
   orders: { id: string; ref: string; name: string; quantity: number; expectedDate: string }[];
-  appointment: { technicianId: string; technicianName: string; date: string; slot: string } | null;
+  appointment: Appointment | null;
   quote: { lines: { label: string; quantity: number; total: number; included: boolean }[]; vat: number; totalInclVat: number } | null;
   signedBy: string | null;
   timeline: { at: string; step: string; detail: string }[];
 };
 export type State = { date: string; trucks: Truck[]; jobs: Job[]; feed: { total: number; ingested: number } };
+// POST /api/poll/live: one line per step, sent as soon as the server has finished it
+export type LiveStep = { ms: number } & (
+  | { step: "received"; customer: Customer; text: string }
+  | { step: "parts"; parts: Part[]; partRefs: string[] }
+  | { step: "technicians"; date: string; technicians: Technician[] }
+  | { step: "stock"; stock: { ref: string; source: Source; expectedDate?: string }[] }
+  | { step: "appointment"; appointment: Appointment }
+  | { step: "done"; job: Job | null });
 export type CustomerHit = { id: string; name: string; city: string };
 export type Machine = { id: string; type: string; brand: string; model: string; location: string };
 
@@ -51,4 +63,22 @@ export async function mcp<T>(name: string, args: Record<string, unknown>): Promi
   if (msg.error) throw new Error(msg.error.message);
   if (msg.result.isError) throw new Error(msg.result.content?.map((c) => c.text).join(" ") || "Tool error");
   return msg.result.structuredContent;
+}
+
+export async function* pollLive(): AsyncGenerator<LiveStep> {
+  const res = await fetch("/api/poll/live", { method: "POST" });
+  if (!res.ok || !res.body) throw new Error(`/api/poll/live: HTTP ${res.status}`);
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let text = "", end = false; !end;) {
+    const chunk = await reader.read();
+    end = chunk.done;
+    text += chunk.value ?? "";
+    const lines = text.split("\n");
+    text = lines.pop()!;
+    for (const line of lines) {
+      const step: LiveStep | { step: "error"; error: string } = JSON.parse(line);
+      if (step.step === "error") throw new Error(step.error);
+      yield step;
+    }
+  }
 }

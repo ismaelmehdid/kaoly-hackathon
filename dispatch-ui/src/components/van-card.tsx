@@ -18,7 +18,7 @@ function partName({ ref, name }: Stock) {
 export function VanCard({ truck, date, onClose }: { truck: Truck; date: string; onClose?: () => void }) {
   const jobs = truck.working ? `${truck.jobsThatDay} job${truck.jobsThatDay === 1 ? "" : "s"}` : "off";
   return (
-    <Card id="van" size="sm" className={cn("absolute top-16 left-4 z-10 w-80 max-w-[calc(100%-2rem)] gap-2 shadow-lg max-md:top-28", !onClose && "pointer-events-none")}>
+    <Card id="van" size="sm" className={cn("absolute top-16 left-4 z-10 w-80 max-w-[calc(100%-2rem)] gap-2 shadow-lg max-md:top-auto max-md:bottom-4", !onClose && "pointer-events-none")}>
       <CardHeader>
         <Tip text={`${truck.level}, ${jobs} on ${day(date)}`}>
           <CardTitle className="w-fit">{truck.name}</CardTitle>
@@ -30,7 +30,7 @@ export function VanCard({ truck, date, onClose }: { truck: Truck; date: string; 
         )}
       </CardHeader>
       <CardContent className="px-0">
-        <ScrollArea className="h-72 max-md:h-36">
+        <ScrollArea className="h-72 max-md:h-16">
           <Table className="table-fixed">
             <TableBody>
               {truck.stock.map((s) => (
