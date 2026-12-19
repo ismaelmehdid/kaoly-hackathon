@@ -31,13 +31,14 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .scroll { max-height: 260px; overflow: auto; }
 .job { cursor: pointer; }
 .job.sel { border-color: #e8710a; box-shadow: 0 0 0 1px #e8710a; }
-.pill { display: inline-block; font-size: 12px; border-radius: 99px; padding: 1px 8px; background: #e8eef5; }
+.pill { display: inline-block; font-size: 12px; border-radius: 99px; padding: 1px 8px; white-space: nowrap; background: #e8eef5; }
 .pill.van { background: #dcf2e1; }
 .pill.warehouse { background: #e3ecfb; }
 .pill.order { background: #fde8d0; }
+blockquote { margin: 8px 0; font-style: italic; }
 ul, ol { margin: 4px 0; padding-left: 18px; }
 #log { list-style: none; padding: 0; font: 12px ui-monospace, monospace; }
 #log .bad, #error { color: var(--bad); }
 #error { padding: 8px 16px; background: #fdecea; }
 dialog { border: 1px solid var(--line); border-radius: 8px; width: min(90vw, 320px); }
-@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 8px; } #map { height: 340px; } }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 8px; } #map { height: 340px; } main > .col:last-child { order: -1; } }
