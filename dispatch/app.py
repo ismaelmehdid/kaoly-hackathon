@@ -1,0 +1,135 @@
+"""The one web app: MCP endpoint, HTTP API, onboarding text and the simulation page."""
+import logging
+import re
+from pathlib import Path
+
+from fastapi import Body, FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
+
+from dispatch import mcp, state
+from dispatch.onboarding import install_text
+
+log = logging.getLogger(__name__)
+WEB = Path(__file__).parent / "web"
+OPTIONAL_BODY = Body(default=None)
+
+app = FastAPI(title="Brévane dispatch")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.exception_handler(ValueError)
+def bad_value(_: Request, e: ValueError):
+    # The core raises ValueError for both bad input and unknown ids.
+    unknown = re.search(r"unknown|not found", str(e), re.I)
+    return JSONResponse({"error": str(e)}, 404 if unknown else 400)
+
+
+@app.exception_handler(RequestValidationError)
+def bad_body(_: Request, e: RequestValidationError):
+    return JSONResponse({"error": "the body must be a JSON object"}, 400)
+
+
+@app.exception_handler(HTTPException)
+def http_error(_: Request, e: HTTPException):
+    return JSONResponse({"error": str(e.detail)}, e.status_code, headers=e.headers)
+
+
+@app.exception_handler(Exception)
+def crash(_: Request, e: Exception):
+    log.error("request failed", exc_info=e)
+    return JSONResponse({"error": "internal error"}, 500)
+
+
+@app.post("/mcp")
+async def mcp_endpoint(request: Request):
+    status, body = await run_in_threadpool(mcp.handle, await request.body(), request.headers)
+    return Response(status_code=status) if body is None else JSONResponse(body, status)
+
+
+@app.api_route("/mcp", methods=["GET", "DELETE"])
+def mcp_post_only():
+    return JSONResponse({"error": "this MCP server is stateless: use POST"}, 405, headers={"Allow": "POST"})
+
+
+@app.post("/api/events", status_code=201)
+def create_event(body: dict = Body()):
+    return state.create_job({"source": "api", **mcp.validate(mcp.HTTP_EVENT, body)})
+
+
+@app.post("/api/poll")
+def poll(body: dict | None = OPTIONAL_BODY):
+    return {"ingested": state.poll_feed(mcp.validate(mcp.POLL, body or {}).get("limit", 1))}
+
+
+@app.get("/api/state")
+def get_state():
+    return state.get_state()
+
+
+@app.get("/api/jobs/{job_id}")
+def get_job(job_id: str):
+    return state.get_job(job_id)
+
+
+@app.post("/api/jobs/{job_id}/visit")
+def visit(job_id: str, body: dict | None = OPTIONAL_BODY):
+    return state.complete_visit(job_id, mcp.validate(mcp.VISIT, body or {}).get("usedPartRefs"))
+
+
+@app.post("/api/jobs/{job_id}/approve")
+def approve(job_id: str, body: dict = Body()):
+    return state.approve_quote(job_id, mcp.validate(mcp.APPROVE, body)["by"])
+
+
+@app.post("/api/jobs/{job_id}/sign")
+def sign(job_id: str, body: dict = Body()):
+    return state.sign_quote(job_id, mcp.validate(mcp.SIGN, body)["signer"])
+
+
+@app.post("/api/reset")
+def reset():
+    return state.reset()
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
+
+
+def base_url(request: Request) -> str:
+    def forwarded(name, default):
+        return request.headers.get(name, default).split(",")[0].strip()
+
+    proto = forwarded("x-forwarded-proto", request.url.scheme)
+    host = forwarded("x-forwarded-host", request.url.netloc)
+    # The host ends up in text an agent executes, so accept only a plain host[:port].
+    if proto not in ("http", "https") or not re.fullmatch(r"[A-Za-z0-9.\-]+(:\d+)?", host):
+        raise ValueError("invalid host header")
+    return f"{proto}://{host}"
+
+
+@app.get("/install", response_class=PlainTextResponse)
+def install(request: Request):
+    return install_text(base_url(request))
+
+
+@app.get("/")
+def index():
+    page = WEB / "index.html"
+    if page.is_file():
+        return FileResponse(page)
+    return PlainTextResponse(
+        "Brevane dispatch server.\n\nPOST /mcp\nPOST /api/events\nPOST /api/poll\nGET /api/state\nGET /api/jobs/{id}\n"
+        "POST /api/jobs/{id}/visit\nPOST /api/jobs/{id}/approve\nPOST /api/jobs/{id}/sign\nPOST /api/reset\n"
+        "GET /install\nGET /healthz\n")
+
+
+# Last, so the routes above win. At "/" too, because the page uses relative asset paths.
+if WEB.is_dir():
+    app.mount("/web", StaticFiles(directory=WEB, html=True))
+    app.mount("/", StaticFiles(directory=WEB))
