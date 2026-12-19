@@ -109,7 +109,7 @@ function drawTruck() {
   const t = state.trucks.find((x) => x.technicianId === selTruck);
   if (!t) return void ($("truck").innerHTML = `<h2>Truck</h2><p class="muted">No truck selected.</p>`);
   const jobs = state.jobs.filter((j) => jobTech(j) === t.technicianId);
-  $("truck").innerHTML = `<h2>${esc(t.name)} <small>${esc(t.technicianId)} · ${esc(t.level)} · ${t.agency === "lyon" ? "Lyon" : "Paris/IDF"}${t.working ? "" : " · not working"}</small></h2>
+  $("truck").innerHTML = `<h2>${esc(t.name)} <small>${esc(t.technicianId)} · ${esc(t.level)} · ${t.agency === "lyon" ? "Lyon" : "Paris/IDF"}${t.working ? "" : ` · not working on ${esc(state.date)}`}</small></h2>
     <p>Jobs on ${esc(state.date)}: ${esc(t.jobsThatDay)}. Created this session: ${jobs.map((j) => esc(j.id)).join(", ") || "none"}</p>
     <div class="scroll"><table><tr><th>Ref</th><th>Part</th><th class="n">Qty / kit</th></tr>
     ${t.stock.map((s) => `<tr class="${s.quantity < s.kitTarget ? "low" : ""}"><td>${esc(s.ref)}</td><td>${esc(s.name)}</td><td class="n">${esc(s.quantity)} / ${esc(s.kitTarget)}</td></tr>`).join("")}
