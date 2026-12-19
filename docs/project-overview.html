@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Brévane dispatch: project overview</title>
+<!-- Source of docs/project-overview.pdf. Rebuild:
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=docs/project-overview.pdf docs/project-overview.html -->
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 13pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #16202a; }
+  .page { width: 297mm; height: 210mm; padding: 16mm 18mm 14mm; page-break-after: always; position: relative; overflow: hidden; }
+  .page:last-child { page-break-after: auto; }
+  .tag { font-size: 9.5pt; letter-spacing: .12em; text-transform: uppercase; color: #0b6e99; font-weight: 600; }
+  h1 { font-size: 30pt; line-height: 1.15; margin: 3mm 0 3mm; letter-spacing: -.01em; }
+  h2 { font-size: 24pt; line-height: 1.2; margin: 3mm 0 2mm; letter-spacing: -.01em; }
+  .lead { font-size: 14pt; color: #44525f; max-width: 215mm; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin-top: 9mm; }
+  .tile { border: 1px solid #d5dde4; border-radius: 3mm; padding: 5mm; }
+  .tile b { display: block; font-size: 29pt; line-height: 1.1; color: #0b6e99; letter-spacing: -.02em; }
+  .tile.warn b { color: #b4441b; }
+  .tile span { display: block; margin-top: 2mm; font-size: 10.5pt; line-height: 1.35; color: #44525f; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; margin-top: 8mm; }
+  .card { background: #f3f6f8; border-radius: 3mm; padding: 5mm 6mm; }
+  .card h3, h3 { font-size: 13pt; margin-bottom: 1.5mm; }
+  .card p, li { font-size: 11pt; line-height: 1.45; color: #2c3945; }
+  ul { padding-left: 5mm; }
+  li { margin-bottom: 1.6mm; }
+  li b, p b { color: #16202a; }
+  .foot { position: absolute; left: 18mm; right: 18mm; bottom: 9mm; font-size: 8.5pt; color: #6b7884; display: flex; justify-content: space-between; border-top: 1px solid #e3e8ec; padding-top: 2.5mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 10.5pt; }
+  th { text-align: left; font-weight: 600; color: #6b7884; font-size: 9pt; padding: 0 0 1.5mm; }
+  td { padding: 1.6mm 0; border-top: 1px solid #e3e8ec; vertical-align: middle; }
+  td.n { width: 15mm; font-weight: 600; font-variant-numeric: tabular-nums; }
+  td.bar { width: 44mm; }
+  td:first-child { white-space: nowrap; padding-right: 3mm; }
+  .bar i { display: block; height: 3.2mm; border-radius: 1.6mm; background: #0b6e99; }
+  .bar i.nb { background: #b9c4cd; margin-top: 1mm; }
+  .key { font-size: 9pt; color: #6b7884; margin-top: 2mm; }
+  .key i { display: inline-block; width: 3mm; height: 3mm; border-radius: 1.5mm; vertical-align: -0.4mm; margin: 0 1mm 0 3mm; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; margin-top: 7mm; }
+  .step { border: 1px solid #d5dde4; border-radius: 3mm; padding: 4mm; font-size: 10.5pt; line-height: 1.4; color: #2c3945; position: relative; }
+  .step b { display: block; color: #16202a; font-size: 11.5pt; margin-bottom: 1mm; }
+  .step em { font-style: normal; display: block; font-size: 9pt; letter-spacing: .1em; color: #0b6e99; font-weight: 600; margin-bottom: 1.5mm; }
+  .note { font-size: 10pt; color: #6b7884; margin-top: 5mm; }
+</style>
+
+<section class="page">
+  <div class="tag">Kaoly Hackathon 2026 · Brévane Froid &amp; Cuisine</div>
+  <h1>Brévane dispatch</h1>
+  <p class="lead">An MCP server that sends the right technician with the right parts, then asks which part was fitted and writes the quote from the answer.</p>
+
+  <div class="tiles">
+    <div class="tile warn"><b>1 in 4</b><span>breakdown visits end with “part to be ordered”: 5,883 of 24,003 in Paris</span></div>
+    <div class="tile"><b>75.8%</b><span>exact catalogue part in the model’s top three, on 2,119 Paris jobs it never saw</span></div>
+    <div class="tile"><b>94.3%</b><span>right kind of part (pump, regulator, door seal) among the three shown</span></div>
+    <div class="tile warn"><b>€89,157</b><span>of parts fitted in Lyon and never invoiced, on 429 invoices</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h3>Problem 1 · The technician arrives without the part</h3>
+      <p>The part is known only on site, so a second visit is needed. A model predicts the three most likely parts from the customer’s words and the machine, before the van leaves.</p>
+    </div>
+    <div class="card">
+      <h3>Problem 2 · The fitted part never reaches the invoice</h3>
+      <p>The part is written on paper, not in the quote. The same prediction becomes a Telegram question to the technician: one tap names the part, and the quote is generated in the chat.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span>Andrii Syvash · Ismael Mehdid</span><span>Live, no login: andrsyv--brevane-dispatch-web.us-east.modal.run</span><span>1 / 3</span></div>
+</section>
+
+<section class="page">
+  <div class="tag">Problem 1</div>
+  <h2>Technicians do not come to the customer with the right parts</h2>
+  <p class="lead">Nobody knows which part to load. The van kit has not changed since 2019.</p>
+
+  <div class="cols">
+    <div>
+      <h3>What the data shows</h3>
+      <ul>
+        <li><b>Paris:</b> 5,883 of 24,003 completed breakdown visits ended with “part to be ordered”.</li>
+        <li><b>Lyon:</b> 1,896 of 7,965 breakdown jobs ended the same way.</li>
+        <li><b>3,627</b> completed return visits in Paris: <b>6,301 hours</b> of travel and on-site work.</li>
+        <li><b>94%</b> of the missing parts in Paris are not in the standard van kit.</li>
+      </ul>
+      <h3 style="margin-top:5mm">What we built</h3>
+      <ul>
+        <li>The customer’s words and the machine give the <b>three most likely parts</b>.</li>
+        <li>Each part shows where it is: in the van, in the agency warehouse, or to order from the supplier (the order is simulated).</li>
+        <li>The technician is ranked on parts already in the van, visits on this machine type, distance and load.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Measured on 2,119 unseen Paris jobs</h3>
+      <table>
+        <tr><th>The fitted part is</th><th>Model</th><th>Baseline</th><th></th></tr>
+        <tr><td>first suggestion</td><td class="n">44.5%</td><td class="n">41.8%</td><td class="bar"><i style="width:44.5%"></i><i class="nb" style="width:41.8%"></i></td></tr>
+        <tr><td>in the top three</td><td class="n">75.8%</td><td class="n">70.0%</td><td class="bar"><i style="width:75.8%"></i><i class="nb" style="width:70%"></i></td></tr>
+        <tr><td>in the top five</td><td class="n">83.5%</td><td class="n">75.8%</td><td class="bar"><i style="width:83.5%"></i><i class="nb" style="width:75.8%"></i></td></tr>
+        <tr><td>in the top fifteen</td><td class="n">95.3%</td><td class="n">84.2%</td><td class="bar"><i style="width:95.3%"></i><i class="nb" style="width:84.2%"></i></td></tr>
+        <tr><td>right kind, top three</td><td class="n">94.3%</td><td class="n">91.1%</td><td class="bar"><i style="width:94.3%"></i><i class="nb" style="width:91.1%"></i></td></tr>
+      </table>
+      <p class="key"><i style="background:#0b6e99;margin-left:0"></i>Model: multilingual-e5-small, fine-tuned with LoRA on Brévane’s job history, runs on CPU <i style="background:#b9c4cd"></i>Baseline: naive Bayes</p>
+      <p style="margin-top:4mm">Of the 1,423 test jobs that needed a return visit, the fitted part was in the top three at the first call for <b>73.2%</b>.</p>
+      <p class="note" style="margin-top:3mm">Limit: the model misses the size of the part. No table in the data fixes it before the visit.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span>Brévane dispatch</span><span>Jobs called on or after 1 June 2026, never used in training · dispatch/predictor/metrics.json</span><span>2 / 3</span></div>
+</section>
+
+<section class="page">
+  <div class="tag">Problem 2</div>
+  <h2>The part that was fitted never reaches the quote</h2>
+  <p class="lead">In Lyon the part is written on paper. 429 invoices charged only labour and travel: €89,157 of parts at catalogue price were never billed.</p>
+
+  <div class="flow">
+    <div class="step"><em>1 · PREDICT</em><b>Three likely parts</b>Already computed before the visit, for Problem 1.</div>
+    <div class="step"><em>2 · ASK</em><b>Telegram message</b>When the job is finished the technician gets one button per likely part.</div>
+    <div class="step"><em>3 · TAP</em><b>Part used</b>One tap records the part that was replaced. No typing, no paper.</div>
+    <div class="step"><em>4 · QUOTE</em><b>Written in the chat</b>In French, priced from the 2026 rate card and the machine’s contract, sent back to the technician’s phone.</div>
+    <div class="step"><em>5 · SIGN</em><b>Human in control</b>A person approves, the customer signs, the invoice is printed.</div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h3>Why it works</h3>
+      <ul>
+        <li>The prediction is reused: the same three parts are the three buttons.</li>
+        <li>The technician answers in a messaging app already on the phone.</li>
+        <li>The LLM never invents a part. Any reference outside Brévane’s catalogue is rejected.</li>
+        <li>Try it: open <b>@kaoly_hack_bot</b> on Telegram, press Start, then press <b>Next request</b> on the live page.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What we do not claim</h3>
+      <ul>
+        <li>That customers would have paid the €89,157.</li>
+        <li>Any hours or euros saved. There is no history of stock levels, and the dataset is synthetic.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>Brévane dispatch</span><span>MCP server, 14 tools: andrsyv--brevane-dispatch-web.us-east.modal.run/mcp</span><span>3 / 3</span></div>
+</section>
+</html>
