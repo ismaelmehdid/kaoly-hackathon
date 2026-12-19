@@ -1,9 +1,10 @@
 export type Agency = "idf" | "lyon";
 type Position = { lat: number; lon: number };
 type Customer = { id: string; name: string; agency: Agency; city: string; postcode: string };
-export type Part = { ref: string; name: string; probability: number; price: number; inVan: number; inWarehouse: number; source: Source };
+export type Part = { ref: string; name: string; probability: number; price: number; inVan: number; inWarehouse: number; reorderLevel: number; reorder: boolean; source: Source };
 export type Technician = {
   id: string; name: string; level: string; score: number; reasons: string[];
+  points: Record<"part" | "experience" | "distance" | "load", number>;
   partsInVan: string[]; typeExperience: number; distanceKm: number | null; jobsThatDay: number;
 };
 export type Quote = {
@@ -39,6 +40,22 @@ export type Job = {
 };
 export type State = { date: string; trucks: Truck[]; jobs: Job[]; feed: { total: number; ingested: number } };
 // POST /api/poll/live: one line per step, sent as soon as the server has finished it
+export type PastVisit = {
+  id: string; date: string; called: string; channel: string; words: string; technician: string;
+  minutes: number | null; outcome: string; report: string; repair: boolean; parts: string[];
+};
+// The records behind one job, see dispatch/evidence.py
+export type Evidence = {
+  customer: { address: string; contact: string; phone: string; segment: string; siret: string; since: string | null } | null;
+  machine: { serial: string; installed: string | null; refrigerant: string; chargeKg: string; leakCheck: string | null } | null;
+  call: PastVisit | null;
+  history: { of: "machine" | "customer"; total: number; visits: PastVisit[] };
+  similar: {
+    repairs: number; sameType: number; similar: number; fitted: Record<string, number>;
+    examples: (PastVisit & { brand: string; customer: string })[];
+  };
+  day: { slot: string; postcode: string; machine: string | null; customer: string | null; thisJob: boolean }[];
+};
 export type LiveStep = { ms: number } & (
   | { step: "received" | "parts" | "technicians" | "stock" | "appointment" }
   | { step: "done"; job: Job | null });

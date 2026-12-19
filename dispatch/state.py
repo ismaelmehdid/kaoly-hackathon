@@ -3,7 +3,7 @@ import threading
 from copy import deepcopy
 from datetime import date as Date, datetime, timedelta, timezone
 
-from dispatch import core
+from dispatch import core, evidence
 
 SLOTS = ("08:00-10:00", "10:00-12:00", "13:00-15:00", "15:00-17:00")
 SUPPLIER = "supplier (simulated)"  # the data room names no supplier
@@ -163,6 +163,11 @@ def create_job(event: dict, report=lambda step, data: None) -> dict:
 def get_job(job_id: str) -> dict:
     with _lock:
         return deepcopy(_job(job_id))
+
+
+def get_evidence(job_id: str) -> dict:
+    with _lock:
+        return evidence.for_job(_job(job_id))
 
 
 def list_jobs() -> list[dict]:

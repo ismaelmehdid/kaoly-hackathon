@@ -1,18 +1,16 @@
-import { Check, PackageCheck, Printer, Send, Truck as Van, Warehouse, Wrench } from "lucide-react";
-import { type FormEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { Check, Printer, Send, Truck as Van } from "lucide-react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { cn } from "cn";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { at, Diagnosis, PartSource, Picture, Request, rise, type StepProps, Technicians, Visit } from "@/components/case-steps";
 import { CustomerDocument } from "@/components/customer-document";
-import { PartPictures } from "@/components/part-picture";
-import { day, eur, http, type Job, type LiveStep, type Part, type Source, technicianOf, type Telegram } from "@/api";
+import { day, eur, type Evidence, http, type Job, type LiveStep, message, technicianOf, type Telegram } from "@/api";
 
 export const STEPS = ["Request", "Diagnosis", "Technician", "Part", "Visit", "On site", "Quote", "Invoice"] as const;
 export const [REQUEST, DIAGNOSIS, TECHNICIAN, PART, VISIT, ON_SITE, QUOTE, INVOICE] = STEPS.keys();
@@ -30,145 +28,8 @@ const TODAY: { text: string; source: string }[] = [
   { text: "“We used to be at 2 days, now we're closer to a week” to send a quote.", source: "Sales Director, executive committee, 17 Sept 2026" },
   { text: "A visit that is not invoiced within six weeks is never invoiced.", source: "Contract terms, 2026 edition" },
 ];
-const PRIORITY = {
-  P1: "Goods are losing their cold, or the kitchen is down. Target: same day.",
-  P2: "The fault disrupts the work. Target: 24 hours.",
-  P3: "No urgency.",
-};
-const SLOTS = ["08:00-10:00", "10:00-12:00", "13:00-15:00", "15:00-17:00"];
-const TIMED: LiveStep["step"][] = ["received", "parts", "technicians", "stock", "appointment"];
-const percent = (p: Part) => `${Math.round(p.probability * 100)}%`;
-const rise = "animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-500 motion-reduce:animate-none";
-const after = (i: number) => ({ animationDelay: `${150 + i * 180}ms` });
-
-function Fact({ label, children, i }: { label: string; children: ReactNode; i: number }) {
-  return (
-    <div className={cn("grid content-start gap-1 rounded-lg border p-4", rise)} style={after(i)}>
-      <div className="text-muted-foreground">{label}</div>{children}
-    </div>
-  );
-}
-
-function Picture({ part, className }: { part: string; className?: string }) {
-  const src = useContext(PartPictures)(part);
-  return src ? <img src={src} alt="" className={cn("rounded-lg object-cover", className)} />
-    : <span className={cn("grid place-items-center rounded-lg bg-muted text-muted-foreground", className)}><Wrench className="size-1/3" /></span>;
-}
-
-function Request({ job }: { job: Job }) {
-  const { customer, machine, quote } = job.plan;
-  return (
-    <>
-      <blockquote lang="fr" className={cn("border-l-2 border-foreground pl-5 text-2xl leading-snug font-medium text-balance sm:text-3xl", rise)}>« {job.text} »</blockquote>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Fact label="Customer" i={1}><b className="font-medium">{customer.name}</b>{customer.postcode} {customer.city}</Fact>
-        <Fact label="Machine" i={2}><b className="font-medium">{machine.type} {machine.brand}</b>{machine.model}, {machine.location}</Fact>
-        <Fact label="Contract" i={3}><b className="font-medium">{machine.plan === "none" ? "None" : machine.plan}</b>{quote.basis[0]}</Fact>
-        <Fact label="Priority" i={4}><b className="font-medium">{job.request.priority}</b>{PRIORITY[job.request.priority]}</Fact>
-      </div>
-    </>
-  );
-}
-
-function Diagnosis({ job }: { job: Job }) {
-  return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      {job.plan.parts.map((p, i) => {
-        const kept = job.plan.partRefs.includes(p.ref);
-        return (
-          <div key={p.ref} className={cn("flex gap-4 rounded-lg border p-4 sm:flex-col", kept ? "border-foreground" : "text-muted-foreground", rise)} style={after(i)}>
-            <Picture part={p.ref} className={cn("size-20 shrink-0 sm:aspect-4/3 sm:h-auto sm:w-full", !kept && "opacity-60")} />
-            <div className="grid flex-1 content-between gap-3">
-              <div><div className="font-medium text-balance">{p.name}</div><div className="text-xs text-muted-foreground">{p.ref}, {eur(p.price)}</div></div>
-              <div className="grid gap-2"><div className="text-3xl font-semibold tabular-nums">{percent(p)}</div><Progress aria-hidden value={p.probability * 100} className={cn(!kept && "opacity-40")} /></div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function Technicians({ job }: { job: Job }) {
-  const { technicians, partRefs, customer } = job.plan, chosen = technicianOf(job);
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="pl-0">Technician</TableHead>
-          {partRefs.length > 0 && <TableHead>Part in van</TableHead>}
-          <TableHead className="text-right max-sm:hidden">{customer.agency === "lyon" ? "Past repairs" : "Similar jobs"}</TableHead>
-          <TableHead className="text-right max-sm:hidden">Distance</TableHead>
-          <TableHead className="text-right max-sm:hidden">Jobs that day</TableHead>
-          <TableHead className="pr-0 text-right">Score</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {technicians.filter((t, i) => i < 5 || t.id === chosen).map((t, i) => (
-          <TableRow key={t.id} className={cn("h-14 tabular-nums", t.id === chosen ? "text-base font-medium" : "text-muted-foreground", rise)} style={after(i)}>
-            <TableCell className="pl-0 whitespace-normal">{t.name}<div className="text-xs font-normal text-muted-foreground">{t.level}</div></TableCell>
-            {partRefs.length > 0 && <TableCell>{t.partsInVan.length ? <Check aria-label="Yes" className="size-4" /> : "No"}</TableCell>}
-            <TableCell className="text-right max-sm:hidden">{t.typeExperience}</TableCell>
-            <TableCell className="text-right max-sm:hidden">{t.distanceKm === null ? "unknown" : `${t.distanceKm} km`}</TableCell>
-            <TableCell className="text-right max-sm:hidden">{t.jobsThatDay}</TableCell>
-            <TableCell className="w-32 pr-0 text-right"><span className={cn(t.id === chosen && "text-2xl font-semibold")}>{t.score}</span><Progress aria-hidden value={t.score} className={cn("mt-1", t.id !== chosen && "opacity-40")} /></TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
-}
-
-function PartSource({ job }: { job: Job }) {
-  return job.plan.parts.filter((p) => job.plan.partRefs.includes(p.ref)).map((p) => {
-    const order = job.orders.find((o) => o.ref === p.ref);
-    const places: { id: Source; icon: typeof Van; title: string; text: string }[] = [
-      { id: "van", icon: Van, title: "In the van", text: p.inVan ? `${p.inVan} on board` : "None on board" },
-      { id: "warehouse", icon: Warehouse, title: "Agency warehouse", text: p.inWarehouse ? `${p.inWarehouse} in stock` : "None in stock" },
-      { id: "order", icon: PackageCheck, title: "Supplier", text: order ? `Simulated order ${order.id}, expected ${day(order.expectedDate)}` : "No order needed" },
-    ];
-    return (
-      <div key={p.ref} className="grid gap-5">
-        <div className={cn("flex items-center gap-4", rise)}>
-          <Picture part={p.ref} className="size-20" />
-          <div><div className="text-lg font-medium">{p.name}</div><div className="text-muted-foreground">{p.ref}, {eur(p.price)}</div></div>
-        </div>
-        <ol className="grid gap-3 sm:grid-cols-3">
-          {places.map(({ id, icon: Icon, title, text }, i) => (
-            <li key={id} className={cn("grid gap-3 rounded-lg border p-4", id === p.source ? "border-foreground" : "text-muted-foreground", rise)} style={after(i + 1)}>
-              <div className="flex items-center justify-between"><Icon className="size-6" />{id === p.source && <Badge>{id === "order" ? "Ordered" : "Reserved"}</Badge>}</div>
-              <div><div className="font-medium">{title}</div><div className="text-muted-foreground">{text}</div></div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    );
-  });
-}
-
-function Visit({ job }: { job: Job }) {
-  const visit = job.appointment!;
-  return (
-    <>
-      <div className={cn("text-3xl font-semibold tracking-tight sm:text-4xl", rise)}>
-        {new Date(`${visit.date}T00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
-      </div>
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[...new Set([...SLOTS, visit.slot])].sort().map((slot, i) => (
-          <li key={slot} aria-current={slot === visit.slot || undefined}
-            className={cn("rounded-lg border p-4 tabular-nums", slot === visit.slot ? "border-foreground bg-primary font-medium text-primary-foreground" : "text-muted-foreground", rise)} style={after(i)}>
-            {slot.replace("-", " – ")}
-          </li>
-        ))}
-      </ol>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Fact label="Technician" i={4}><b className="font-medium">{visit.technicianName}</b></Fact>
-        <Fact label="Expected work" i={5}><b className="font-medium">{visit.estimatedMinutes} min</b></Fact>
-        <Fact label="Part" i={6}><b className="font-medium">{visit.waitsForOrder ? `Arrives ${day(job.orders.map((o) => o.expectedDate).sort().at(-1)!)}, before the visit` : "Ready"}</b></Fact>
-      </div>
-    </>
-  );
-}
+const FROM = { van: "In the van", warehouse: "In the warehouse", order: "Ordered, simulated" };
+const DECISION: Record<number, (props: StepProps) => React.ReactNode> = { [REQUEST]: Request, [DIAGNOSIS]: Diagnosis, [TECHNICIAN]: Technicians, [PART]: PartSource, [VISIT]: Visit };
 
 function NameForm({ label, action, busy, onName }: { label: string; action: string; busy: boolean; onName(name: string): void }) {
   const [name, setName] = useState("");
@@ -212,6 +73,11 @@ export function CaseDialog({ asked, onAsk, job, step, times, busy, onStep, onClo
   const { plan } = job, quote = job.quote, kept = plan.parts.filter((p) => plan.partRefs.includes(p.ref));
   const name = job.appointment?.technicianName ?? plan.technicians.find((t) => t.id === technicianOf(job))!.name;
   const [used, setUsed] = useState(plan.partRefs);
+  const [evidence, setEvidence] = useState<Evidence | null>(null);
+  useEffect(() => { http<Evidence>(`/api/jobs/${job.id}/evidence`).then(setEvidence, (e) => toast.error(message(e))); }, [job.id]);
+  // a step plays once, when the person first reaches it
+  const furthest = useRef(step - 1), play = step > furthest.current;
+  useEffect(() => () => { furthest.current = Math.max(furthest.current, step); }, [step]);
   const body = useRef<HTMLDivElement>(null), last = reached(job);
   useEffect(() => { body.current?.scrollTo({ top: 0 }); }, [step]);
   const telegram = useTelegram(step === ON_SITE && last === ON_SITE);
@@ -224,81 +90,92 @@ export function CaseDialog({ asked, onAsk, job, step, times, busy, onStep, onClo
     status.current = job.status;
   }, [job.status]);
 
+  const source = kept[0]?.source;
   const title = [
     "A customer reports a breakdown",
-    kept.length ? `Most likely part: ${kept[0].name}` : "No likely part found",
-    plan.technicians[0].id === technicianOf(job) ? `${name} is the best of ${plan.technicians.length}` : `${name} was chosen out of ${plan.technicians.length}`,
-    { van: "The part is already in the van", warehouse: "The part is in the agency warehouse", order: "The part has to be ordered", none: "No part to reserve" }[kept[0]?.source ?? "none"],
-    "The visit is booked",
+    "What is most likely broken?",
+    "Who should go?",
+    "Where is the part?",
+    "When can we be there?",
     last > ON_SITE ? "The repair is done" : `${name} is at the customer's`,
     job.status === "quoted" ? "The quote is ready to check" : job.status === "approved" ? "The customer can sign" : "The quote is signed",
     "The invoice is ready",
   ][step];
   const text = [
-    plan.customer.name,
-    "Read from the customer's words and the machine, compared with Brévane's past repairs.",
-    `Everyone at work on ${day(job.request.date)} at this agency. The part in the van, experience, distance and workload make the score, out of 100.`,
+    "",
+    "The customer's words and the machine, compared with Brévane's own repair history in Paris.",
+    `${plan.technicians.length} technicians are at work at this agency on ${day(job.request.date)}. All are scored by the same rule.`,
     "The van first, then the agency warehouse, then the supplier.",
-    "The slot the customer asked for, or the technician's next free one once the part is there.",
+    "The slot on the schedule, or the technician's next free one once the part is there.",
     last > ON_SITE ? "The parts used are on the quote." : "Which parts were fitted? They go on the quote.",
     "Priced from the 2026 rate card, the parts catalogue and the machine's contract.",
     "Same lines as the signed quote. Nothing typed twice.",
   ][step];
-
   const now = [
-    "Customer, machine and contract found from the request itself.",
-    "The likely parts are named before anyone drives.",
-    `${plan.technicians.length} technicians compared by the same written rule, reasons shown.`,
-    { van: "The part leaves with the technician.", warehouse: "The part is set aside before the van leaves.", order: "The part is ordered before the visit, not after it.", none: "Nothing to wait for." }[kept[0]?.source ?? "none"],
+    evidence?.history.total ? `The contract, the machine and its history are on one screen.` : "The contract and the machine are on one screen.",
+    "The likely parts are known before anyone drives.",
+    `All ${plan.technicians.length} compared by one written rule, with the reasons on screen.`,
+    { van: "The part leaves with the technician.", warehouse: "The part is set aside before the van leaves.", order: "The part is ordered before the visit, not after it.", none: "Nothing to wait for." }[source ?? "none"],
     "The slot already allows for the part's arrival.",
     telegram ? "The technician taps the part on the phone. It is on the quote." : "Tick the parts fitted. The quote is written from that.",
     "The quote exists the moment the visit ends.",
     "The invoice exists the moment the customer signs.",
   ][step];
+  // what each finished step decided, kept in view on the left
+  const decided = [
+    `${plan.machine.type} ${plan.machine.brand}`,
+    kept[0]?.name ?? "No likely part",
+    name,
+    source ? FROM[source] : "No part",
+    job.appointment && `${day(job.appointment.date)}, ${job.appointment.slot.split("-")[0]}`,
+    quote && `${quote.lines.filter((l) => l.kind === "part").length} part fitted`.replace(/^(0|[2-9]|\d\d) part/, "$1 parts"),
+    quote && eur(quote.totalInclVat),
+    job.signedBy && `Signed by ${job.signedBy}`,
+  ];
+  const Step = DECISION[step], total = times.done;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex h-[min(50rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl md:flex-row print:static print:block print:h-auto print:max-w-none print:translate-none print:overflow-visible print:bg-transparent print:ring-0">
-        <nav aria-label="Steps" className="shrink-0 border-b p-4 pr-12 md:w-56 md:border-r md:border-b-0 md:p-6 print:hidden">
-          <div className="mb-5 max-md:hidden"><div className="font-medium">{plan.customer.name}</div><div className="text-muted-foreground tabular-nums">{job.id}</div></div>
-          <ol className="flex gap-1 md:grid">
+      <DialogContent className="flex h-[min(58rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-7xl md:flex-row print:static print:block print:h-auto print:max-w-none print:translate-none print:overflow-visible print:bg-transparent print:ring-0">
+        <nav aria-label="Steps" className="shrink-0 border-b p-4 pr-12 md:flex md:w-68 md:flex-col md:border-r md:border-b-0 md:p-6 print:hidden">
+          <div className="mb-5 max-md:hidden"><div className="text-base font-semibold">{plan.customer.name}</div><div className="text-muted-foreground tabular-nums">{job.id}</div></div>
+          <ol className="flex gap-1 md:grid md:grid-cols-1">
             {STEPS.map((label, i) => {
-              const ms = times[TIMED[i]], done = i < step || (i <= last && i !== step && last > ON_SITE);
+              const done = i < step || (i <= last && i !== step && last > ON_SITE);
               return (
                 <li key={label} className="flex-1">
                   <button disabled={i > last || (i > step && last === ON_SITE)} aria-current={i === step ? "step" : undefined} aria-label={label} onClick={() => onStep(i)}
-                    className={cn("flex w-full items-center gap-3 rounded-md py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 md:px-2", i === step ? "font-medium md:bg-muted" : "text-muted-foreground enabled:hover:text-foreground")}>
-                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border text-[11px] tabular-nums max-md:h-1.5 max-md:w-full max-md:rounded-full max-md:border-0 max-md:bg-muted max-md:text-[0px]", (i === step || done) && "border-primary bg-primary! text-primary-foreground", done && "max-md:opacity-50")}>
-                      {done ? <Check className="size-3 max-md:hidden" /> : i + 1}
+                    className={cn("flex w-full items-start gap-3 rounded-md py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:px-2", i === step ? "md:bg-muted" : "enabled:hover:bg-muted/50 disabled:text-muted-foreground")}>
+                    <span className={cn("mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border text-xs tabular-nums max-md:h-1.5 max-md:w-full max-md:rounded-full max-md:border-0 max-md:bg-muted max-md:text-[0px]",
+                      i === step && "border-primary bg-primary! text-primary-foreground", done && "border-emerald-500 bg-emerald-500! text-emerald-950")}>
+                      {done ? <Check className="size-3.5 max-md:hidden" /> : i + 1}
                     </span>
-                    <span className="max-md:hidden">{label}</span>
-                    {ms !== undefined && i <= step && <span className="ml-auto text-xs font-normal text-muted-foreground tabular-nums max-md:hidden">{ms < 1 ? "< 1" : Math.round(ms)} ms</span>}
+                    <span className="min-w-0 max-md:hidden"><span className="block font-medium">{label}</span>{done && decided[i] && <span className="block truncate text-xs text-muted-foreground">{decided[i]}</span>}</span>
                   </button>
                 </li>
               );
             })}
           </ol>
+          {total !== undefined && (
+            <p className="mt-auto pt-4 text-xs text-pretty text-muted-foreground max-md:hidden">These lookups take the server {total < 1000 ? `${Math.max(1, Math.round(total))} ms` : `${(total / 1000).toFixed(1)} s`}. They play slowly here so you can check each one.</p>
+          )}
         </nav>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col print:block">
           <div ref={body} className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto p-5 text-base sm:p-8 print:block print:overflow-visible print:p-0">
-            <div key={step} className="grid gap-7">
+            <div key={step} className={cn("grid grid-cols-1 gap-7", !play && "**:animate-none")}>
               <div className="grid gap-1.5 pr-8 print:hidden">
                 <div className="text-muted-foreground md:hidden">{STEPS[step]}</div>
-                <DialogTitle className="text-xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl">{title}</DialogTitle>
-                <DialogDescription className="max-w-2xl text-base text-pretty">{text}</DialogDescription>
+                <DialogTitle className="text-xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{title}</DialogTitle>
+                <DialogDescription className={cn("max-w-2xl text-base text-pretty", !text && "sr-only")}>{text || plan.customer.name}</DialogDescription>
               </div>
-              {step === REQUEST && <Request job={job} />}
-              {step === DIAGNOSIS && <Diagnosis job={job} />}
-              {step === TECHNICIAN && <Technicians job={job} />}
-              {step === PART && <PartSource job={job} />}
-              {step === VISIT && <Visit job={job} />}
+              {Step && <Step job={job} evidence={evidence} play={play} />}
               {step === ON_SITE && (
                 <div className="grid gap-3">
                   {last === ON_SITE && (asked
                     ? <p role="status" className="flex items-center gap-3 rounded-lg bg-muted p-4"><Spinner /><span>Waiting for the answer in Telegram, <Bot username={asked} /></span></p>
                     : telegram && !telegram.chats && <p className="rounded-lg bg-muted p-4">Open <Bot username={telegram.username!} /> and press Start</p>)}
                   {(quote ? plan.parts.filter((p) => quote.lines.some((l) => l.kind === "part" && l.label === p.name)) : plan.parts).map((p, i) => (
-                    <label key={p.ref} className={cn("flex items-center gap-4 rounded-lg border p-3 has-data-checked:border-foreground", rise)} style={after(i)}>
+                    <label key={p.ref} className={cn("flex items-center gap-4 rounded-lg border p-3 has-data-checked:border-foreground", rise)} style={at(0.2 + i * 0.2)}>
                       {!quote && <Checkbox checked={used.includes(p.ref)} onCheckedChange={(on) => setUsed(on ? [...used, p.ref] : used.filter((r) => r !== p.ref))} />}
                       <Picture part={p.ref} className="size-14 shrink-0" />
                       <span className="flex-1 font-medium">{p.name}<span className="block text-xs font-normal text-muted-foreground">{p.ref}</span></span>
@@ -310,7 +187,7 @@ export function CaseDialog({ asked, onAsk, job, step, times, busy, onStep, onClo
               )}
               {(step === QUOTE || step === INVOICE) && quote && (
                 <div className={cn("grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_13rem] print:block", rise)}>
-                  <CustomerDocument kind={step === INVOICE ? "invoice" : "quote"} job={job} quote={quote} reported={step === QUOTE && asked !== null} />
+                  <CustomerDocument kind={step === INVOICE ? "invoice" : "quote"} job={job} quote={quote} evidence={evidence} reported={step === QUOTE && asked !== null} />
                   <div className="grid gap-5 max-lg:order-first lg:sticky lg:top-0 print:hidden">
                     {step === QUOTE && job.status === "quoted" && <NameForm key="approve" label="Checked at Brévane by" action="Approve the quote" busy={busy} onName={onApprove} />}
                     {step === QUOTE && job.status === "approved" && <NameForm key="sign" label="Customer's signature" action="Sign the quote" busy={busy} onName={onSign} />}
@@ -321,13 +198,13 @@ export function CaseDialog({ asked, onAsk, job, step, times, busy, onStep, onClo
                 </div>
               )}
             </div>
-            <dl key={`value-${step}`} className={cn("mt-auto grid overflow-hidden rounded-lg border sm:grid-cols-2 print:hidden", rise)} style={after(4)}>
+            <dl key={`value-${step}`} className={cn("mt-auto grid shrink-0 overflow-hidden rounded-lg border sm:grid-cols-2 print:hidden", play && rise)} style={at(0.6)}>
               <div className="grid content-start gap-1.5 p-4 max-sm:border-b sm:border-r sm:p-5">
                 <dt className="text-sm text-muted-foreground">Today at Brévane</dt>
                 <dd className="text-pretty text-muted-foreground">{TODAY[step].text}<span className="mt-2 block text-xs">{TODAY[step].source}</span></dd>
               </div>
-              <div className="grid content-start gap-1.5 bg-muted p-4 sm:p-5">
-                <dt className="text-sm text-muted-foreground">With dispatch</dt>
+              <div className="grid content-start gap-1.5 bg-emerald-500/10 p-4 sm:p-5">
+                <dt className="text-sm text-emerald-400">With dispatch</dt>
                 <dd className="text-lg leading-snug font-medium text-balance">{now}</dd>
               </div>
             </dl>

@@ -109,6 +109,12 @@ def get_job(job_id: str):
     return state.get_job(job_id)
 
 
+@app.get("/api/jobs/{job_id}/evidence")
+def get_evidence(job_id: str):
+    """The records behind the job: customer file, machine plate, past visits, similar repairs, the technician's day."""
+    return state.get_evidence(job_id)
+
+
 @app.post("/api/jobs/{job_id}/visit")
 def visit(job_id: str, body: dict | None = OPTIONAL_BODY):
     return state.complete_visit(job_id, mcp.validate(mcp.VISIT, body or {}).get("usedPartRefs"))
@@ -175,7 +181,7 @@ def index():
     if page.is_file():
         return FileResponse(page)
     return PlainTextResponse(
-        "Brevane dispatch server.\n\nPOST /mcp\nPOST /api/events\nPOST /api/poll\nPOST /api/poll/live\nGET /api/state\nGET /api/jobs/{id}\n"
+        "Brevane dispatch server.\n\nPOST /mcp\nPOST /api/events\nPOST /api/poll\nPOST /api/poll/live\nGET /api/state\nGET /api/jobs/{id}\nGET /api/jobs/{id}/evidence\n"
         "POST /api/jobs/{id}/visit\nPOST /api/jobs/{id}/approve\nPOST /api/jobs/{id}/sign\nPOST /api/reset\n"
         "GET /install\nGET /healthz\n")
 

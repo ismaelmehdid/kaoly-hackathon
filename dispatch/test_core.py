@@ -5,7 +5,7 @@ from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import patch
 
-from dispatch import core, nb, state
+from dispatch import core, evidence, nb, state
 
 DATE, SATURDAY = "2026-12-01", "2026-12-05"
 PART = "COMP-POL-100"  # €1,005.38 in catalogue_pieces.csv
@@ -304,6 +304,32 @@ class State(Base):
         self.assertEqual(seen["technicians"], job["plan"]["technicians"])
         self.assertEqual(seen["appointment"], job["appointment"])
         self.assertEqual([s["ref"] for s in seen["stock"]], job["plan"]["partRefs"])
+
+    def test_evidence_is_about_this_job(self):
+        for job in state.poll_feed(99):
+            seen, machine = state.get_evidence(job["id"]), job["plan"]["machine"]
+            own = {v["id"] for v in evidence._rows("SELECT id FROM visits WHERE machineId = ?", machine["id"])}
+            self.assertEqual(seen["history"]["total"], len(own))
+            self.assertTrue({v["id"] for v in seen["history"]["visits"]} <= own)
+            self.assertEqual(seen["call"]["words"], job["text"])
+            self.assertEqual([j["slot"] for j in seen["day"] if j["thisJob"]], [job["appointment"]["slot"]])
+            similar = seen["similar"]
+            self.assertFalse(own & {v["id"] for v in similar["examples"]})  # the machine's own repairs prove nothing
+            self.assertTrue(similar["similar"] <= similar["sameType"] <= similar["repairs"])
+            self.assertTrue(all(n <= similar["similar"] for n in similar["fitted"].values()))
+        with self.assertRaises(ValueError):
+            state.get_evidence("JOB-9999")
+
+    def test_similar_means_the_same_fault(self):
+        self.assertEqual(evidence._fault("le lave-vaisselle ne démarre plus"), {"demarre"})
+        machine = next(m for m in core._machines.values() if m["type"] == "Lave-vaisselle à capot")
+        found = evidence._similar(machine, "le lave-vaisselle ne démarre plus", [])
+        self.assertTrue(found["examples"] and all("demarre" in nb.unaccent(v["words"]) for v in found["examples"]))
+        self.assertEqual(evidence._similar(machine, "le lave-vaisselle", [])["similar"], 0)
+
+    def test_technician_points_add_up(self):
+        for t in state.poll_feed(1)[0]["plan"]["technicians"]:
+            self.assertAlmostEqual(sum(t["points"].values()), t["score"], delta=0.8)
 
     def test_bad_events(self):
         for event in ({}, {"customerId": "CLI-0", "text": "x"}, self.event(text=" "), self.event(priority="P9"), self.event(date="2026-12-24")):

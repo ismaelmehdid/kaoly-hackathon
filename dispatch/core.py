@@ -333,13 +333,15 @@ def rank_technicians(request: dict, part_refs: list[str]) -> list[dict]:
     load = _rank_normalise([r[1] for r in rows], lower_is_better=True)
     ranked = []
     for i, (t, jobs, km, visits, carried) in enumerate(rows):
+        # Nobody carrying a part is a tie at the bottom, not at the top.
+        points = {"part": 30 * (parts[i] if carried else 0), "experience": 30 * experience[i], "distance": 25 * distance[i], "load": 15 * load[i]}
         ranked.append({
             "id": t["id"], "name": t["name"], "level": t["level"], "jobsThatDay": jobs,
             "typeExperience": visits or 0, "brandExperience": t["byBrand"].get(machine["brand"], 0),
             "distanceKm": None if km is None else _round(km * 10) / 10,
             "partsInVan": carried,
-            # Nobody carrying a part is a tie at the bottom, not at the top.
-            "score": _round(30 * (parts[i] if carried else 0) + 30 * experience[i] + 25 * distance[i] + 15 * load[i]),
+            "score": _round(sum(points.values())),
+            "points": {k: round(v, 1) for k, v in points.items()},
             "reasons": [
                 "No part chosen" if not refs else _parts_text(len(carried), len(refs)),
                 "Past jobs unknown" if visits is None
