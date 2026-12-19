@@ -23,7 +23,8 @@ function parisMachine(plan: ContractPlan): Machine {
   }
   throw new Error(`no ${plan} machine`);
 }
-const quote = (plan: ContractPlan) => buildQuote({ machineId: parisMachine(plan).id, date: DATE, partRefs: [PART] });
+const quote = (plan: ContractPlan, date = DATE) => buildQuote({ machineId: parisMachine(plan).id, date, partRefs: [PART] });
+const SATURDAY = "2026-12-05";
 
 test("classifier matches the reference outputs", () => {
   const cases = JSON.parse(readFileSync("public/data/parts/check.json", "utf8"));
@@ -46,6 +47,20 @@ test("quotes follow the contract table", () => {
   const premium = quote("Premium");
   assert.equal(premium.totalInclVat, 0);
   assert.ok(premium.lines.every((l) => l.included && l.total === 0));
+});
+
+test("Saturday adds 50% to billed labour only", () => {
+  const none = quote("none", SATURDAY);
+  assert.equal(none.lines[1].unitPrice, 138);
+  assert.equal(none.totalExclVat, Math.round((79 + 1.5 * 138 + 1005.38) * 100) / 100);
+  assert.ok(none.basis.some((b) => b.startsWith("Saturday: +50% on labour")));
+  assert.ok(!quote("none").basis.some((b) => b.startsWith("Saturday")));
+});
+
+test("Saturday changes nothing when the contract includes labour", () => {
+  const weekday = quote("Confort"), saturday = quote("Confort", SATURDAY);
+  assert.deepEqual({ ...saturday, basis: [] }, { ...weekday, basis: [] });
+  assert.ok(!saturday.basis.some((b) => b.startsWith("Saturday")));
 });
 
 test("a contract that is not active covers nothing", () => {

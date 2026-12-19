@@ -229,6 +229,7 @@ const COVERED: Record<ContractPlan, QuoteLine["kind"][]> = {
   none: [], Essentiel: ["travel"], Confort: ["travel", "labour"], Premium: ["travel", "labour", "part"],
 };
 const VAT = 0.2;
+const SATURDAY = 1.5; // on labour, when it is billed
 const cents = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 100;
 
 export function buildQuote({ machineId, date, partRefs }: { machineId: string; date: string; partRefs: string[] }): Quote {
@@ -238,6 +239,7 @@ export function buildQuote({ machineId, date, partRefs }: { machineId: string; d
   const rate = RATES[agency];
   const estimatedMinutes = agency === "idf" ? typeMinutes[row.type] ?? factsJson.minutes.idfAll : factsJson.minutes.lyon;
   const hours = Math.max(1, Math.ceil(estimatedMinutes / 30) / 2);
+  const saturday = new Date(`${date}T00:00:00Z`).getUTCDay() === 6 && !COVERED[plan].includes("labour");
   const line = (kind: QuoteLine["kind"], label: string, quantity: number, unitPrice: number): QuoteLine => {
     const included = COVERED[plan].includes(kind);
     return { kind, label, quantity, unitPrice, total: included ? 0 : cents(quantity * unitPrice), included };
@@ -246,7 +248,7 @@ export function buildQuote({ machineId, date, partRefs }: { machineId: string; d
   const isFluid = (ref: string) => ref.startsWith("FLUID-");
   const lines = [
     line("travel", "Déplacement", 1, rate.travel),
-    line("labour", "Main-d'œuvre", hours, rate.hour),
+    line("labour", "Main-d'œuvre", hours, saturday ? cents(rate.hour * SATURDAY) : rate.hour),
     ...refs.map((ref) => {
       const [name, price] = lookup(catalogue, ref, "part");
       return line("part", name, isFluid(ref) ? factsJson.fluidKg : 1, price);
@@ -262,11 +264,11 @@ export function buildQuote({ machineId, date, partRefs }: { machineId: string; d
         : row.contractId ? `Contract ${row.contractId} is not active on ${date}: everything is billed` : "No contract on this machine: everything is billed",
       `Travel: €${rate.travel} flat fee, ${rate.label} (2026 rate card)`,
       `Labour: €${rate.hour}/h, per half-hour started, one-hour minimum (2026 rate card)`,
+      ...(saturday ? [`Saturday: +50% on labour, €${cents(rate.hour * SATURDAY)}/h (2026 rate card)`] : []),
       agency === "idf" ? `Time: ${estimatedMinutes} min, median on-site time of completed Paris breakdowns on this machine type`
         : `Time: ${estimatedMinutes} min, median on-site time of completed Lyon breakdowns, all machine types`,
       ...(refs.length ? ["Parts: catalogue selling price"] : []),
       ...(refs.some(isFluid) ? [`Refrigerant: ${factsJson.fluidKg} kg, median quantity used per job in the history`] : []),
-      ...(new Date(`${date}T00:00:00Z`).getUTCDay() === 6 ? ["Saturday: the rate card's +50% labour surcharge is not applied here"] : []),
       "VAT: 20%",
     ],
   };
